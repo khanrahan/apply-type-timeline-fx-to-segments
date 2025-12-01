@@ -1612,16 +1612,22 @@ class FindSegmentApplyType:
         return self.window
 
 
-def scope_timeline(selection):
-    """Filter for only PyClips."""
-    return any(isinstance(item, flame.PyClip) for item in selection)
+def scope_selection_media_panel(selection):
+    """Return bool for whether selection contains only valid objects."""
+    valid_objects = (
+            flame.PyClip,
+            flame.PySequence,
+    )
+
+    return all(isinstance(item, valid_objects) for item in selection)
 
 
 def get_media_panel_custom_ui_actions():
     """Python hook to add custom right click menu."""
     return [{'name': 'Apply...',
              'actions': [{'name': 'Type TimelineFX to Segments',
-                          'isVisible': scope_timeline,
+                          'isVisible': scope_media_panel_objects,
                           'execute': FindSegmentApplyType,
-                          'minimumVersion': '2026'}]
+                          'minimumVersion': '2026.0.0.0'}]
+
             }]
