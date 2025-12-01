@@ -1623,11 +1623,13 @@ def scope_selection_media_panel(selection):
 
 
 def get_media_panel_custom_ui_actions():
-    """Python hook to add custom right click menu."""
-    return [{'name': 'Apply...',
-             'actions': [{'name': 'Type TimelineFX to Segments',
-                          'isVisible': scope_media_panel_objects,
-                          'execute': FindSegmentApplyType,
-                          'minimumVersion': '2026.0.0.0'}]
-
-            }]
+    """Python hook to add custom right click menu item to Media Panel or Desktop."""
+    menu_name = 'Apply...'
+    action = {
+        'name': 'Type TimelineFX to Segments',
+        'isVisible': scope_selection_media_panel,
+        'execute': FindSegmentApplyType,
+        'minimumVersion': '2026.0.0.0'
+    }
+    menu = {'name': menu_name, 'actions': [action]}
+    return [menu]
