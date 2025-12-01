@@ -971,6 +971,147 @@ class FlameTableWidget(QtWidgets.QTableWidget):
         return data
 
 
+class SettingsStore:
+    """Store settings as XML.
+
+    The setting XML is structured as below:
+
+    <settings>
+        <script_name>Script Name
+            <version>X.X.X
+                <presets>
+                    <preset>
+                    </preset>
+                </preset>
+            </version>
+        </script_name>
+    </settings>
+    """
+
+    def __init__(self, file):
+        """Initialize the instance.
+
+        Args:
+            file: Filepath of existing or to be created XML file of settings.
+        """
+        self.file = file
+        self.root = None
+        self.tree = None
+        self.presets = None
+        self.load()
+
+    def load(self):
+        """Load preset file if preset and store XML tree & root."""
+        if os.path.isfile(self.file):
+            self.tree = Etree.parse(self.file)
+        else:
+            self.init_tree()
+
+        self.get_settings_root()
+        self.get_settings_presets()
+
+    def reload(self):
+        """Reload the file and store root & presets again."""
+        self.load()
+        self.get_settings_root()
+        self.get_settings_presets()
+
+    def init_tree(self):
+        """Create a new empty tree if one does not already exists."""
+        settings = Etree.Element('settings')
+
+        name = Etree.SubElement(settings, 'script_name')
+        name.text = TITLE
+
+        version = Etree.SubElement(name, 'version')
+        version.text = VERSION
+
+        presets = Etree.SubElement(version, 'presets')
+        self.tree = Etree.ElementTree(settings)
+
+    def get_settings_root(self):
+        """Store the root object for the ElementTree of settings."""
+        self.root = self.tree.getroot()
+
+    def get_settings_presets(self):
+        """Store the element object for the ElementTree of settings."""
+        self.presets = self.root.find('script_name/version/presets')
+
+    def get_presets(self):
+        """Return a list of preset Element objects."""
+        return self.presets.findall('preset')
+
+    def load_preset_by_index_element(self, index, element):
+        """Convert None to empty string.
+
+        ElementTree saves empty string as None.
+        """
+        preset_element = (
+            self.presets.findall('preset')[index].find(element).text)
+
+        if preset_element is None:
+            preset_element = ''
+
+        return preset_element
+
+    def duplicate_check(self, preset_name):
+        """Check that preset to be saved would not be a duplicate."""
+        duplicate = False
+
+        for preset in self.get_presets():
+            if preset.find('name').text == preset_name:
+                duplicate = True
+
+        return duplicate
+
+    def sort(self):
+        """Alphabetically sort presets by name attribute."""
+        self.presets[:] = sorted(
+            self.presets,
+            key=lambda preset: preset.find('name').text)
+
+    def get_preset_names(self):
+        """Return a list of all the preset names."""
+        return [preset.find('name').text for preset in self.get_presets()]
+
+    def add_preset(self, name=None, find=None, replace=None):
+        """Add preset Element object to the presets Element Tree."""
+        preset = Etree.Element('preset')
+
+        preset_name = Etree.SubElement(preset, 'name')
+        preset_name.text = name
+
+        preset_path = Etree.SubElement(preset, 'path')
+        preset_path.text = path
+
+        preset_pattern = Etree.SubElement(preset, 'pattern')
+        preset_pattern.text = pattern
+
+        preset_find = Etree.SubElement(preset, 'find')
+        preset_find.text = find
+
+        self.presets.append(preset)
+
+    def overwrite_preset(self, name=None, path=None, pattern=None, find=None):
+        """Replace pattern in presets XML tree then save to XML file."""
+        for preset in self.get_presets():
+            if preset.find('name').text == name:
+                preset.find('path').text = path
+                preset.find('pattern').text = pattern
+                preset.find('find').text = find
+
+    def delete(self, preset):
+        """Remove preset Element from presets Element Tree."""
+        self.presets.remove(preset)
+
+    def save(self):
+        """Create folder path if necessary then write out the XML."""
+        if not os.path.exists(os.path.dirname(self.file)):
+            os.makedirs(os.path.dirname(self.file))
+
+        self.tree.write(self.file)
+
+
 class FindSegmentApplyType:
     """Find segments and load Type timeline FX setups.
 
@@ -990,11 +1131,9 @@ class FindSegmentApplyType:
         self.message(f'Script called from {__file__}')
 
         # Load presets
-        self.presets_xml_folder = os.path.expanduser(PRESET_FOLDER)
-        self.presets_xml = os.path.join(self.presets_xml_folder, XML)
-        self.presets_xml_tree = ''
-        self.presets_xml_root = ''
-        self.load_presets()
+        self.settings_file = None
+        self.get_settings_file()
+        self.settings = SettingsStore(self.settings_file)
 
         # Fields
         self.path = ''
@@ -1047,46 +1186,31 @@ class FindSegmentApplyType:
         parent_sequence = parents[-1]
         return parent_sequence
 
-    def load_preset_by_index_element(self, index, element):
-        """Load preset and replace None with empty string."""
-        preset_element = (
-            self.presets_xml_root.findall('preset')[index].find(element).text)
-
-        if preset_element is None:
-            preset_element = ''
-
-        return preset_element
+    def get_settings_file(self):
+        """Generate filepath for settings."""
+        user_folder = os.path.expanduser(PRESET_FOLDER)
+        self.settings_file = os.path.join(user_folder, XML)
 
     def load_path(self):
         """Load the first preset's path or use the default pattern."""
-        if self.presets_xml_root.findall('preset'):
-            self.path = self.load_preset_by_index_element(0, 'path')
+        if self.settings.get_preset_names():
+            self.path = self.settings.load_preset_by_index_element(0, 'path')
         else:
             self.path = DEFAULT_PATH
 
     def load_pattern(self):
         """Load the first preset's pattern or use the default pattern."""
-        if self.presets_xml_root.findall('preset'):
-            self.pattern = self.load_preset_by_index_element(0, 'pattern')
+        if self.settings.get_preset_names():
+            self.pattern = self.settings.load_preset_by_index_element(0, 'pattern')
         else:
             self.pattern = DEFAULT_PATTERN
 
     def load_find(self):
         """Load the first preset's search term or use the default pattern."""
-        if self.presets_xml_root.findall('preset'):
-            self.find = self.load_preset_by_index_element(0, 'find')
+        if self.settings.get_preset_names():
+            self.find = self.settings.load_preset_by_index_element(0, 'find')
         else:
             self.find = ''
-
-    def load_presets(self):
-        """Load preset file if preset and store XML tree & root."""
-        if os.path.isfile(self.presets_xml):
-            self.presets_xml_tree = Etree.parse(self.presets_xml)
-        else:
-            default = """<presets></presets>"""
-            self.presets_xml_tree = Etree.ElementTree(Etree.fromstring(default))
-
-        self.presets_xml_root = self.presets_xml_tree.getroot()
 
     def find_segments(self):
         """Assemble list of all PySegments in selected Sequences."""
@@ -1176,104 +1300,49 @@ class FindSegmentApplyType:
     def save_preset_window(self):
         """Smaller window with save dialog."""
 
-        def duplicate_check():
-            """Check that preset to be saved would not be a duplicate."""
-            duplicate = False
-            preset_name = self.line_edit_preset_name.text()
-
-            for preset in self.presets_xml_root.findall('preset'):
-                if preset.get('name') == preset_name:
-                    duplicate = True
-
-            return duplicate
-
-        def check_preset_folder():
-            """Check that destination folder for preset XML file is available."""
-            result = False
-
-            if os.path.exists(self.presets_xml_folder):
-                result = True
-            else:
-                try:
-                    os.makedirs(self.presets_xml_folder)
-                    result = True
-                except OSError:
-                    FlameMessageWindow(
-                        'Error', 'error',
-                        f'Could not create {self.presets_xml_folder}')
-            return result
-
         def save_preset():
             """Save new preset to XML file."""
-            new_preset = Etree.Element('preset', name=self.line_edit_preset_name.text())
-            new_path = Etree.SubElement(new_preset, 'path')
-            new_path.text = self.path
-            new_pattern = Etree.SubElement(new_preset, 'pattern')
-            new_pattern.text = self.pattern
-            new_filter = Etree.SubElement(new_preset, 'find')
-            new_filter.text = self.find
-
-            self.presets_xml_root.append(new_preset)
-            sort_presets()
-
-            if check_preset_folder():
-                try:
-                    self.presets_xml_tree.write(self.presets_xml)
-
-                    self.message(f'{self.line_edit_preset_name.text()} preset saved ' +
-                                 f'to {self.presets_xml}')
-
-                except OSError:
-                    FlameMessageWindow(
-                        'Error', 'error',
-                        f'Check permissions on {self.presets_xml}')
-
-        def overwrite_preset():
-            """Replace pattern in presets XML tree then save to XML file."""
-            preset_name = self.line_edit_preset_name.text()
-
-            for preset in self.presets_xml_root.findall('preset'):
-                if preset.get('name') == preset_name:
-                    preset.find('path').text = self.path
-                    preset.find('pattern').text = self.pattern
-                    preset.find('find').text = self.find
+            self.settings.add_preset(
+                    name=self.line_edit_preset_name.text(),
+                    path=self.path,
+                    pattern=self.pattern,
+                    find=self.find,
+            )
+            self.settings.sort()
 
             try:
-                self.presets_xml_tree.write(self.presets_xml)
-
-                self.message(f'{self.line_edit_preset_name.text()} preset saved to ' +
-                             f'{self.presets_xml}')
+                self.settings.save()
+                self.message(f'{self.line_edit_preset_name.text()} preset saved ' +
+                             f'to {self.settings_file}')
             except OSError:
                 FlameMessageWindow(
                     'Error', 'error',
-                    f'Check permissions on {self.presets_xml}')
-
-        def sort_presets():
-            """Alphabetically sort presets by name attribute."""
-            self.presets_xml_root[:] = sorted(
-                self.presets_xml_root,
-                key=lambda child: (child.tag, child.get('name')))
+                    f'Check permissions on {self.settings_file}'
+                )
 
         def save_button():
             """Triggered when the Save button at the bottom is pressed."""
-            duplicate = duplicate_check()
+            duplicate = self.settings.duplicate_check(
+                self.line_edit_preset_name.text()
+            )
 
             if duplicate and FlameMessageWindow(
                     'Overwrite Existing Preset', 'confirm', 'Are you '
                     + 'sure want to permanently overwrite this preset?' + '<br/>'
                     + 'This operation cannot be undone.'):
-                overwrite_preset()
-                self.btn_preset.populate_menu(
-                    [preset.get('name') for preset in
-                     self.presets_xml_root.findall('preset')])
+                self.settings.overwrite_preset(
+                    name=self.line_edit_preset_name.text(),
+                    path=self.path,
+                    pattern=self.pattern,
+                    find=self.find,
+                )
+                self.btn_preset.populate_menu(self.settings.get_preset_names())
                 self.btn_preset.setText(self.line_edit_preset_name.text())
                 self.save_window.close()
 
             if not duplicate:
                 save_preset()
-                self.btn_preset.populate_menu(
-                    [preset.get('name') for preset in
-                     self.presets_xml_root.findall('preset')])
+                self.btn_preset.populate_menu(self.settings.get_preset_names())
                 self.btn_preset.setText(self.line_edit_preset_name.text())
                 self.save_window.close()
 
@@ -1336,29 +1405,19 @@ class FindSegmentApplyType:
         def get_selected_preset():
             """Get preset that should be displayed or return empty string."""
             try:
-                selected_preset = self.presets_xml_root.findall('preset')[0].get('name')
+                selected_preset = self.settings.get_preset_names()[0]
             except IndexError:  # if findall() returns empty list
                 selected_preset = ''
 
             return selected_preset
 
-        def get_preset_names():
-            """Return just the names of the presets."""
-            try:
-                preset_names = [
-                    preset.get('name') for preset in
-                    self.presets_xml_root.findall('preset')]
-            except IndexError:  # if findall() returns empty list
-                preset_names = []
-
-            return preset_names
-
         def update_preset():
             """Update fields when preset is changed."""
             preset_name = self.btn_preset.text()
+            self.selected_preset_name = self.btn_preset.text()
 
             if preset_name:  # might be empty str if all presets were deleted
-                for preset in self.presets_xml_root.findall('preset'):
+                for preset in self.settings.get_presets():
                     if preset.get('name') == preset_name:
                         self.path_line_edit.setText(preset.find('path').text)
                         self.pattern_line_edit.setText(preset.find('pattern').text)
@@ -1374,17 +1433,17 @@ class FindSegmentApplyType:
                     + ' cannot be undone.'):
                 preset_name = self.btn_preset.text()
 
-                for preset in self.presets_xml_root.findall('preset'):
+                for preset in self.settings.get_presets():
                     if preset.get('name') == preset_name:
-                        self.presets_xml_root.remove(preset)
+                        self.settings.delete(preset)
                         self.message(
-                            f'{preset_name} preset deleted from {self.presets_xml}')
+                            f'{preset_name} preset deleted from {self.settings_file}')
 
-                self.presets_xml_tree.write(self.presets_xml)
+                self.settings.save()
 
             # Reload presets button
-            self.load_presets()
-            self.btn_preset.populate_menu(get_preset_names())
+            self.settings.reload()
+            self.btn_preset.populate_menu(self.settings.get_preset_names())
             self.btn_preset.setText(get_selected_preset())
             update_preset()
 
@@ -1548,7 +1607,10 @@ class FindSegmentApplyType:
 
         # Buttons
         self.btn_preset = FlamePushButtonMenu(
-            get_selected_preset(), get_preset_names(), menu_action=update_preset)
+            get_selected_preset(),
+            self.settings.get_preset_names(),
+            menu_action=update_preset
+        )
         self.btn_preset.setMaximumSize(QtCore.QSize(4000, 28))  # span over to Save btn
 
         self.btn_preset_save = FlameButton('Save', preset_save_button, button_width=110)
