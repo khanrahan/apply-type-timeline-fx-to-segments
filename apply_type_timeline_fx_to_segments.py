@@ -217,26 +217,26 @@ class FlameLineEdit(QtWidgets.QLineEdit):
 class FlameLineEditFileBrowse(QtWidgets.QLineEdit):
     """Custom Qt Flame Clickable Line Edit Widget with File Browser
 
-    FlameLineEditFileBrowse(file_path, filter_type, window)
+    To use:
 
-    file_path:
-        Path browser will open to. If set to root folder (/), browser will open to user
-        home directory
-    filter_type:
-        Type of file browser will filter_type for. If set to 'dir', browser will select
-        directory.  For example, 'Python (*.py)' or 'dir'
+        FlameLineEditFileBrowse('Python (*.py)', window, file_path='/opt/Autodesk')
 
+    Args:
+        parent:
+            Widget to parent to this widget.
+        filter_type:
+            Type of file browser will filter_type for. If set to 'dir', browser will
+            select directory
+        file_path:
+            Path browser will open to. Default is Autodesk Flame setups path.
     """
 
     clicked = QtCore.Signal()
 
-    def __init__(self, file_path, filter_type, parent, *args, **kwargs):
+    def __init__(self, filter_type, parent, file_path='', *args, **kwargs):
         super().__init__(*args, **kwargs)
 
         self.filter_type = filter_type
-        self.file_path = file_path
-        self.path_new = ''
-
         self.setText(file_path)
         self.setParent(parent)
         self.setMinimumHeight(28)
@@ -275,34 +275,24 @@ class FlameLineEditFileBrowse(QtWidgets.QLineEdit):
             super().mousePressEvent(event)
 
     def file_browse(self):
-        # from PySide2 import QtWidgets
-
         file_browser = QtWidgets.QFileDialog()
-
-        # If no path go to user home directory
-
-        if self.file_path == '/':
-            self.file_path = os.path.expanduser('~')
-        if os.path.isfile(self.file_path):
-            self.file_path = self.file_path.rsplit('/', 1)[0]
-
-        file_browser.setDirectory(self.file_path)
+        dirpath = os.path.dirname(self.text())
+        file_browser.setDirectory(dirpath if os.path.exists(dirpath)
+                                  else flame.projects.current_project.setups_folder
+        )
 
         # If filter_type set to dir, open Directory Browser, if anything else, open File
         # Browser
-
         if self.filter_type == 'dir':
             file_browser.setFileMode(QtWidgets.QFileDialog.Directory)
             if file_browser.exec_():
-                self.path_new = file_browser.selectedFiles()[0]
-                self.setText(self.path_new)
+                self.setText(file_browser.selectedFiles()[0])
         else:
             # Change to ExistingFiles to capture many files
             file_browser.setFileMode(QtWidgets.QFileDialog.ExistingFile)
             file_browser.setNameFilter(self.filter_type)
             if file_browser.exec_():
-                self.path_new = file_browser.selectedFiles()[0]
-                self.setText(self.path_new)
+                self.setText(file_browser.selectedFiles()[0])
 
 
 class FlameMessageWindow(QtWidgets.QDialog):
@@ -805,34 +795,45 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
 
 
 class FlameTokenPushButton(QtWidgets.QPushButton):
-    """Custom Qt Flame Token Push Button Widget v2.1
+    """Custom Qt Flame Token Push Button Widget v2.2
 
     button_name: Text displayed on button [str]
     token_dict: Dictionary defining tokens. {'Token Name': '<Token>'} [dict]
     token_dest: LineEdit that token will be applied to [object]
     button_width: (optional) default is 150 [int]
     button_max_width: (optional) default is 300 [int]
+    sort: (optional) sort the tokens before displaying [bool]
 
     Usage:
+
         token_dict = {'Token 1': '<Token1>', 'Token2': '<Token2>'}
         token_push_button = FlameTokenPushButton('Add Token', token_dict, token_dest)
     """
 
     def __init__(self, button_name, token_dict, token_dest, button_width=110,
-                 button_max_width=300):
+                 button_max_width=300, sort=False):
         super().__init__()
+        self.button_name = button_name
+        self.token_dict = token_dict
+        self.token_dest = token_dest
+        self.button_width = button_width
+        self.button_max_width = button_max_width
+        self.sort = sort
+        self.init_button()
+        self.init_menu(self.token_dict)
 
-        self.setText(button_name)
+    def init_button(self):
+        self.setText(self.button_name)
         self.setMinimumHeight(28)
-        self.setMinimumWidth(button_width)
-        self.setMaximumWidth(button_max_width)
+        self.setMinimumWidth(self.button_width)
+        self.setMaximumWidth(self.button_max_width)
         self.setFocusPolicy(QtCore.Qt.NoFocus)
         self.setStyleSheet("""
             QPushButton {
                 color: rgb(154, 154, 154);
                 background-color: rgb(45, 55, 68);
                 border: none;
-                font: 14px 'Discreet';
+                font: 14px "Discreet";
                 padding-left: 6px;
                 text-align: left}
             QPushButton:hover {
@@ -841,40 +842,42 @@ class FlameTokenPushButton(QtWidgets.QPushButton):
                 color: rgb(106, 106, 106);
                 background-color: rgb(45, 55, 68);
                 border: none}
-            QPushButton::menu-indicator {
-                subcontrol-origin: padding;
-                subcontrol-position: center right}
             QToolTip {
                 color: rgb(170, 170, 170);
                 background-color: rgb(71, 71, 71);
                 border: 10px solid rgb(71, 71, 71)}""")
 
-        def token_action_menu():
+    def init_menu(self, token_dict):
+        """Create the dropdown menu of tokens."""
+        def insert_token(token):
+            for key, value in token_dict.items():
+                if key == token:
+                    token_name = value
+                    self.token_dest.insert(token_name)
 
-            def insert_token(token):
-                for key, value in token_dict.items():
-                    if key == token:
-                        token_name = value
-                        token_dest.insert(token_name)
-
-            # the lambda sorts aAbBcC instead of ABCabc
-            for key, value in sorted(token_dict.items(), key=lambda v: v[0].upper()):
-                del value
-                token_menu.addAction(key, partial(insert_token, key))
-
-        token_menu = QtWidgets.QMenu(self)
-        token_menu.setFocusPolicy(QtCore.Qt.NoFocus)
-        token_menu.setStyleSheet("""
+        self.token_menu = QtWidgets.QMenu(self)
+        self.token_menu.setFocusPolicy(QtCore.Qt.NoFocus)
+        self.token_menu.setStyleSheet("""
             QMenu {
                 color: rgb(154, 154, 154);
                 background-color: rgb(45, 55, 68);
-                border: none; font: 14px 'Discreet'}
+                border: none; font: 14px "Discreet"}
             QMenu::item:selected {
                 color: rgb(217, 217, 217);
                 background-color: rgb(58, 69, 81)}""")
+        self.setMenu(self.token_menu)
 
-        self.setMenu(token_menu)
-        token_action_menu()
+        if self.sort:
+            # Sort by key. Lowercase precedes uppercase, before moving to next
+            # letter.  For example...  aa, AA, bb, BB, cc, CC.
+            tokens = sorted(token_dict.items(), key=lambda item: (item[0].upper(),
+                            item[0].isupper()))
+        else:
+            tokens = list(token_dict.items())
+
+        for name, token in tokens:
+            del token
+            self.token_menu.addAction(name, partial(insert_token, name))
 
 
 class FlameTableWidget(QtWidgets.QTableWidget):
@@ -1115,13 +1118,13 @@ class SettingsStore:
 class SavePresetWindow(QtWidgets.QDialog):
     """View to confirm name of preset before saving."""
 
-    def __init__(self):
+    def __init__(self, parent):
         """Initialize the instance.
 
         Args:
             parent: Pyside object to make this window a child of.
         """
-        super().__init__()
+        super().__init__(parent)
         self.dimensions = {'x': 500, 'y': 100}
         self.init_window()
 
@@ -1183,6 +1186,204 @@ class SavePresetWindow(QtWidgets.QDialog):
         self.setLayout(self.save_vbox)
 
 
+class MainWindow(QtWidgets.QWidget):
+    """A view class for the main window."""
+    signal_preset = QtCore.Signal()
+    signal_save = QtCore.Signal()
+    signal_delete = QtCore.Signal()
+    signal_path = QtCore.Signal(str)
+    signal_pattern = QtCore.Signal(str)
+    signal_find = QtCore.Signal(str)
+    signal_find_btn = QtCore.Signal()
+    signal_ok = QtCore.Signal()
+    signal_cancel = QtCore.Signal()
+
+    def __init__(self, parent_widget=None):
+        """Initialize the instance."""
+        super().__init__(parent=parent_widget)
+        self.table_columns = [
+            'Segment #',
+            'Sequence',
+            'Segment',
+            'Record In',
+            'Record Out',
+            'Filename',
+        ]
+
+        self.init_window()
+
+    def init_window(self):
+        """Create the pyside objects and layout the window."""
+        self.setMinimumSize(1400, 740)
+        self.setStyleSheet('background-color: #272727')
+        self.setWindowTitle(TITLE_VERSION)
+
+        # Mac needs this to close the window
+        self.setAttribute(QtCore.Qt.WA_DeleteOnClose)
+
+        # Keeps on top of Flame but not other windows
+        self.setWindowFlags(QtCore.Qt.Tool)
+
+        # Label
+        self.preset_label = FlameLabel('Preset')
+        self.path_label = FlameLabel('Path')
+        self.pattern_label = FlameLabel('Pattern')
+
+        # Line Edit
+        self.path_line_edit = FlameLineEditFileBrowse('dir', self)
+        self.path_line_edit.textChanged.connect(self.signal_path.emit)
+
+        self.pattern_line_edit = FlameLineEdit('')
+        self.pattern_line_edit.textChanged.connect(self.signal_pattern.emit)
+
+        self.find_line_edit = FlameLineEdit('')
+        self.find_line_edit.textChanged.connect(self.signal_find.emit)
+
+        # Table
+        self.segments_table = FlameTableWidget(self.table_columns)
+        self.segments_table.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+
+        # Buttons
+        self.btn_preset = FlamePushButtonMenu(
+            '',
+            [],
+            menu_action=self.signal_preset.emit,
+        )
+        self.btn_preset.setMaximumSize(QtCore.QSize(4000, 28))  # span over to Save btn
+
+        self.btn_preset_save = FlameButton(
+            'Save', self.signal_save.emit, button_width=110)
+        self.btn_preset_delete = FlameButton(
+            'Delete', self.signal_delete.emit, button_width=110)
+
+        self.tokens_btn = FlameTokenPushButton(
+            'Add Token', {}, self.pattern_line_edit, sort=True)
+
+        self.btn_find_segment = FlamePushButton(
+            'Find Segment', self, bool(self.find), self.signal_find_btn.emit)
+
+        self.ok_btn = FlameButton('Ok', self.signal_ok.emit, button_color='blue')
+        self.ok_btn.setAutoDefault(True)  # doesnt make Enter key work
+        self.cancel_btn = FlameButton('Close', self.signal_cancel.emit)
+
+        # Layout
+        self.grid = QtWidgets.QGridLayout()
+        self.grid.setHorizontalSpacing(10)
+        self.grid.setVerticalSpacing(10)
+
+        self.grid.addWidget(self.preset_label, 0, 0)
+        self.grid.addWidget(self.btn_preset, 0, 1)
+        self.grid.addWidget(self.btn_preset_save, 0, 2)
+        self.grid.addWidget(self.btn_preset_delete, 0, 3)
+        self.grid.addWidget(self.path_label, 1, 0)
+        self.grid.addWidget(self.path_line_edit, 1, 1)
+        self.grid.addWidget(self.pattern_label, 2, 0)
+        self.grid.addWidget(self.pattern_line_edit, 2, 1)
+        self.grid.addWidget(self.tokens_btn, 2, 2)
+        self.grid.addWidget(self.btn_find_segment, 3, 0)
+        self.grid.addWidget(self.find_line_edit, 3, 1)
+
+        self.hbox = QtWidgets.QHBoxLayout()
+        self.hbox.addWidget(self.segments_table)
+
+        self.hbox2 = QtWidgets.QHBoxLayout()
+        self.hbox2.addStretch(1)
+        self.hbox2.addWidget(self.cancel_btn)
+        self.hbox2.addWidget(self.ok_btn)
+
+        self.vbox = QtWidgets.QVBoxLayout()
+        self.vbox.setContentsMargins(20, 20, 20, 20)
+        self.vbox.addLayout(self.grid)
+        self.vbox.addSpacing(20)
+        self.vbox.addLayout(self.hbox)
+        self.vbox.addSpacing(20)
+        self.vbox.addLayout(self.hbox2)
+
+        self.setLayout(self.vbox)
+        self.center_window()
+
+    def center_window(self):
+        """Center the window on screen.
+
+        Important to note this is centering the window BEFORE it is shown.  frameSize is
+        based on setMinimumSize until the window is shown with show(), THEN it will
+        reflect actual size.  Therefore, its important to have your setMinimumSize be
+        very close to final size.
+        """
+        resolution = QtGui.QGuiApplication.primaryScreen().screenGeometry()
+        self.move(
+                (resolution.width() / 2) - (self.frameSize().width() / 2),
+                (resolution.height() / 2) - (self.frameSize().height() / 2))
+
+    @property
+    def preset(self):
+        """Get or set the currently selected preset name."""
+        return self.btn_preset.text()
+
+    @preset.setter
+    def preset(self, string):
+        self.btn_preset.setText(string)
+
+    @property
+    def presets(self):
+        """Get or set a list of the available preset names."""
+        return [action.text() for action in self.btn_preset.actions()]
+
+    @presets.setter
+    def presets(self, presets):
+        self.btn_preset.populate_menu(presets)
+
+    @property
+    def path(self):
+        """Get or set a string for the find terms."""
+        return self.path_line_edit.text()
+
+    @path.setter
+    def path(self, string):
+        self.path_line_edit.setText(string)
+
+    @property
+    def pattern(self):
+        """Get or set a string for the find terms."""
+        return self.pattern_line_edit.text()
+
+    @pattern.setter
+    def pattern(self, string):
+        self.pattern_line_edit.setText(string)
+
+    @property
+    def find(self):
+        """Get or set a string for the find terms."""
+        return self.find_line_edit.text()
+
+    @find.setter
+    def find(self, string):
+        self.find_line_edit.setText(string)
+
+    @property
+    def find_btn_enabled(self):
+        """Get or set a bool for enabled state of the Find button."""
+        return self.btn_find_segment.isChecked()
+
+    @find_btn_enabled.setter
+    def find_btn_enabled(self, boolean):
+        self.btn_find_segment.setChecked(boolean)
+
+    @property
+    def find_enabled(self):
+        """Get or set a bool for enabled state of the Find line edit."""
+        return self.find_line_edit.isEnabled()
+
+    @find_enabled.setter
+    def find_enabled(self, boolean):
+        self.find_line_edit.setEnabled(boolean)
+
+    @property
+    def selected_row_data(self):
+        """Get selected rows in the table."""
+        return self.segments_table.get_selected_row_data()
+
+
 class FindSegmentApplyType:
     """Find segments and load Type timeline FX setups.
 
@@ -1206,16 +1407,6 @@ class FindSegmentApplyType:
         self.get_settings_file()
         self.settings = SettingsStore(self.settings_file)
 
-        # Fields
-        self.path = ''
-        self.load_path()
-
-        self.pattern = ''
-        self.load_pattern()
-
-        self.find = ''
-        self.load_find()
-
         # Find segments
         self.segments = []
         self.find_segments()
@@ -1224,22 +1415,43 @@ class FindSegmentApplyType:
         self.now = dt.datetime.now()
         self.segment_tokens = {}
 
-        # Columns
-        self.table_columns = [
-                'Segment #', 'Sequence', 'Segment', 'Record In', 'Record Out',
-                'Filename']
+        # Windows
+        self.parent_window = self.get_flame_main_window()
+        self.main_window = MainWindow(self.parent_window)
+        self.save_window = SavePresetWindow(self.main_window)
 
-        # Window
-        self.save_window_x = 500
-        self.save_window_y = 100
+        # Window Signals
+        self.main_window.signal_preset.connect(self.preset_update)
+        self.main_window.signal_save.connect(self.preset_save_button)
+        self.main_window.signal_delete.connect(self.preset_delete_button)
+        self.main_window.signal_path.connect(self.path_update)
+        self.main_window.signal_pattern.connect(self.pattern_update)
+        self.main_window.signal_find_btn.connect(self.find_toggle)
+        self.main_window.signal_find.connect(self.find_update)
+        self.main_window.signal_ok.connect(self.ok_button)
+        self.main_window.signal_cancel.connect(self.cancel_button)
 
-        self.save_window = SavePresetWindow()
-        self.main_window()
+        # Window Starting Values
+        self.populate_table()
+        self.main_window.preset = (self.settings.get_preset_names()[0] if
+                                   self.settings.get_preset_names() else None)
+        self.main_window.presets = self.settings.get_preset_names()
+        self.preset_update()
+
+        self.main_window.show()
 
     @staticmethod
     def message(string):
         """Print message to shell window and append global MESSAGE_PREFIX."""
         print(' '.join([MESSAGE_PREFIX, string]))
+
+    @staticmethod
+    def get_flame_main_window():
+        """Return the Flame main window widget."""
+        for widget in QtWidgets.QApplication.topLevelWidgets():
+            if widget.objectName() == 'CF Main Window':
+                return widget
+        return None
 
     @staticmethod
     def get_parent_sequence(child):
@@ -1262,27 +1474,6 @@ class FindSegmentApplyType:
         """Generate filepath for settings."""
         user_folder = os.path.expanduser(PRESET_FOLDER)
         self.settings_file = os.path.join(user_folder, XML)
-
-    def load_path(self):
-        """Load the first preset's path or use the default pattern."""
-        if self.settings.get_preset_names():
-            self.path = self.settings.load_preset_by_index_element(0, 'path')
-        else:
-            self.path = DEFAULT_PATH
-
-    def load_pattern(self):
-        """Load the first preset's pattern or use the default pattern."""
-        if self.settings.get_preset_names():
-            self.pattern = self.settings.load_preset_by_index_element(0, 'pattern')
-        else:
-            self.pattern = DEFAULT_PATTERN
-
-    def load_find(self):
-        """Load the first preset's search term or use the default pattern."""
-        if self.settings.get_preset_names():
-            self.find = self.settings.load_preset_by_index_element(0, 'find')
-        else:
-            self.find = ''
 
     def find_segments(self):
         """Assemble list of all PySegments in selected Sequences."""
@@ -1331,7 +1522,7 @@ class FindSegmentApplyType:
 
     def resolve_tokens(self):
         """Replace tokens with values."""
-        result = self.pattern
+        result = self.main_window.pattern
 
         for token, values in self.segment_tokens.items():
             del token
@@ -1346,7 +1537,7 @@ class FindSegmentApplyType:
         a slash, therefore an absolute path.  os.path.join will not work on 2 absolute
         paths.
         """
-        return os.path.join(self.path, *self.resolve_tokens().split(os.sep))
+        return os.path.join(self.main_window.path, *self.resolve_tokens().split(os.sep))
 
     def apply_type_fx_to_segment(self, segment, type_setup):
         """Apply Type TimelineFX to segment, then load setup."""
@@ -1369,314 +1560,184 @@ class FindSegmentApplyType:
         else:
             self.message('File does not exist!')
 
-    def main_window(self):
-        """The main GUI."""
+    def find_segment_button(self):
+        """Excute when Find Segment button is pressed."""
+        if not self.main_window.find_btn_enabled:
+            self.main_window.find_enabled = True
+        else:
+            self.main_window.find_enabled = False
+        self.find_update()
 
-        def get_selected_preset():
-            """Get preset that should be displayed or return empty string."""
+    def find_toggle(self):
+        """Toggle UI elements based on find."""
+        if self.main_window.find:
+            self.main_window.find_btn_enabled = True
+            self.main_window.find_enabled = True
+        if not self.main_window.find:
+            self.main_window.find_btn_enabled = False
+            self.main_window.find_enabled = False
+
+    def preset_update(self):
+        """Update fields when preset is changed."""
+        preset_name = self.main_window.preset
+        self.selected_preset_name = self.main_window.preset
+
+        if preset_name:  # might be empty str if all presets were deleted
+            for preset in self.settings.get_presets():
+                if preset.get('name') == preset_name:
+                    self.main_window.path = preset.find('path').text
+                    self.main_window.pattern = preset.find('pattern').text
+                    self.main_window.find = preset.find('find').text
+                    self.find_toggle()
+                    break  # should not be any duplicates
+
+    def preset_delete_button(self):
+        """Triggered when the Delete button on the Preset line is pressed."""
+        if FlameMessageWindow(
+                'Confirm Operation', 'confirm', 'Are you sure want to'
+                + ' permanently delete this preset?' + '<br/>' + 'This operation'
+                + ' cannot be undone.'):
+            preset_name = self.main_window.preset
+
+            for preset in self.settings.get_presets():
+                if preset.get('name') == preset_name:
+                    self.settings.delete(preset)
+                    self.message(
+                        f'{preset_name} preset deleted from {self.settings_file}')
+
+            self.settings.save()
+
+        # Reload presets button
+        self.settings.reload()
+        self.main_window.presets = self.settings.get_preset_names()
+        self.main_window.preset = self.settings.get_preset_names()[0]
+        self.preset_update()
+
+    def preset_save_button(self):
+        """Triggered when the Save button the Presets line is pressed."""
+        self.save_window.name = self.main_window.preset
+
+        if self.save_window.exec() == QtWidgets.QDialog.Accepted:
+            duplicate = self.settings.duplicate_check(self.save_window.name)
+
+            if duplicate and FlameMessageWindow(
+                    'Overwrite Existing Preset', 'confirm', 'Are you '
+                    + 'sure want to permanently overwrite this preset?' + '<br/>'
+                    + 'This operation cannot be undone.'):
+                self.settings.overwrite_preset(
+                        name=self.save_window.name,
+                        path=self.main_window.path,
+                        pattern=self.main_window.pattern,
+                        find=self.main_window.find,
+                )
+
+            if not duplicate:
+                self.settings.add_preset(
+                        name=self.save_window.name,
+                        path=self.main_window.path,
+                        pattern=self.main_window.pattern,
+                        find=self.main_window.find,
+                )
+                self.settings.sort()
+
             try:
-                selected_preset = self.settings.get_preset_names()[0]
-            except IndexError:  # if findall() returns empty list
-                selected_preset = ''
-
-            return selected_preset
-
-        def update_preset():
-            """Update fields when preset is changed."""
-            preset_name = self.btn_preset.text()
-            self.selected_preset_name = self.btn_preset.text()
-
-            if preset_name:  # might be empty str if all presets were deleted
-                for preset in self.settings.get_presets():
-                    if preset.get('name') == preset_name:
-                        self.path_line_edit.setText(preset.find('path').text)
-                        self.pattern_line_edit.setText(preset.find('pattern').text)
-                        self.find_line_edit.setText(preset.find('find').text)
-                        find_toggle()
-                        break  # should not be any duplicates
-
-        def preset_delete_button():
-            """Triggered when the Delete button on the Preset line is pressed."""
-            if FlameMessageWindow(
-                    'Confirm Operation', 'confirm', 'Are you sure want to'
-                    + ' permanently delete this preset?' + '<br/>' + 'This operation'
-                    + ' cannot be undone.'):
-                preset_name = self.btn_preset.text()
-
-                for preset in self.settings.get_presets():
-                    if preset.get('name') == preset_name:
-                        self.settings.delete(preset)
-                        self.message(
-                            f'{preset_name} preset deleted from {self.settings_file}')
-
                 self.settings.save()
+                self.message(f'{self.save_window.name} preset saved ' +
+                             f'to {self.settings_file}')
+            except OSError:  # removed IOError based on linter rule UP024
+                FlameMessageWindow(
+                    'Error', 'error',
+                    f'Check permissions on {self.settings_file}')
 
-            # Reload presets button
-            self.settings.reload()
-            self.btn_preset.populate_menu(self.settings.get_preset_names())
-            self.btn_preset.setText(get_selected_preset())
-            update_preset()
+            self.main_window.presets = self.settings.get_preset_names()
+            self.main_window.preset = self.save_window.name
 
-        def preset_save_button():
-            """Triggered when the Save button the Presets line is pressed."""
-            self.save_window.name = self.btn_preset.text()
+    def populate_table(self):
+        """Fill in the table."""
+        for count, segment in enumerate(self.segments):
+            self.generate_segment_tokens(segment)
+            self.main_window.segments_table.add_item(
+                    count, 0, str(count + 1).zfill(4))
+            self.main_window.segments_table.add_item(
+                    count, 1, self.get_parent_sequence(segment).name.get_value())
+            self.main_window.segments_table.add_item(
+                    count, 2, segment.name.get_value())
+            self.main_window.segments_table.add_item(
+                    count, 3, segment.record_in.timecode)
+            self.main_window.segments_table.add_item(
+                    count, 4, segment.record_out.timecode)
+            self.main_window.segments_table.add_item(
+                    count, 5, self.assemble_filename())
 
-            if self.save_window.exec() == QtWidgets.QDialog.Accepted:
-                duplicate = self.settings.duplicate_check(self.save_window.name)
+        self.verify_filename_column_exists()
+        self.main_window.segments_table.resizeColumnsToContents()
 
-                if duplicate and FlameMessageWindow(
-                        'Overwrite Existing Preset', 'confirm', 'Are you '
-                        + 'sure want to permanently overwrite this preset?' + '<br/>'
-                        + 'This operation cannot be undone.'):
-                    self.settings.overwrite_preset(
-                            name=self.save_window.name,
-                            path=self.path,
-                            pattern=self.pattern,
-                            find=self.find,
-                    )
+    def find_update(self):
+        """Updates the table when anything is typed in the Find bar."""
+        for num in range(self.main_window.segments_table.rowCount()):
+            if (
+                self.main_window.find in
+                self.main_window.segments_table.get_data_by_row_number(num)[2]
+            ):
+                self.main_window.segments_table.showRow(num)
+            else:
+                self.main_window.segments_table.hideRow(num)
 
-                if not duplicate:
-                    self.settings.add_preset(
-                            name=self.save_window.name,
-                            path=self.path,
-                            pattern=self.pattern,
-                            find=self.find,
-                    )
-                    self.settings.sort()
+    def update_filename_column(self):
+        """Update the filename column when the filename line edit is changed."""
+        for count, segment in enumerate(self.segments):
+            self.generate_segment_tokens(segment)
+            self.main_window.segments_table.add_item(count, 5, self.assemble_filename())
 
-                try:
-                    self.settings.save()
-                    self.message(f'{self.save_window.name} preset saved ' +
-                                 f'to {self.settings_file}')
-                except OSError:  # removed IOError based on linter rule UP024
-                    FlameMessageWindow(
-                        'Error', 'error',
-                        f'Check permissions on {self.settings_file}')
+    def verify_filename_column_exists(self):
+        """Check if filename for Type setup exists, if not, color cell text red."""
+        for row in range(self.main_window.segments_table.rowCount()):
+            if not os.path.isfile(
+                    self.main_window.segments_table.get_data_by_row_number(row)[5]):
+                self.main_window.segments_table.item(row, 5).setData(
+                        QtCore.Qt.ForegroundRole, QtGui.QColor(190, 34, 34))
 
-                self.btn_preset.populate_menu(self.settings.get_preset_names())
-                self.btn_preset.setText(self.save_window.name)
+    def ok_button(self):
+        """Close window and process the artist's selected selection."""
+        self.main_window.close()
 
-        def okay_button():
-            """Close window and process the artist's selected selection."""
-            self.window.close()
+        row_data = self.main_window.segments_table.get_selected_row_data()
+        self.progress_window = FlameProgressWindow('Progress', len(row_data))
 
-            row_data = self.segments_table.get_selected_row_data()
-
-            self.progress_window = FlameProgressWindow(
-                    'Progress', len(row_data))
-
-            for row in row_data:
-                if self.progress_window.cancelled:
-                    break
-
-                self.message(f'Proceeding with {row[2]} in {row[1]} at {row[3]}')
-
-                self.progress_window.set_text(
-                        f'Apply Type TimlineFX to {row[2]} in {row[1]} at {row[3]}')
-
-                self.apply_type_fx_to_segment(self.segments[int(row[0]) - 1], row[5])
-
-                self.progress_window.set_progress_value(row_data.index(row) + 1)
-
-            self.progress_window.close()
-
+        for row in row_data:
             if self.progress_window.cancelled:
-                self.message('Cancelled!')
-            else:
-                self.message('Done!')
+                break
 
-        def close_button():
-            """Close the window."""
-            self.window.close()
-            self.message('Window closed!')
+            self.message(f'Proceeding with {row[2]} in {row[1]} at {row[3]}')
+            self.progress_window.set_text(
+                    f'Apply Type TimlineFX to {row[2]} in {row[1]} at {row[3]}')
 
-        def filter_table():
-            """Updates the table when anything is typed in the Find bar."""
-            for num in range(self.segments_table.rowCount()):
-                if self.find in self.segments_table.get_data_by_row_number(num)[2]:
-                    self.segments_table.showRow(num)
-                else:
-                    self.segments_table.hideRow(num)
+            self.apply_type_fx_to_segment(self.segments[int(row[0]) - 1], row[5])
+            self.progress_window.set_progress_value(row_data.index(row) + 1)
 
-        def update_filename_column():
-            """Update the filename column when the filename line edit is changed."""
-            for count, segment in enumerate(self.segments):
-                self.generate_segment_tokens(segment)
-                self.segments_table.add_item(count, 5, self.assemble_filename())
+        self.progress_window.close()
 
-        def verify_filename_column_exists():
-            """Check if filename for Type setup exists, if not, color cell text red."""
-            for row in range(self.segments_table.rowCount()):
-                if not os.path.isfile(
-                        self.segments_table.get_data_by_row_number(row)[5]):
-                    self.segments_table.item(row, 5).setData(
-                            QtCore.Qt.ForegroundRole, QtGui.QColor(190, 34, 34))
+        if self.progress_window.cancelled:
+            self.message('Cancelled!')
+        else:
+            self.message('Done!')
 
-        def find_changed():
-            """Everything to refresh when the find line edit is changed."""
-            self.find = self.find_line_edit.text()
-            filter_table()
+    def cancel_button(self):
+        """Close the window."""
+        self.main_window.close()
+        self.message('Window closed!')
 
-        def path_changed():
-            """Everything to refresh when the path line edit is changed."""
-            self.path = self.path_line_edit.text()
-            update_filename_column()
-            self.segments_table.resizeColumnsToContents()
-            verify_filename_column_exists()
+    def path_update(self):
+        """Everything to refresh when the path line edit is changed."""
+        self.update_filename_column()
+        self.main_window.segments_table.resizeColumnsToContents()
+        self.verify_filename_column_exists()
 
-        def pattern_changed():
-            """Everything to refresh when the pattern line edit is changed."""
-            self.pattern = self.pattern_line_edit.text()
-            update_filename_column()
-            self.segments_table.resizeColumnsToContents()
-            verify_filename_column_exists()
-
-        def find_toggle():
-            """Toggle UI elements based on find."""
-            if self.find:
-                self.btn_find_segment.setChecked(True)
-                self.find_line_edit.setEnabled(True)
-            if not self.find:
-                self.btn_find_segment.setChecked(False)
-                self.find_line_edit.setEnabled(False)
-
-        def find_segment_button():
-            """Excute when Find Segment button is pressed."""
-            if not self.find_line_edit.isEnabled():
-                self.find = self.find_line_edit.text()
-                self.find_line_edit.setEnabled(True)
-            else:
-                self.find = ''
-                self.find_line_edit.setEnabled(False)
-            filter_table()
-
-        def populate_table():
-            """Fill in the table."""
-            for count, segment in enumerate(self.segments):
-                self.generate_segment_tokens(segment)
-                self.segments_table.add_item(
-                        count, 0, str(count + 1).zfill(4))
-                self.segments_table.add_item(
-                        count, 1, self.get_parent_sequence(segment).name.get_value())
-                self.segments_table.add_item(
-                        count, 2, segment.name.get_value())
-                self.segments_table.add_item(
-                        count, 3, segment.record_in.timecode)
-                self.segments_table.add_item(
-                        count, 4, segment.record_out.timecode)
-                self.segments_table.add_item(
-                        count, 5, self.assemble_filename())
-
-            verify_filename_column_exists()
-            self.segments_table.resizeColumnsToContents()
-
-        self.window = QtWidgets.QWidget()
-
-        self.window.setMinimumSize(1400, 600)
-        self.window.setStyleSheet('background-color: #272727')
-        self.window.setWindowTitle(TITLE_VERSION)
-
-        # Mac needs this to close the window
-        self.window.setAttribute(QtCore.Qt.WA_DeleteOnClose)
-
-        # FlameLineEdit class needs this
-        self.window.setFocusPolicy(QtCore.Qt.StrongFocus)
-
-        # Center Window
-        resolution = QtGui.QGuiApplication.primaryScreen().availableGeometry()
-
-        self.window.move(
-                (resolution.width() / 2) - (self.window.frameSize().width() / 2),
-                (resolution.height() / 2) - (self.window.frameSize().height() / 2))
-
-        # Label
-        self.preset_label = FlameLabel('Preset')
-        self.path_label = FlameLabel('Path')
-        self.pattern_label = FlameLabel('Pattern')
-
-        # Line Edit
-        self.path_line_edit = FlameLineEditFileBrowse(self.path, 'dir', self.window)
-        self.path_line_edit.textChanged.connect(path_changed)
-
-        self.pattern_line_edit = FlameLineEdit(self.pattern)
-        self.pattern_line_edit.textChanged.connect(pattern_changed)
-
-        self.find_line_edit = FlameLineEdit(self.find)
-        self.find_line_edit.textChanged.connect(find_changed)
-
-        # Table
-        self.segments_table = FlameTableWidget(self.table_columns)
-        self.segments_table.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
-        populate_table()
-        filter_table()
-
-        # Buttons
-        self.btn_preset = FlamePushButtonMenu(
-            get_selected_preset(),
-            self.settings.get_preset_names(),
-            menu_action=update_preset
-        )
-        self.btn_preset.setMaximumSize(QtCore.QSize(4000, 28))  # span over to Save btn
-
-        self.btn_preset_save = FlameButton('Save', preset_save_button, button_width=110)
-        self.btn_preset_delete = FlameButton(
-            'Delete', preset_delete_button, button_width=110)
-
-        self.tokens_btn = FlameTokenPushButton(
-            'Add Token',
-            # self.segment_tokens is a dict with a nested set for each key
-            # FlameTokenPushButton wants a dict that is only {token_name: token}
-            # so need to simplify it with a dict comprehension
-            {key: values[0] for key, values in self.segment_tokens.items()},
-            self.pattern_line_edit)
-
-        self.btn_find_segment = FlamePushButton(
-            'Find Segment', self.window, bool(self.find), find_segment_button)
-
-        self.ok_btn = FlameButton('Ok', okay_button, button_color='blue')
-        self.ok_btn.setAutoDefault(True)  # doesnt make Enter key work
-        self.cancel_btn = FlameButton('Close', close_button)
-
-        # Finally before Layout
-        find_toggle()
-
-        # Layout
-        self.grid = QtWidgets.QGridLayout()
-        self.grid.setHorizontalSpacing(10)
-        self.grid.setVerticalSpacing(10)
-
-        self.grid.addWidget(self.preset_label, 0, 0)
-        self.grid.addWidget(self.btn_preset, 0, 1)
-        self.grid.addWidget(self.btn_preset_save, 0, 2)
-        self.grid.addWidget(self.btn_preset_delete, 0, 3)
-        self.grid.addWidget(self.path_label, 1, 0)
-        self.grid.addWidget(self.path_line_edit, 1, 1)
-        self.grid.addWidget(self.pattern_label, 2, 0)
-        self.grid.addWidget(self.pattern_line_edit, 2, 1)
-        self.grid.addWidget(self.tokens_btn, 2, 2)
-        self.grid.addWidget(self.btn_find_segment, 3, 0)
-        self.grid.addWidget(self.find_line_edit, 3, 1)
-
-        self.hbox = QtWidgets.QHBoxLayout()
-        self.hbox.addWidget(self.segments_table)
-
-        self.hbox2 = QtWidgets.QHBoxLayout()
-        self.hbox2.addStretch(1)
-        self.hbox2.addWidget(self.cancel_btn)
-        self.hbox2.addWidget(self.ok_btn)
-
-        self.vbox = QtWidgets.QVBoxLayout()
-        self.vbox.setContentsMargins(20, 20, 20, 20)
-        self.vbox.addLayout(self.grid)
-        self.vbox.addSpacing(20)
-        self.vbox.addLayout(self.hbox)
-        self.vbox.addSpacing(20)
-        self.vbox.addLayout(self.hbox2)
-
-        self.window.setLayout(self.vbox)
-
-        self.window.show()
-        return self.window
+    def pattern_update(self):
+        """Everything to refresh when the pattern line edit is changed."""
+        self.update_filename_column()
+        self.main_window.segments_table.resizeColumnsToContents()
+        self.verify_filename_column_exists()
 
 
 def scope_selection_media_panel(selection):
