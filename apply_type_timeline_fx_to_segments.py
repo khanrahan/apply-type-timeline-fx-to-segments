@@ -1432,6 +1432,7 @@ class FindSegmentApplyType:
         self.main_window.signal_cancel.connect(self.cancel_button)
 
         # Window Starting Values
+        self.main_window.path = flame.projects.current_project.setups_folder
         self.populate_table()
         self.main_window.preset = (self.settings.get_preset_names()[0] if
                                    self.settings.get_preset_names() else None)
