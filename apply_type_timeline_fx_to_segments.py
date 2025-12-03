@@ -1115,6 +1115,144 @@ class SettingsStore:
         self.tree.write(self.file)
 
 
+class TokenStore:
+    """Store all of the available tokens for the passed in Flame object."""
+
+    def __init__(self, flame_object, epoch=None):
+        """Initialize the instance.
+
+        Args:
+            flame_object: Flame API object
+            epoch: A date time object.  Useful to have all tokens referencing the exact
+                same moment, instead of being very verry verrry slightly offset.
+        """
+        self.flame_object = flame_object
+        self.now = epoch
+        self.tokens = {}
+        self.get_tokens()
+
+    def get_parent_sequence(self):
+        """Returns object of the container sequence for the given flame object."""
+        parents = []
+        child = self.flame_object
+
+        while child:
+            # a PyClip can contain segments but not be a PySequence
+            if isinstance(child, flame.PyClip):
+                break
+            if isinstance(child, flame.PySequence):
+                break
+            child = child.parent
+            parents.append(child)
+
+        parent_sequence = parents[-1]
+        return parent_sequence
+
+    def get_tokens(self):
+        """Get all available tokens: generic and object specific."""
+        self.get_tokens_generic()
+
+        media_panel_objects = (
+            flame.PyClip,
+            flame.PySequence,
+        )
+
+        timeline_objects = (
+            flame.PySegment,
+        )
+
+        if isinstance(self.flame_object, media_panel_objects):
+            self.get_tokens_media_panel()
+        if isinstance(self.flame_object, timeline_objects):
+            self.get_tokens_timeline()
+
+    def get_tokens_generic(self):
+        """Populate the token list."""
+        self.tokens['am/pm'] = ['<pp>', self.now.strftime('%p').lower()]
+        self.tokens['AM/PM'] = ['<PP>', self.now.strftime('%p').upper()]
+        self.tokens['Day'] = ['<DD>', self.now.strftime('%d')]
+        self.tokens['Hour (12hr)'] = ['<hh>', self.now.strftime('%I')]
+        self.tokens['Hour (24hr)'] = ['<HH>', self.now.strftime('%H')]
+        self.tokens['Minute'] = ['<mm>', self.now.strftime('%M')]
+        self.tokens['Month'] = ['<MM>', self.now.strftime('%m')]
+        self.tokens['Project'] = ['<project>', flame.project.current_project.name]
+        self.tokens['User'] = ['<user>', flame.users.current_user.name]
+        self.tokens['Year (YYYY)'] = ['<YYYY>', self.now.strftime('%Y')]
+        self.tokens['Year (YY)'] = ['<YY>', self.now.strftime('%y')]
+
+    def get_tokens_media_panel(self):
+        """Populate the token list."""
+        self.tokens['Colour Space'] = ['<colour space>', self.get_token_colour_space()]
+
+    def get_tokens_timeline(self):
+        """Populate the token list."""
+        self.tokens['Shot Name'] = ['<shot name>', self.get_token_shot_name()]
+        self.tokens['Segment Name'] = ['<segment name>', self.get_token_segment_name()]
+        self.tokens['Sequence Name'] = ['<name>', self.get_token_sequence_name()]
+
+    def get_token_colour_space(self):
+        """Get the item's color space.
+
+        Returns:
+            str or None
+        """
+        try:
+            token = self.flame_object.get_colour_space()
+        except TypeError:
+            token = None
+        return token
+
+    def get_token_shot_name(self):
+        """Get the item's shot name.
+
+        Returns:
+            str or None
+        """
+        try:
+            token = self.flame_object.shot_name.get_value()
+        except TypeError:
+            token = None
+        return token
+
+    def get_token_segment_name(self):
+        """Get the item's segment name.
+
+        Returns:
+            str or None
+        """
+        try:
+            token = self.flame_object.name.get_value()
+        except TypeError:
+            token = None
+        return token
+
+    def get_token_sequence_name(self):
+        """Get the item's parent sequence name.
+
+        Returns:
+            str or None
+        """
+        try:
+            token = self.get_parent_sequence().name.get_value()
+        except TypeError:
+            token = None
+        return token
+
+    @property
+    def data(self):
+        """Get the raw dictionary of nested listed."""
+        return self.tokens
+
+    @property
+    def name_token_pairs(self):
+        """Token names & <tokens>.
+
+        FlameTokenPushButton wants a dict that is only {name: <token>} so need to
+        simplify it with a dict comprehension.
+        """
+        return {name: token for name, [token, value] in self.tokens.items()}
+
+
 class SavePresetWindow(QtWidgets.QDialog):
     """View to confirm name of preset before saving."""
 
@@ -1256,7 +1394,7 @@ class MainWindow(QtWidgets.QWidget):
         self.btn_preset_delete = FlameButton(
             'Delete', self.signal_delete.emit, button_width=110)
 
-        self.tokens_btn = FlameTokenPushButton(
+        self.btn_tokens = FlameTokenPushButton(
             'Add Token', {}, self.pattern_line_edit, sort=True)
 
         self.btn_find_segment = FlamePushButton(
@@ -1279,7 +1417,7 @@ class MainWindow(QtWidgets.QWidget):
         self.grid.addWidget(self.path_line_edit, 1, 1)
         self.grid.addWidget(self.pattern_label, 2, 0)
         self.grid.addWidget(self.pattern_line_edit, 2, 1)
-        self.grid.addWidget(self.tokens_btn, 2, 2)
+        self.grid.addWidget(self.btn_tokens, 2, 2)
         self.grid.addWidget(self.btn_find_segment, 3, 0)
         self.grid.addWidget(self.find_line_edit, 3, 1)
 
@@ -1374,6 +1512,15 @@ class MainWindow(QtWidgets.QWidget):
         """Get or set a bool for enabled state of the Find line edit."""
         return self.find_line_edit.isEnabled()
 
+    @property
+    def tokens(self):
+        """Get or set a dictionary of tokens available."""
+        return self.btn_tokens.token_dict
+
+    @tokens.setter
+    def tokens(self, tokens_dict):
+        self.btn_tokens.init_menu(tokens_dict)
+
     @find_enabled.setter
     def find_enabled(self, boolean):
         self.find_line_edit.setEnabled(boolean)
@@ -1413,7 +1560,8 @@ class FindSegmentApplyType:
 
         # Tokens
         self.now = dt.datetime.now()
-        self.segment_tokens = {}
+        self.segment_tokens = None
+        self.generate_tokens()
 
         # Windows
         self.parent_window = self.get_flame_main_window()
@@ -1432,12 +1580,19 @@ class FindSegmentApplyType:
         self.main_window.signal_cancel.connect(self.cancel_button)
 
         # Window Starting Values
-        self.main_window.path = flame.projects.current_project.setups_folder
-        self.populate_table()
-        self.main_window.preset = (self.settings.get_preset_names()[0] if
-                                   self.settings.get_preset_names() else None)
+        self.main_window.preset = (
+            self.settings.get_preset_names()[0] if
+            self.settings.get_preset_names() else None
+        )
         self.main_window.presets = self.settings.get_preset_names()
+        self.main_window.path = flame.projects.current_project.setups_folder
+        self.main_window.tokens = self.segment_tokens[0].name_token_pairs
+        self.populate_table()
         self.preset_update()
+
+        # Filenames
+        self.filepaths = None
+        self.generate_filepaths()
 
         self.main_window.show()
 
@@ -1494,51 +1649,66 @@ class FindSegmentApplyType:
 
         self.message(f'Found {len(self.segments)} segments')
 
-    def generate_segment_tokens(self, segment):
-        """Populate the token list."""
-        self.segment_tokens['am/pm'] = [
-                '<pp>', self.now.strftime('%p').lower()]
-        self.segment_tokens['AM/PM'] = [
-                '<PP>', self.now.strftime('%p').upper()]
-        self.segment_tokens['Day'] = [
-                '<DD>', self.now.strftime('%d')]
-        self.segment_tokens['Hour (12hr)'] = [
-                '<hh>', self.now.strftime('%I')]
-        self.segment_tokens['Hour (24hr)'] = [
-                '<HH>', self.now.strftime('%H')]
-        self.segment_tokens['Minute'] = [
-                '<mm>', self.now.strftime('%M')]
-        self.segment_tokens['Month'] = [
-                '<MM>', self.now.strftime('%m')]
-        self.segment_tokens['Project'] = [
-                '<project>', flame.project.current_project.name]
-        self.segment_tokens['Segment Name'] = [
-                '<segment name>', segment.name.get_value()]
-        self.segment_tokens['Sequence Name'] = [
-                '<name>', self.get_parent_sequence(segment).name.get_value()]
-        self.segment_tokens['User'] = [
-                '<user>', flame.users.current_user.name]
-        self.segment_tokens['Year'] = [
-                '<YYYY>', self.now.strftime('%Y')]
+    def generate_tokens(self):
+        """Generate the tokens for each segment."""
+        self.segment_tokens = tuple(
+            TokenStore(seg, epoch=self.now) for seg in self.segments
+        )
 
-    def resolve_tokens(self):
-        """Replace tokens with values."""
-        result = self.main_window.pattern
+    def generate_filepaths(self):
+        """Generate the result filepaths for the segments and their tokens."""
+        self.filepaths = tuple(
+            self.generate_filepath(index) for index, seg in enumerate(self.segments)
+        )
 
-        for token, values in self.segment_tokens.items():
-            del token
-            result = re.sub(values[0], values[1], result)
-
-        return result
-
-    def assemble_filename(self):
-        """Assemble finished filename for row in the Table.
+    def generate_filepath(self, index):
+        """Generate the filepath using the pattern & tokens.
 
         The starred expression is for if the artist has the Pattern field starting with
         a slash, therefore an absolute path.  os.path.join will not work on 2 absolute
         paths.
         """
-        return os.path.join(self.main_window.path, *self.resolve_tokens().split(os.sep))
+        result = self.main_window.pattern
+
+        for token, values in self.segment_tokens[index].data.items():
+            del token
+            result = re.sub(values[0], values[1], result)
+
+        return os.path.join(self.main_window.path, *result.split(os.sep))
+
+    def populate_table(self):
+        """Fill in the table."""
+        for index, segment in enumerate(self.segments):
+            self.main_window.segments_table.add_item(
+                    index, 0, str(index + 1).zfill(4))
+            self.main_window.segments_table.add_item(
+                    index, 1, self.get_parent_sequence(segment).name.get_value())
+            self.main_window.segments_table.add_item(
+                    index, 2, segment.name.get_value())
+            self.main_window.segments_table.add_item(
+                    index, 3, segment.record_in.timecode)
+            self.main_window.segments_table.add_item(
+                    index, 4, segment.record_out.timecode)
+            self.main_window.segments_table.add_item(
+                    index, 5, self.filepaths[index])
+
+        self.verify_filename_column_exists()
+        self.main_window.segments_table.resizeColumnsToContents()
+
+    def update_filename_column(self):
+        """Update the filename column when the filename line edit is changed."""
+        self.generate_filepaths()
+        for index, segment in enumerate(self.segments):
+            del segment
+            self.main_window.segments_table.add_item(index, 5, self.filepaths[index])
+
+    def verify_filename_column_exists(self):
+        """Check if filename for Type setup exists, if not, color cell text red."""
+        for row in range(self.main_window.segments_table.rowCount()):
+            if not os.path.isfile(
+                    self.main_window.segments_table.get_data_by_row_number(row)[5]):
+                self.main_window.segments_table.item(row, 5).setData(
+                        QtCore.Qt.ForegroundRole, QtGui.QColor(190, 34, 34))
 
     def apply_type_fx_to_segment(self, segment, type_setup):
         """Apply Type TimelineFX to segment, then load setup."""
@@ -1580,12 +1750,9 @@ class FindSegmentApplyType:
 
     def preset_update(self):
         """Update fields when preset is changed."""
-        preset_name = self.main_window.preset
-        self.selected_preset_name = self.main_window.preset
-
-        if preset_name:  # might be empty str if all presets were deleted
+        if self.main_window.preset:  # might be empty str if all presets were deleted
             for preset in self.settings.get_presets():
-                if preset.get('name') == preset_name:
+                if preset.find('name').text == self.main_window.preset:
                     self.main_window.path = preset.find('path').text
                     self.main_window.pattern = preset.find('pattern').text
                     self.main_window.find = preset.find('find').text
@@ -1653,26 +1820,6 @@ class FindSegmentApplyType:
             self.main_window.presets = self.settings.get_preset_names()
             self.main_window.preset = self.save_window.name
 
-    def populate_table(self):
-        """Fill in the table."""
-        for count, segment in enumerate(self.segments):
-            self.generate_segment_tokens(segment)
-            self.main_window.segments_table.add_item(
-                    count, 0, str(count + 1).zfill(4))
-            self.main_window.segments_table.add_item(
-                    count, 1, self.get_parent_sequence(segment).name.get_value())
-            self.main_window.segments_table.add_item(
-                    count, 2, segment.name.get_value())
-            self.main_window.segments_table.add_item(
-                    count, 3, segment.record_in.timecode)
-            self.main_window.segments_table.add_item(
-                    count, 4, segment.record_out.timecode)
-            self.main_window.segments_table.add_item(
-                    count, 5, self.assemble_filename())
-
-        self.verify_filename_column_exists()
-        self.main_window.segments_table.resizeColumnsToContents()
-
     def find_update(self):
         """Updates the table when anything is typed in the Find bar."""
         for num in range(self.main_window.segments_table.rowCount()):
@@ -1683,20 +1830,6 @@ class FindSegmentApplyType:
                 self.main_window.segments_table.showRow(num)
             else:
                 self.main_window.segments_table.hideRow(num)
-
-    def update_filename_column(self):
-        """Update the filename column when the filename line edit is changed."""
-        for count, segment in enumerate(self.segments):
-            self.generate_segment_tokens(segment)
-            self.main_window.segments_table.add_item(count, 5, self.assemble_filename())
-
-    def verify_filename_column_exists(self):
-        """Check if filename for Type setup exists, if not, color cell text red."""
-        for row in range(self.main_window.segments_table.rowCount()):
-            if not os.path.isfile(
-                    self.main_window.segments_table.get_data_by_row_number(row)[5]):
-                self.main_window.segments_table.item(row, 5).setData(
-                        QtCore.Qt.ForegroundRole, QtGui.QColor(190, 34, 34))
 
     def ok_button(self):
         """Close window and process the artist's selected selection."""
