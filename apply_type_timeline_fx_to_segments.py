@@ -1731,14 +1731,6 @@ class FindSegmentApplyType:
         else:
             self.message('File does not exist!')
 
-    def find_segment_button(self):
-        """Excute when Find Segment button is pressed."""
-        if not self.main_window.find_btn_enabled:
-            self.main_window.find_enabled = True
-        else:
-            self.main_window.find_enabled = False
-        self.find_update()
-
     def find_toggle(self):
         """Toggle UI elements based on find."""
         if self.main_window.find:
@@ -1759,27 +1751,36 @@ class FindSegmentApplyType:
                     self.find_toggle()
                     break  # should not be any duplicates
 
-    def preset_delete_button(self):
-        """Triggered when the Delete button on the Preset line is pressed."""
-        if FlameMessageWindow(
-                'Confirm Operation', 'confirm', 'Are you sure want to'
-                + ' permanently delete this preset?' + '<br/>' + 'This operation'
-                + ' cannot be undone.'):
-            preset_name = self.main_window.preset
+    def find_update(self):
+        """Updates the table when anything is typed in the Find bar."""
+        for num in range(self.main_window.segments_table.rowCount()):
+            if (
+                self.main_window.find in
+                self.main_window.segments_table.get_data_by_row_number(num)[2]
+            ):
+                self.main_window.segments_table.showRow(num)
+            else:
+                self.main_window.segments_table.hideRow(num)
 
-            for preset in self.settings.get_presets():
-                if preset.get('name') == preset_name:
-                    self.settings.delete(preset)
-                    self.message(
-                        f'{preset_name} preset deleted from {self.settings_file}')
+    def path_update(self):
+        """Everything to refresh when the path line edit is changed."""
+        self.update_filename_column()
+        self.main_window.segments_table.resizeColumnsToContents()
+        self.verify_filename_column_exists()
 
-            self.settings.save()
+    def pattern_update(self):
+        """Everything to refresh when the pattern line edit is changed."""
+        self.update_filename_column()
+        self.main_window.segments_table.resizeColumnsToContents()
+        self.verify_filename_column_exists()
 
-        # Reload presets button
-        self.settings.reload()
-        self.main_window.presets = self.settings.get_preset_names()
-        self.main_window.preset = self.settings.get_preset_names()[0]
-        self.preset_update()
+    def find_segment_button(self):
+        """Excute when Find Segment button is pressed."""
+        if not self.main_window.find_btn_enabled:
+            self.main_window.find_enabled = True
+        else:
+            self.main_window.find_enabled = False
+        self.find_update()
 
     def preset_save_button(self):
         """Triggered when the Save button the Presets line is pressed."""
@@ -1820,16 +1821,27 @@ class FindSegmentApplyType:
             self.main_window.presets = self.settings.get_preset_names()
             self.main_window.preset = self.save_window.name
 
-    def find_update(self):
-        """Updates the table when anything is typed in the Find bar."""
-        for num in range(self.main_window.segments_table.rowCount()):
-            if (
-                self.main_window.find in
-                self.main_window.segments_table.get_data_by_row_number(num)[2]
-            ):
-                self.main_window.segments_table.showRow(num)
-            else:
-                self.main_window.segments_table.hideRow(num)
+    def preset_delete_button(self):
+        """Triggered when the Delete button on the Preset line is pressed."""
+        if FlameMessageWindow(
+                'Confirm Operation', 'confirm', 'Are you sure want to'
+                + ' permanently delete this preset?' + '<br/>' + 'This operation'
+                + ' cannot be undone.'):
+            preset_name = self.main_window.preset
+
+            for preset in self.settings.get_presets():
+                if preset.get('name') == preset_name:
+                    self.settings.delete(preset)
+                    self.message(
+                        f'{preset_name} preset deleted from {self.settings_file}')
+
+            self.settings.save()
+
+        # Reload presets button
+        self.settings.reload()
+        self.main_window.presets = self.settings.get_preset_names()
+        self.main_window.preset = self.settings.get_preset_names()[0]
+        self.preset_update()
 
     def ok_button(self):
         """Close window and process the artist's selected selection."""
@@ -1860,18 +1872,6 @@ class FindSegmentApplyType:
         """Close the window."""
         self.main_window.close()
         self.message('Cancelled!')
-
-    def path_update(self):
-        """Everything to refresh when the path line edit is changed."""
-        self.update_filename_column()
-        self.main_window.segments_table.resizeColumnsToContents()
-        self.verify_filename_column_exists()
-
-    def pattern_update(self):
-        """Everything to refresh when the pattern line edit is changed."""
-        self.update_filename_column()
-        self.main_window.segments_table.resizeColumnsToContents()
-        self.verify_filename_column_exists()
 
 
 def scope_selection_media_panel(selection):
