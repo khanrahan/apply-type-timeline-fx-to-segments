@@ -1402,7 +1402,7 @@ class MainWindow(QtWidgets.QWidget):
 
         self.ok_btn = FlameButton('Ok', self.signal_ok.emit, button_color='blue')
         self.ok_btn.setAutoDefault(True)  # doesnt make Enter key work
-        self.cancel_btn = FlameButton('Close', self.signal_cancel.emit)
+        self.cancel_btn = FlameButton('Cancel', self.signal_cancel.emit)
 
         # Layout
         self.grid = QtWidgets.QGridLayout()
@@ -1859,7 +1859,7 @@ class FindSegmentApplyType:
     def cancel_button(self):
         """Close the window."""
         self.main_window.close()
-        self.message('Window closed!')
+        self.message('Cancelled!')
 
     def path_update(self):
         """Everything to refresh when the path line edit is changed."""
