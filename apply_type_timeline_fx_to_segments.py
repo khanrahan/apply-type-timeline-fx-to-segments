@@ -1044,19 +1044,6 @@ class SettingsStore:
         """Return a list of preset Element objects."""
         return self.presets.findall('preset')
 
-    def load_preset_by_index_element(self, index, element):
-        """Convert None to empty string.
-
-        ElementTree saves empty string as None.
-        """
-        preset_element = (
-            self.presets.findall('preset')[index].find(element).text)
-
-        if preset_element is None:
-            preset_element = ''
-
-        return preset_element
-
     def duplicate_check(self, preset_name):
         """Check that preset to be saved would not be a duplicate."""
         duplicate = False
