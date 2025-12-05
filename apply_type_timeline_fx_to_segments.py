@@ -1821,21 +1821,24 @@ class FindSegmentApplyType:
         if FlameMessageWindow(
                 'Confirm Operation', 'confirm', 'Are you sure want to'
                 + ' permanently delete this preset?' + '<br/>' + 'This operation'
-                + ' cannot be undone.'):
-            preset_name = self.main_window.preset
-
+                + ' cannot be undone.'
+        ):
             for preset in self.settings.get_presets():
-                if preset.get('name') == preset_name:
+                if preset.find('name').text == self.main_window.preset:
                     self.settings.delete(preset)
                     self.message(
-                        f'{preset_name} preset deleted from {self.settings_file}')
-
+                        f'{self.main_window.preset} preset deleted from ' +
+                         '{self.settings_file}'
+                    )
             self.settings.save()
 
         # Reload presets button
         self.settings.reload()
         self.main_window.presets = self.settings.get_preset_names()
-        self.main_window.preset = self.settings.get_preset_names()[0]
+        if self.main_window.presets[0]:
+            self.main_window.preset = self.main_window.presets[0]
+        else:
+            self.main_window.preset = ''
         self.preset_update()
 
     def ok_button(self):
