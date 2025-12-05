@@ -1291,7 +1291,6 @@ class SavePresetWindow(QtWidgets.QDialog):
 
         # Labels
         self.label_preset_name = FlameLabel('Preset Name', 'normal')
-        self.label_preset_pattern = FlameLabel('Pattern', 'normal')
 
         # Line Edits
         self.line_edit_preset_name = FlameLineEdit('')
@@ -1523,11 +1522,6 @@ class MainWindow(QtWidgets.QWidget):
     @find_enabled.setter
     def find_enabled(self, boolean):
         self.find_line_edit.setEnabled(boolean)
-
-    @property
-    def selected_row_data(self):
-        """Get selected rows in the table."""
-        return self.segments_table.get_selected_row_data()
 
 
 class FindSegmentApplyType:
