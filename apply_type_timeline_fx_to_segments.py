@@ -1333,7 +1333,6 @@ class MainWindow(QtWidgets.QWidget):
             'Record Out',
             'Filename',
         ]
-
         self.init_window()
 
     def init_window(self):
