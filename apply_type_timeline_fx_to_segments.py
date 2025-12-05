@@ -1829,7 +1829,7 @@ class FindSegmentApplyType:
                     self.settings.delete(preset)
                     self.message(
                         f'{self.main_window.preset} preset deleted from ' +
-                         '{self.settings_file}'
+                        f'{self.settings_file}'
                     )
             self.settings.save()
 
