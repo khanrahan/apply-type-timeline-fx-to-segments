@@ -974,6 +974,36 @@ class FlameTableWidget(QtWidgets.QTableWidget):
         return data
 
 
+class Preset:
+    """An single Preset object.
+
+    The Element Tree element would appear as below:
+    <preset name="preset name"></preset>
+    """
+
+    def __init__(self, **kwargs):
+        """Initilize the object.
+
+        Will store all keyword arguments that are fed in.
+        """
+        for key, value in kwargs.items():
+            setattr(self, key, value)
+
+    @property
+    def element(self):
+        """Add preset Element object to the presets Element Tree."""
+        preset = Etree.Element(
+            'preset',
+            attrib=self.__dict__,
+        )
+        return preset
+
+    @element.setter
+    def element(self, element):
+        for attribute, value in element.attrib.items():
+            setattr(self, attribute, value)
+
+
 class SettingsStore:
     """Store settings as XML.
 
@@ -1049,7 +1079,7 @@ class SettingsStore:
         duplicate = False
 
         for preset in self.get_presets():
-            if preset.find('name').text == preset_name:
+            if preset.get('name') == preset_name:
                 duplicate = True
 
         return duplicate
@@ -1058,37 +1088,25 @@ class SettingsStore:
         """Alphabetically sort presets by name attribute."""
         self.presets[:] = sorted(
             self.presets,
-            key=lambda preset: preset.find('name').text)
+            key=lambda preset: preset.get('name')
+        )
 
     def get_preset_names(self):
         """Return a list of all the preset names."""
-        return [preset.find('name').text for preset in self.get_presets()]
+        return [preset.get('name') for preset in self.get_presets()]
 
-    def add_preset(self, name=None, path=None, pattern=None, find=None):
+    def add_preset(self, **kwargs):
         """Add preset Element object to the presets Element Tree."""
-        preset = Etree.Element('preset')
-
-        preset_name = Etree.SubElement(preset, 'name')
-        preset_name.text = name
-
-        preset_path = Etree.SubElement(preset, 'path')
-        preset_path.text = path
-
-        preset_pattern = Etree.SubElement(preset, 'pattern')
-        preset_pattern.text = pattern
-
-        preset_find = Etree.SubElement(preset, 'find')
-        preset_find.text = find
-
-        self.presets.append(preset)
+        preset = Preset(**kwargs)
+        self.presets.append(preset.element)
 
     def overwrite_preset(self, name=None, path=None, pattern=None, find=None):
         """Replace pattern in presets XML tree then save to XML file."""
         for preset in self.get_presets():
-            if preset.find('name').text == name:
-                preset.find('path').text = path
-                preset.find('pattern').text = pattern
-                preset.find('find').text = find
+            if preset.get('name') == name:
+                preset.set('path', path)
+                preset.set('pattern', pattern)
+                preset.set('find', find)
 
     def delete(self, preset):
         """Remove preset Element from presets Element Tree."""
@@ -1100,6 +1118,16 @@ class SettingsStore:
             os.makedirs(os.path.dirname(self.file))
 
         self.tree.write(self.file)
+
+    @property
+    def presets_test(self):
+        """ """
+        results = []
+        for preset_element in self.presets:
+            preset = Preset()
+            preset.element = preset_element
+            results.append(preset)
+        return tuple(results)
 
 
 class TokenStore:
@@ -1724,11 +1752,11 @@ class FindSegmentApplyType:
     def preset_update(self):
         """Update fields when preset is changed."""
         if self.main_window.preset:  # might be empty str if all presets were deleted
-            for preset in self.settings.get_presets():
-                if preset.find('name').text == self.main_window.preset:
-                    self.main_window.path = preset.find('path').text
-                    self.main_window.pattern = preset.find('pattern').text
-                    self.main_window.find = preset.find('find').text
+            for preset in self.settings.presets_test:
+                if preset.name == self.main_window.preset:
+                    self.main_window.path = preset.path
+                    self.main_window.pattern = preset.pattern
+                    self.main_window.find = preset.find
                     self.find_toggle()
                     break  # should not be any duplicates
 
