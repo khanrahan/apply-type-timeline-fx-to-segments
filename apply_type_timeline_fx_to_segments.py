@@ -1574,7 +1574,7 @@ class FindSegmentApplyType:
         self.main_window.signal_delete.connect(self.preset_delete_button)
         self.main_window.signal_path.connect(self.path_update)
         self.main_window.signal_pattern.connect(self.pattern_update)
-        self.main_window.signal_find_btn.connect(self.find_toggle)
+        self.main_window.signal_find_btn.connect(self.find_button)
         self.main_window.signal_find.connect(self.find_update)
         self.main_window.signal_ok.connect(self.ok_button)
         self.main_window.signal_cancel.connect(self.cancel_button)
@@ -1754,7 +1754,8 @@ class FindSegmentApplyType:
     def find_update(self):
         """Updates the table when anything is typed in the Find bar."""
         for num in range(self.main_window.segments_table.rowCount()):
-            if (
+            if not self.main_window.find_btn_enabled or (
+                self.main_window.find_btn_enabled and
                 self.main_window.find in
                 self.main_window.segments_table.get_data_by_row_number(num)[2]
             ):
@@ -1774,9 +1775,9 @@ class FindSegmentApplyType:
         self.main_window.segments_table.resizeColumnsToContents()
         self.verify_filename_column_exists()
 
-    def find_segment_button(self):
+    def find_button(self):
         """Excute when Find Segment button is pressed."""
-        if not self.main_window.find_btn_enabled:
+        if self.main_window.find_btn_enabled:
             self.main_window.find_enabled = True
         else:
             self.main_window.find_enabled = False
