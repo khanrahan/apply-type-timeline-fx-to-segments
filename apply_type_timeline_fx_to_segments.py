@@ -51,8 +51,7 @@ VERSION = '.'.join([str(num) for num in VERSION_INFO])
 TITLE_VERSION = f'{TITLE} v{VERSION}'
 MESSAGE_PREFIX = '[PYTHON]'
 
-DEFAULT_PATH = '/var/opt/Autodesk/flame/projects'
-DEFAULT_PATTERN = '<project>/setups/type/flame/<name>.type_node'
+DEFAULT_PATTERN = 'type/flame/<name>.type_node'
 PRESET_FOLDER = '~/.config/apply-type-timelinefx-to-segments'
 XML = 'apply_type_timeline_fx_to_segments.xml'
 
@@ -1586,6 +1585,7 @@ class FindSegmentApplyType:
         )
         self.main_window.presets = self.settings.get_preset_names()
         self.main_window.path = flame.projects.current_project.setups_folder
+        self.main_window.pattern = DEFAULT_PATTERN
         self.main_window.tokens = self.segment_tokens[0].name_token_pairs
         self.populate_table()
         self.preset_update()
