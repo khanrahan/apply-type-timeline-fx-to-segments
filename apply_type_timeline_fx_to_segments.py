@@ -822,6 +822,7 @@ class FlameTokenPushButton(QtWidgets.QPushButton):
         self.init_menu(self.token_dict)
 
     def init_button(self):
+        """Initialize the button."""
         self.setText(self.button_name)
         self.setMinimumHeight(28)
         self.setMinimumWidth(self.button_width)
