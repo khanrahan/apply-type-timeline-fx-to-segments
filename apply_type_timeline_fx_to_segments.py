@@ -1566,8 +1566,8 @@ class FindSegmentApplyType:
         self.main_window.signal_preset.connect(self.preset_update)
         self.main_window.signal_save.connect(self.preset_save_button)
         self.main_window.signal_delete.connect(self.preset_delete_button)
-        self.main_window.signal_path.connect(self.path_update)
-        self.main_window.signal_pattern.connect(self.pattern_update)
+        self.main_window.signal_path.connect(self.refresh_filenames)
+        self.main_window.signal_pattern.connect(self.refresh_filenames)
         self.main_window.signal_find_btn.connect(self.find_button)
         self.main_window.signal_find.connect(self.find_update)
         self.main_window.signal_ok.connect(self.ok_button)
@@ -1758,14 +1758,8 @@ class FindSegmentApplyType:
             else:
                 self.main_window.segments_table.hideRow(num)
 
-    def path_update(self):
+    def refresh_filenames(self):
         """Everything to refresh when the path line edit is changed."""
-        self.update_filename_column()
-        self.main_window.segments_table.resizeColumnsToContents()
-        self.verify_filename_column_exists()
-
-    def pattern_update(self):
-        """Everything to refresh when the pattern line edit is changed."""
         self.update_filename_column()
         self.main_window.segments_table.resizeColumnsToContents()
         self.verify_filename_column_exists()
