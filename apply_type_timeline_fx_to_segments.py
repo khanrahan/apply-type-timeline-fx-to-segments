@@ -276,8 +276,9 @@ class FlameLineEditFileBrowse(QtWidgets.QLineEdit):
     def file_browse(self):
         file_browser = QtWidgets.QFileDialog()
         dirpath = os.path.dirname(self.text())
-        file_browser.setDirectory(dirpath if os.path.exists(dirpath)
-                                  else flame.projects.current_project.setups_folder
+        file_browser.setDirectory(
+            dirpath if os.path.exists(dirpath)
+            else flame.projects.current_project.setups_folder
         )
 
         # If filter_type set to dir, open Directory Browser, if anything else, open File
