@@ -1858,7 +1858,7 @@ class FindSegmentApplyType:
         row_data = self.main_window.segments_table.get_selected_row_data()
         self.progress_window = FlameProgressWindow('Progress', len(row_data))
 
-        for row in row_data:
+        for index, row in enumerate(row_data):
             if self.progress_window.cancelled:
                 break
 
@@ -1867,7 +1867,7 @@ class FindSegmentApplyType:
                     f'Apply Type TimelineFX to {row[2]} in {row[1]} at {row[3]}')
 
             self.apply_type_fx_to_segment(self.segments[int(row[0]) - 1], row[5])
-            self.progress_window.set_progress_value(row_data.index(row) + 1)
+            self.progress_window.set_progress_value(index + 1)
 
         self.progress_window.close()
 
