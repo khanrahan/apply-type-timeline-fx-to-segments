@@ -1075,6 +1075,15 @@ class SettingsStore:
         """Return a list of preset Element objects."""
         return self.presets.findall('preset')
 
+    def delete(self, *ignore, name):
+        """Delete preset Element from presets Element Tree by name."""
+        if ignore:
+            raise ValueError(
+                'SettingsStore.delete() only accepts "name" keyword argument.')
+        for preset in self.get_presets():
+            if preset.get('name') == name:
+                self.presets.remove(preset)
+
     def duplicate_check(self, preset_name):
         """Check that preset to be saved would not be a duplicate."""
         duplicate = False
@@ -1108,10 +1117,6 @@ class SettingsStore:
                 preset.set('path', path)
                 preset.set('pattern', pattern)
                 preset.set('find', find)
-
-    def delete(self, preset):
-        """Remove preset Element from presets Element Tree."""
-        self.presets.remove(preset)
 
     def save(self):
         """Create folder path if necessary then write out the XML."""
@@ -1833,13 +1838,10 @@ class FindSegmentApplyType:
                 + ' permanently delete this preset?' + '<br/>' + 'This operation'
                 + ' cannot be undone.'
         ):
-            for preset in self.settings.get_presets():
-                if preset.get('name') == self.main_window.preset:
-                    self.settings.delete(preset)
-                    self.message(
-                        f'{self.main_window.preset} preset deleted from ' +
-                        f'{self.settings_file}'
-                    )
+            self.settings.delete(name=self.main_window.preset)
+            self.message(
+                f'{self.main_window.preset} preset deleted from {self.settings_file}'
+            )
             self.settings.save()
 
         # Reload presets button
