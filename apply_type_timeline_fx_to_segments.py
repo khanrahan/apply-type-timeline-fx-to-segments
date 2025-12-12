@@ -1834,7 +1834,7 @@ class FindSegmentApplyType:
                 + ' cannot be undone.'
         ):
             for preset in self.settings.get_presets():
-                if preset.find('name').text == self.main_window.preset:
+                if preset.get('name') == self.main_window.preset:
                     self.settings.delete(preset)
                     self.message(
                         f'{self.main_window.preset} preset deleted from ' +
