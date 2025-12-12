@@ -1864,7 +1864,7 @@ class FindSegmentApplyType:
 
             self.message(f'Proceeding with {row[2]} in {row[1]} at {row[3]}')
             self.progress_window.set_text(
-                    f'Apply Type TimlineFX to {row[2]} in {row[1]} at {row[3]}')
+                    f'Apply Type TimelineFX to {row[2]} in {row[1]} at {row[3]}')
 
             self.apply_type_fx_to_segment(self.segments[int(row[0]) - 1], row[5])
             self.progress_window.set_progress_value(row_data.index(row) + 1)
