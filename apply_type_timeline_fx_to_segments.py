@@ -1617,14 +1617,6 @@ class FindSegmentApplyType:
         print(' '.join([MESSAGE_PREFIX, string]))
 
     @staticmethod
-    def get_flame_main_window():
-        """Return the Flame main window widget."""
-        for widget in QtWidgets.QApplication.topLevelWidgets():
-            if widget.objectName() == 'CF Main Window':
-                return widget
-        return None
-
-    @staticmethod
     def get_parent_sequence(child):
         """Returns object of the container sequence for the given flame object."""
         parents = []
@@ -1640,6 +1632,21 @@ class FindSegmentApplyType:
 
         parent_sequence = parents[-1]
         return parent_sequence
+
+    def get_flame_main_window(self):
+        """Get the Flame main window QtWidget.
+
+        Returns:
+            PySide2.QtWidgets.QWidget or None
+
+        Note:
+            A QtWidget can accept None as a parent.
+        """
+        for widget in QtWidgets.QApplication.topLevelWidgets():
+            if widget.objectName() == 'CF Main Window':
+                return widget
+        self.message('Could not find Flame main window!')
+        return None
 
     def get_settings_file(self):
         """Generate filepath for settings."""
