@@ -1039,18 +1039,18 @@ class SettingsStore:
         if os.path.isfile(self.file):
             self.tree = Etree.parse(self.file)
         else:
-            self.init_tree()
+            self._init_tree()
 
-        self.get_settings_root()
-        self.get_settings_presets()
+        self._get_settings_root()
+        self._get_settings_presets()
 
     def reload(self):
         """Reload the file and store root & presets again."""
         self.load()
-        self.get_settings_root()
-        self.get_settings_presets()
+        self._get_settings_root()
+        self._get_settings_presets()
 
-    def init_tree(self):
+    def _init_tree(self):
         """Create a new empty tree if one does not already exists."""
         settings = Etree.Element('settings')
 
@@ -1063,11 +1063,11 @@ class SettingsStore:
         presets = Etree.SubElement(version, 'presets')
         self.tree = Etree.ElementTree(settings)
 
-    def get_settings_root(self):
+    def _get_settings_root(self):
         """Store the root object for the ElementTree of settings."""
         self.root = self.tree.getroot()
 
-    def get_settings_presets(self):
+    def _get_settings_presets(self):
         """Store the element object for the ElementTree of settings."""
         self.presets = self.root.find('script_name/version/presets')
 
@@ -1152,7 +1152,7 @@ class TokenStore:
         self.tokens = {}
         self.get_tokens()
 
-    def get_parent_sequence(self):
+    def _get_parent_sequence(self):
         """Returns object of the container sequence for the given flame object."""
         parents = []
         child = self.flame_object
@@ -1171,7 +1171,7 @@ class TokenStore:
 
     def get_tokens(self):
         """Get all available tokens: generic and object specific."""
-        self.get_tokens_generic()
+        self._get_tokens_generic()
 
         media_panel_objects = (
             flame.PyClip,
@@ -1183,11 +1183,11 @@ class TokenStore:
         )
 
         if isinstance(self.flame_object, media_panel_objects):
-            self.get_tokens_media_panel()
+            self._get_tokens_media_panel()
         if isinstance(self.flame_object, timeline_objects):
-            self.get_tokens_timeline()
+            self._get_tokens_timeline()
 
-    def get_tokens_generic(self):
+    def _get_tokens_generic(self):
         """Populate the token list."""
         self.tokens['am/pm'] = ['<pp>', self.now.strftime('%p').lower()]
         self.tokens['AM/PM'] = ['<PP>', self.now.strftime('%p').upper()]
@@ -1201,17 +1201,17 @@ class TokenStore:
         self.tokens['Year (YYYY)'] = ['<YYYY>', self.now.strftime('%Y')]
         self.tokens['Year (YY)'] = ['<YY>', self.now.strftime('%y')]
 
-    def get_tokens_media_panel(self):
+    def _get_tokens_media_panel(self):
         """Populate the token list."""
-        self.tokens['Colour Space'] = ['<colour space>', self.get_token_colour_space()]
+        self.tokens['Colour Space'] = ['<colour space>', self._get_token_colour_space()]
 
-    def get_tokens_timeline(self):
+    def _get_tokens_timeline(self):
         """Populate the token list."""
-        self.tokens['Shot Name'] = ['<shot name>', self.get_token_shot_name()]
-        self.tokens['Segment Name'] = ['<segment name>', self.get_token_segment_name()]
-        self.tokens['Sequence Name'] = ['<name>', self.get_token_sequence_name()]
+        self.tokens['Shot Name'] = ['<shot name>', self._get_token_shot_name()]
+        self.tokens['Segment Name'] = ['<segment name>', self._get_token_segment_name()]
+        self.tokens['Sequence Name'] = ['<name>', self._get_token_sequence_name()]
 
-    def get_token_colour_space(self):
+    def _get_token_colour_space(self):
         """Get the item's color space.
 
         Returns:
@@ -1223,7 +1223,7 @@ class TokenStore:
             token = None
         return token
 
-    def get_token_shot_name(self):
+    def _get_token_shot_name(self):
         """Get the item's shot name.
 
         Returns:
@@ -1235,7 +1235,7 @@ class TokenStore:
             token = None
         return token
 
-    def get_token_segment_name(self):
+    def _get_token_segment_name(self):
         """Get the item's segment name.
 
         Returns:
@@ -1247,14 +1247,14 @@ class TokenStore:
             token = None
         return token
 
-    def get_token_sequence_name(self):
+    def _get_token_sequence_name(self):
         """Get the item's parent sequence name.
 
         Returns:
             str or None
         """
         try:
-            token = self.get_parent_sequence().name.get_value()
+            token = self._get_parent_sequence().name.get_value()
         except TypeError:
             token = None
         return token
@@ -1367,9 +1367,9 @@ class MainWindow(QtWidgets.QWidget):
             'Record Out',
             'Filename',
         ]
-        self.init_window()
+        self._init_window()
 
-    def init_window(self):
+    def _init_window(self):
         """Create the pyside objects and layout the window."""
         self.setMinimumSize(1400, 740)
         self.setStyleSheet('background-color: #272727')
@@ -1457,9 +1457,9 @@ class MainWindow(QtWidgets.QWidget):
         self.vbox.addLayout(self.hbox2)
 
         self.setLayout(self.vbox)
-        self.center_window()
+        self._center_window()
 
-    def center_window(self):
+    def _center_window(self):
         """Center the window on screen.
 
         Important to note this is centering the window BEFORE it is shown.  frameSize is
@@ -1560,36 +1560,36 @@ class FindSegmentApplyType:
         """
         self.selection = selection
 
-        self.message(TITLE_VERSION)
-        self.message(f'Script called from {__file__}')
+        self._message(TITLE_VERSION)
+        self._message(f'Script called from {__file__}')
 
         # Load presets
         self.settings_file = None
-        self.get_settings_file()
+        self._get_settings_files()
         self.settings = SettingsStore(self.settings_file)
 
         # Find segments
         self.segments = []
-        self.find_segments()
+        self._find_segments()
 
         # Tokens
         self.now = dt.datetime.now()
         self.segment_tokens = None
-        self.generate_tokens()
+        self._generate_tokens()
 
         # Windows
-        self.parent_window = self.get_flame_main_window()
+        self.parent_window = self._get_flame_main_window()
         self.main_window = MainWindow(self.parent_window)
         self.save_window = SavePresetWindow(self.main_window)
 
         # Window Signals
-        self.main_window.signal_preset.connect(self.preset_update)
-        self.main_window.signal_save.connect(self.preset_save_button)
-        self.main_window.signal_delete.connect(self.preset_delete_button)
-        self.main_window.signal_path.connect(self.refresh_filenames)
-        self.main_window.signal_pattern.connect(self.refresh_filenames)
-        self.main_window.signal_find_btn.connect(self.find_button)
-        self.main_window.signal_find.connect(self.find_update)
+        self.main_window.signal_preset.connect(self._preset_update)
+        self.main_window.signal_save.connect(self._preset_save_button)
+        self.main_window.signal_delete.connect(self._preset_delete_button)
+        self.main_window.signal_path.connect(self._refresh_filenames)
+        self.main_window.signal_pattern.connect(self._refresh_filenames)
+        self.main_window.signal_find_btn.connect(self._find_button)
+        self.main_window.signal_find.connect(self._find_update)
         self.main_window.signal_ok.connect(self.ok_button)
         self.main_window.signal_cancel.connect(self.cancel_button)
 
@@ -1602,17 +1602,17 @@ class FindSegmentApplyType:
         self.main_window.path = flame.projects.current_project.setups_folder
         self.main_window.pattern = DEFAULT_PATTERN
         self.main_window.tokens = self.segment_tokens[0].name_token_pairs
-        self.populate_table()
-        self.preset_update()
+        self._populate_table()
+        self._preset_update()
 
         # Filenames
         self.filepaths = None
-        self.generate_filepaths()
+        self._generate_filepaths()
 
         self.main_window.show()
 
     @staticmethod
-    def message(string):
+    def _message(string):
         """Print message to shell window and append global MESSAGE_PREFIX."""
         print(' '.join([MESSAGE_PREFIX, string]))
 
@@ -1633,7 +1633,7 @@ class FindSegmentApplyType:
         parent_sequence = parents[-1]
         return parent_sequence
 
-    def get_flame_main_window(self):
+    def _get_flame_main_window(self):
         """Get the Flame main window QtWidget.
 
         Returns:
@@ -1645,17 +1645,17 @@ class FindSegmentApplyType:
         for widget in QtWidgets.QApplication.topLevelWidgets():
             if widget.objectName() == 'CF Main Window':
                 return widget
-        self.message('Could not find Flame main window!')
+        self._message('Could not find Flame main window!')
         return None
 
-    def get_settings_file(self):
+    def _get_settings_files(self):
         """Generate filepath for settings."""
         user_folder = os.path.expanduser(PRESET_FOLDER)
         self.settings_file = os.path.join(user_folder, XML)
 
-    def find_segments(self):
+    def _find_segments(self):
         """Assemble list of all PySegments in selected Sequences."""
-        self.message('Scanning for segments...')
+        self._message('Scanning for segments...')
 
         for sequence in self.selection:
             for version in sequence.versions:
@@ -1669,21 +1669,21 @@ class FindSegmentApplyType:
                             continue
                         self.segments.append(segment)
 
-        self.message(f'Found {len(self.segments)} segments')
+        self._message(f'Found {len(self.segments)} segments')
 
-    def generate_tokens(self):
+    def _generate_tokens(self):
         """Generate the tokens for each segment."""
         self.segment_tokens = tuple(
             TokenStore(seg, epoch=self.now) for seg in self.segments
         )
 
-    def generate_filepaths(self):
+    def _generate_filepaths(self):
         """Generate the result filepaths for the segments and their tokens."""
         self.filepaths = tuple(
-            self.generate_filepath(index) for index, seg in enumerate(self.segments)
+            self._generate_filepath(index) for index, seg in enumerate(self.segments)
         )
 
-    def generate_filepath(self, index):
+    def _generate_filepath(self, index):
         """Generate the filepath using the pattern & tokens.
 
         The starred expression is for if the artist has the Pattern field starting with
@@ -1698,7 +1698,7 @@ class FindSegmentApplyType:
 
         return os.path.join(self.main_window.path, *result.split(os.sep))
 
-    def populate_table(self):
+    def _populate_table(self):
         """Fill in the table."""
         for index, segment in enumerate(self.segments):
             self.main_window.segments_table.add_item(
@@ -1714,17 +1714,17 @@ class FindSegmentApplyType:
             self.main_window.segments_table.add_item(
                     index, 5, self.filepaths[index])
 
-        self.verify_filename_column_exists()
+        self._verify_filename_column_exists()
         self.main_window.segments_table.resizeColumnsToContents()
 
-    def update_filename_column(self):
+    def _update_filename_column(self):
         """Update the filename column when the filename line edit is changed."""
-        self.generate_filepaths()
+        self._generate_filepaths()
         for index, segment in enumerate(self.segments):
             del segment
             self.main_window.segments_table.add_item(index, 5, self.filepaths[index])
 
-    def verify_filename_column_exists(self):
+    def _verify_filename_column_exists(self):
         """Check if filename for Type setup exists, if not, color cell text red."""
         for row in range(self.main_window.segments_table.rowCount()):
             if not os.path.isfile(
@@ -1740,20 +1740,20 @@ class FindSegmentApplyType:
 
         segment_type_fx = segment.create_effect('Type')
 
-        self.message(f'Loading {type_setup}')
+        self._message(f'Loading {type_setup}')
 
         if os.path.isfile(type_setup):
             try:
                 # load_setup will not take utf-8, only ascii
                 segment_type_fx.load_setup(type_setup.encode('ascii', 'ignore'))
             except RuntimeError:
-                self.message('Error loading setup!')
+                self._message('Error loading setup!')
             else:
-                self.message('Successfully loaded!')
+                self._message('Successfully loaded!')
         else:
-            self.message('File does not exist!')
+            self._message('File does not exist!')
 
-    def find_toggle(self):
+    def _find_toggle(self):
         """Toggle UI elements based on find."""
         if self.main_window.find:
             self.main_window.find_btn_enabled = True
@@ -1762,7 +1762,7 @@ class FindSegmentApplyType:
             self.main_window.find_btn_enabled = False
             self.main_window.find_enabled = False
 
-    def preset_update(self):
+    def _preset_update(self):
         """Update fields when preset is changed."""
         if self.main_window.preset:  # might be empty str if all presets were deleted
             for preset in self.settings.presets_test:
@@ -1770,10 +1770,10 @@ class FindSegmentApplyType:
                     self.main_window.path = preset.path
                     self.main_window.pattern = preset.pattern
                     self.main_window.find = preset.find
-                    self.find_toggle()
+                    self._find_toggle()
                     break  # should not be any duplicates
 
-    def find_update(self):
+    def _find_update(self):
         """Updates the table when anything is typed in the Find bar."""
         for num in range(self.main_window.segments_table.rowCount()):
             if not self.main_window.find_btn_enabled or (
@@ -1785,21 +1785,21 @@ class FindSegmentApplyType:
             else:
                 self.main_window.segments_table.hideRow(num)
 
-    def refresh_filenames(self):
+    def _refresh_filenames(self):
         """Everything to refresh when the path line edit is changed."""
-        self.update_filename_column()
+        self._update_filename_column()
         self.main_window.segments_table.resizeColumnsToContents()
-        self.verify_filename_column_exists()
+        self._verify_filename_column_exists()
 
-    def find_button(self):
+    def _find_button(self):
         """Excute when Find Segment button is pressed."""
         if self.main_window.find_btn_enabled:
             self.main_window.find_enabled = True
         else:
             self.main_window.find_enabled = False
-        self.find_update()
+        self._find_update()
 
-    def preset_save_button(self):
+    def _preset_save_button(self):
         """Triggered when the Save button the Presets line is pressed."""
         self.save_window.name = self.main_window.preset
 
@@ -1828,8 +1828,8 @@ class FindSegmentApplyType:
 
             try:
                 self.settings.save()
-                self.message(f'{self.save_window.name} preset saved ' +
-                             f'to {self.settings_file}')
+                self._message(f'{self.save_window.name} preset saved ' +
+                              f'to {self.settings_file}')
             except OSError:  # removed IOError based on linter rule UP024
                 FlameMessageWindow(
                     'Error', 'error',
@@ -1838,7 +1838,7 @@ class FindSegmentApplyType:
             self.main_window.presets = self.settings.get_preset_names()
             self.main_window.preset = self.save_window.name
 
-    def preset_delete_button(self):
+    def _preset_delete_button(self):
         """Triggered when the Delete button on the Preset line is pressed."""
         if FlameMessageWindow(
                 'Confirm Operation', 'confirm', 'Are you sure want to'
@@ -1846,7 +1846,7 @@ class FindSegmentApplyType:
                 + ' cannot be undone.'
         ):
             self.settings.delete(name=self.main_window.preset)
-            self.message(
+            self._message(
                 f'{self.main_window.preset} preset deleted from {self.settings_file}'
             )
             self.settings.save()
@@ -1858,9 +1858,9 @@ class FindSegmentApplyType:
             self.main_window.preset = self.main_window.presets[0]
         else:
             self.main_window.preset = ''
-        self.preset_update()
+        self._preset_update()
 
-    def process_segments(self):
+    def _process_segments(self):
         """Process the segments based on the user's selection."""
         row_data = self.main_window.segments_table.get_selected_row_data()
         self.progress_window = FlameProgressWindow('Progress', len(row_data))
@@ -1869,7 +1869,7 @@ class FindSegmentApplyType:
             if self.progress_window.cancelled:
                 break
 
-            self.message(f'Proceeding with {row[2]} in {row[1]} at {row[3]}')
+            self._message(f'Proceeding with {row[2]} in {row[1]} at {row[3]}')
             self.progress_window.set_text(
                     f'Apply Type TimelineFX to {row[2]} in {row[1]} at {row[3]}')
 
@@ -1879,9 +1879,9 @@ class FindSegmentApplyType:
         self.progress_window.close()
 
         if self.progress_window.cancelled:
-            self.message('Cancelled!')
+            self._message('Cancelled!')
         else:
-            self.message('Done!')
+            self._message('Done!')
 
     def ok_button(self):
         """Close window and process the artist's selected selection."""
@@ -1891,12 +1891,12 @@ class FindSegmentApplyType:
                 'Please select at least one row/segment to proceed.')
             return
         self.main_window.close()
-        self.process_segments()
+        self._process_segments()
 
     def cancel_button(self):
         """Close the window."""
         self.main_window.close()
-        self.message('Cancelled!')
+        self._message('Cancelled!')
 
 
 def scope_selection_media_panel(selection):
