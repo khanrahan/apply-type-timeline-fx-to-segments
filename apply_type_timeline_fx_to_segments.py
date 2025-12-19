@@ -1860,10 +1860,8 @@ class FindSegmentApplyType:
             self.main_window.preset = ''
         self.preset_update()
 
-    def ok_button(self):
-        """Close window and process the artist's selected selection."""
-        self.main_window.close()
-
+    def process_segments(self):
+        """Process the segments based on the user's selection."""
         row_data = self.main_window.segments_table.get_selected_row_data()
         self.progress_window = FlameProgressWindow('Progress', len(row_data))
 
@@ -1884,6 +1882,16 @@ class FindSegmentApplyType:
             self.message('Cancelled!')
         else:
             self.message('Done!')
+
+    def ok_button(self):
+        """Close window and process the artist's selected selection."""
+        if not self.main_window.segments_table.get_selected_row_data():
+            FlameMessageWindow(
+                'No Segments Selected', 'error',
+                'Please select at least one row/segment to proceed.')
+            return
+        self.main_window.close()
+        self.process_segments()
 
     def cancel_button(self):
         """Close the window."""
