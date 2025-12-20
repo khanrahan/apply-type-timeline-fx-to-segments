@@ -1656,7 +1656,7 @@ class FindSegmentApplyType:
             'store': None,
         }
         self._get_settings_file()
-        self._settings['store'] = SettingsStore(self._settings['file'])
+        self._load_settings()
 
         # Data
         self._data = {
@@ -1747,6 +1747,11 @@ class FindSegmentApplyType:
         """Generate filepath for settings."""
         user_folder = os.path.expanduser(PRESET_FOLDER)
         self._settings['file'] = os.path.join(user_folder, XML)
+
+    def _load_settings(self) -> None:
+        """Load settings from XML file."""
+        self._settings['store'] = SettingsStore(self._settings['file'])
+        self._message(f'Settings loaded from {self._settings["file"]}')
 
     def _find_segments(self) -> None:
         """Assemble list of all PySegments in selected Sequences."""
