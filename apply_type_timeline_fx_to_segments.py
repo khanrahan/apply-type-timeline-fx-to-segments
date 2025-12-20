@@ -1422,17 +1422,10 @@ class MainWindow(QtWidgets.QWidget):
     def __init__(self, parent_widget: Optional[QtWidgets.QWidget] = None) -> None:
         """Initialize the instance."""
         super().__init__(parent=parent_widget)
-        self.table_columns = [
-            'Segment #',
-            'Sequence',
-            'Segment',
-            'Record In',
-            'Record Out',
-            'Filename',
-        ]
         self._labels = {}
         self._line_edits = {}
         self._buttons = {}
+        self.segments_table: FlameTableWidget
         self._layouts = {}
         self._init_window()
 
@@ -1482,6 +1475,19 @@ class MainWindow(QtWidgets.QWidget):
              'Ok', self.signal_ok.emit, button_color='blue')
         self._buttons['ok'].setAutoDefault(True)  # doesnt make Enter key work
         self._buttons['cancel'] = FlameButton('Cancel', self.signal_cancel.emit)
+
+    def _init_tables(self) -> None:
+        """Initialize all tables used in the window."""
+        table_columns = [
+            'Segment #',
+            'Sequence',
+            'Segment',
+            'Record In',
+            'Record Out',
+            'Filename',
+        ]
+        self.segments_table = FlameTableWidget(table_columns)
+        self.segments_table.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
 
     def _init_layouts(self) -> None:
         """Initialize all layouts used in the window."""
@@ -1536,8 +1542,7 @@ class MainWindow(QtWidgets.QWidget):
         self._init_line_edits()
 
         # Table
-        self.segments_table = FlameTableWidget(self.table_columns)
-        self.segments_table.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self._init_tables()
 
         # Buttons
         self._init_buttons()
