@@ -1291,16 +1291,6 @@ class SavePresetWindow(QtWidgets.QDialog):
         self._layouts = {}
         self._init_window()
 
-    @property
-    def name(self):
-        """Get the preset name."""
-        return self._line_edits['preset_name'].text()
-
-    @name.setter
-    def name(self, string):
-        """Set the present name."""
-        self._line_edits['preset_name'].setText(string)
-
     def _init_window(self):
         """Initialize the window."""
         self.setMinimumSize(
@@ -1346,6 +1336,17 @@ class SavePresetWindow(QtWidgets.QDialog):
         self._layouts['vbox'].addLayout(self._layouts['hbox'])
 
         self.setLayout(self._layouts['vbox'])
+
+    @property
+    def name(self):
+        """Get the preset name."""
+        return self._line_edits['preset_name'].text()
+
+    @name.setter
+    def name(self, string):
+        """Set the present name."""
+        self._line_edits['preset_name'].setText(string)
+
 
 
 class MainWindow(QtWidgets.QWidget):
