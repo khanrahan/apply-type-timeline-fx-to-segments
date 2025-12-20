@@ -1373,24 +1373,14 @@ class MainWindow(QtWidgets.QWidget):
         self._layouts = {}
         self._init_window()
 
-    def _init_window(self):
-        """Create the pyside objects and layout the window."""
-        self.setMinimumSize(1400, 740)
-        self.setStyleSheet('background-color: #272727')
-        self.setWindowTitle(TITLE_VERSION)
-
-        # Mac needs this to close the window
-        self.setAttribute(QtCore.Qt.WA_DeleteOnClose)
-
-        # Keeps on top of Flame but not other windows
-        self.setWindowFlags(QtCore.Qt.Tool)
-
-        # Labels
+    def _init_labels(self):
+        """Initialize all labels used in the window."""
         self._labels['preset'] = FlameLabel('Preset')
         self._labels['path'] = FlameLabel('Path')
         self._labels['pattern'] = FlameLabel('Pattern')
 
-        # Line Edits
+    def _init_line_edits(self):
+        """Initialize all line edits used in the window."""
         self._line_edits['path'] = FlameLineEditFileBrowse('dir', self)
         self._line_edits['path'].textChanged.connect(self.signal_path.emit)
 
@@ -1400,11 +1390,8 @@ class MainWindow(QtWidgets.QWidget):
         self._line_edits['find'] = FlameLineEdit('')
         self._line_edits['find'].textChanged.connect(self.signal_find.emit)
 
-        # Table
-        self.segments_table = FlameTableWidget(self.table_columns)
-        self.segments_table.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
-
-        # Buttons
+    def _init_buttons(self):
+        """Initialize all buttons used in the window."""
         self._buttons['preset'] = FlamePushButtonMenu(
             '',
             [],
@@ -1433,7 +1420,8 @@ class MainWindow(QtWidgets.QWidget):
         self._buttons['ok'].setAutoDefault(True)  # doesnt make Enter key work
         self._buttons['cancel'] = FlameButton('Cancel', self.signal_cancel.emit)
 
-        # Layouts
+    def _init_layouts(self):
+        """Initialize all layouts used in the window."""
         self._layouts['grid'] = QtWidgets.QGridLayout()
         self._layouts['grid'].setHorizontalSpacing(10)
         self._layouts['grid'].setVerticalSpacing(10)
@@ -1466,6 +1454,33 @@ class MainWindow(QtWidgets.QWidget):
         self._layouts['vbox'].addSpacing(20)
         self._layouts['vbox'].addLayout(self._layouts['hbox2'])
 
+    def _init_window(self):
+        """Create the pyside objects and layout the window."""
+        self.setMinimumSize(1400, 740)
+        self.setStyleSheet('background-color: #272727')
+        self.setWindowTitle(TITLE_VERSION)
+
+        # Mac needs this to close the window
+        self.setAttribute(QtCore.Qt.WA_DeleteOnClose)
+
+        # Keeps on top of Flame but not other windows
+        self.setWindowFlags(QtCore.Qt.Tool)
+
+        # Labels
+        self._init_labels()
+
+        # Line Edits
+        self._init_line_edits()
+
+        # Table
+        self.segments_table = FlameTableWidget(self.table_columns)
+        self.segments_table.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+
+        # Buttons
+        self._init_buttons()
+
+        # Layouts
+        self._init_layouts()
         self.setLayout(self._layouts['vbox'])
         self._center_window()
 
