@@ -41,6 +41,7 @@ import os
 import re
 import xml.etree.ElementTree as Etree
 from functools import partial
+from typing import Any, Callable, Optional
 
 import flame
 from PySide6 import QtCore, QtGui, QtWidgets
@@ -70,8 +71,14 @@ class FlameButton(QtWidgets.QPushButton):
             'Button Name', do_something__when_pressed, button_color='blue')
     """
 
-    def __init__(self, button_name, connect, button_color='normal', button_width=150,
-                 button_max_width=150):
+    def __init__(
+            self,
+            button_name: str,
+            connect: Callable[[], None],
+            button_color: str = 'normal',
+            button_width: int = 150,
+            button_max_width: int = 150
+    ) -> None:
         super().__init__()
 
         self.setText(button_name)
@@ -134,7 +141,12 @@ class FlameLabel(QtWidgets.QLabel):
         label = FlameLabel('Label Name', 'normal', 300)
     """
 
-    def __init__(self, label_name, label_type='normal', label_width=150):
+    def __init__(
+            self,
+            label_name: str,
+            label_type: str = 'normal',
+            label_width: int = 150
+    ) -> None:
         super().__init__()
 
         self.setText(label_name)
@@ -184,7 +196,7 @@ class FlameLineEdit(QtWidgets.QLineEdit):
         line_edit = FlameLineEdit('Some text here')
     """
 
-    def __init__(self, text, width=150, max_width=2000):
+    def __init__(self, text: str, width: int = 150, max_width: int = 2000) -> None:
         super().__init__()
 
         self.setText(text)
@@ -232,7 +244,14 @@ class FlameLineEditFileBrowse(QtWidgets.QLineEdit):
 
     clicked = QtCore.Signal()
 
-    def __init__(self, filter_type, parent, file_path='', *args, **kwargs):
+    def __init__(
+            self,
+            filter_type: str,
+            parent: Optional[QtWidgets.QWidget],
+            file_path: str = '',
+            *args: Any,
+            **kwargs: Any
+    ) -> None:
         super().__init__(*args, **kwargs)
 
         self.filter_type = filter_type
@@ -273,7 +292,7 @@ class FlameLineEditFileBrowse(QtWidgets.QLineEdit):
         else:
             super().mousePressEvent(event)
 
-    def file_browse(self):
+    def file_browse(self) -> None:
         file_browser = QtWidgets.QFileDialog()
         dirpath = os.path.dirname(self.text())
         file_browser.setDirectory(
@@ -320,7 +339,13 @@ class FlameMessageWindow(QtWidgets.QDialog):
                 do something
     """
 
-    def __init__(self, message_title, message_type, message, parent=None):
+    def __init__(
+            self,
+            message_title: str,
+            message_type: str,
+            message: str,
+            parent: Optional[QtWidgets.QWidget] = None
+    ) -> None:
         super().__init__()
 
         self.message_type = message_type
@@ -389,21 +414,18 @@ class FlameMessageWindow(QtWidgets.QDialog):
         self.show()
         self.exec_()
 
-    def __bool__(self):
-
+    def __bool__(self) -> bool:
         return self.confirmed
 
-    def cancel(self):
-
+    def cancel(self) -> None:
         self.close()
         self.confirmed = False
 
-    def confirm(self):
-
+    def confirm(self) -> None:
         self.close()
         self.confirmed = True
 
-    def paintEvent(self, event):
+    def paintEvent(self, event: QtGui.QPaintEvent) -> None:
         painter = QtGui.QPainter(self)
 
         if self.message_type == 'confirm':
@@ -464,12 +486,13 @@ class FlameProgressWindow(QtWidgets.QDialog):
 
     def __init__(
             self,
-            window_title,
-            num_to_do,
-            text='',
-            window_bar_color='blue',
-            enable_cancel_button=True,
-            parent=None):
+            window_title: str,
+            num_to_do: int,
+            text: str = '',
+            window_bar_color: str = 'blue',
+            enable_cancel_button: bool = True,
+            parent: Optional[QtWidgets.QWidget] = None
+    ) -> None:
 
         super().__init__()
 
@@ -564,27 +587,23 @@ class FlameProgressWindow(QtWidgets.QDialog):
         self.setLayout(self.grid)
         self.show()
 
-    def set_text(self, text):
-
+    def set_text(self, text: str) -> None:
         self.message_text_edit.setText(text)
 
-    def set_progress_value(self, value):
-
+    def set_progress_value(self, value: int) -> None:
         self.progress_bar.setValue(value)
 
-    def enable_cancel_button(self, value):
-
+    def enable_cancel_button(self, value: bool) -> None:
         if value:
             self.cancel_button.setEnabled(True)
         else:
             self.cancel_button.setEnabled(False)
 
-    def cancel(self):
-
+    def cancel(self) -> None:
         self.cancelled = True
         self.close()
 
-    def paintEvent(self, event):
+    def paintEvent(self, event: QtGui.QPaintEvent) -> None:
 
         painter = QtGui.QPainter(self)
         if self.window_bar_color == 'blue':
@@ -616,10 +635,10 @@ class FlameProgressWindow(QtWidgets.QDialog):
         painter.setPen(QtGui.QPen(bar_color, 6, QtCore.Qt.SolidLine))
         painter.drawLine(0, 0, 0, 330)
 
-    def mousePressEvent(self, event):
+    def mousePressEvent(self, event: QtGui.QMouseEvent) -> None:
         self.oldPosition = event.globalPos()
 
-    def mouseMoveEvent(self, event):
+    def mouseMoveEvent(self, event: QtGui.QMouseEvent) -> None:
         try:
             delta = QtCore.QPoint(event.globalPos() - self.oldPosition)
             self.move(self.x() + delta.x(), self.y() + delta.y())
@@ -635,7 +654,15 @@ class FlamePushButton(QtWidgets.QPushButton):
     recent iteration on pyflame.com.
     """
 
-    def __init__(self, name, parent, checked, connect, *args, **kwargs):
+    def __init__(
+            self,
+            name: str,
+            parent: Optional[QtWidgets.QWidget],
+            checked: bool,
+            connect: Callable[[], None],
+            *args: Any,
+            **kwargs: Any
+    ) -> None:
         super().__init__(*args, **kwargs)
 
         self.setText(name)
@@ -725,8 +752,14 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
         button.
     """
 
-    def __init__(self, button_name, menu_options, menu_width=240, max_menu_width=2000,
-                 menu_action=None):
+    def __init__(
+            self,
+            button_name: str,
+            menu_options: list[str],
+            menu_width: int = 240,
+            max_menu_width: int = 2000,
+            menu_action: Optional[Callable[[], None]] = None
+    ) -> None:
         super().__init__()
 
         self.button_name = button_name
@@ -778,14 +811,18 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
         self.populate_menu(menu_options)
         self.setMenu(self.pushbutton_menu)
 
-    def create_menu(self, option, menu_action):
+    def create_menu(
+            self,
+            option: str,
+            menu_action: Optional[Callable[[], None]]
+    ) -> None:
         """Create menu."""
         self.setText(option)
 
         if menu_action:
             menu_action()
 
-    def populate_menu(self, options):
+    def populate_menu(self, options: list[str]) -> None:
         """Empty the menu then reassemble the options."""
         self.pushbutton_menu.clear()
 
@@ -810,8 +847,15 @@ class FlameTokenPushButton(QtWidgets.QPushButton):
         token_push_button = FlameTokenPushButton('Add Token', token_dict, token_dest)
     """
 
-    def __init__(self, button_name, token_dict, token_dest, button_width=110,
-                 button_max_width=300, sort=False):
+    def __init__(
+            self,
+            button_name: str,
+            token_dict: dict[str, str],
+            token_dest: QtWidgets.QLineEdit,
+            button_width: int = 110,
+            button_max_width: int = 300,
+            sort: bool = False
+    ) -> None:
         super().__init__()
         self.button_name = button_name
         self.token_dict = token_dict
@@ -822,7 +866,7 @@ class FlameTokenPushButton(QtWidgets.QPushButton):
         self.init_button()
         self.init_menu(self.token_dict)
 
-    def init_button(self):
+    def init_button(self) -> None:
         """Initialize the button."""
         self.setText(self.button_name)
         self.setMinimumHeight(28)
@@ -848,9 +892,9 @@ class FlameTokenPushButton(QtWidgets.QPushButton):
                 background-color: rgb(71, 71, 71);
                 border: 10px solid rgb(71, 71, 71)}""")
 
-    def init_menu(self, token_dict):
+    def init_menu(self, token_dict: dict[str, str]) -> None:
         """Create the dropdown menu of tokens."""
-        def insert_token(token):
+        def insert_token(token: str) -> None:
             for key, value in token_dict.items():
                 if key == token:
                     token_name = value
@@ -891,7 +935,7 @@ class FlameTableWidget(QtWidgets.QTableWidget):
         flame_table = FlameTableWidget(['header1', 'header2'])
     """
 
-    def __init__(self, column_headers):
+    def __init__(self, column_headers: list[str]) -> None:
         super().__init__()
 
         self.setMinimumSize(500, 250)
@@ -935,14 +979,14 @@ class FlameTableWidget(QtWidgets.QTableWidget):
                     border: 0px;
                     padding 0px}""")
 
-    def add_item(self, row, column, item):
+    def add_item(self, row: int, column: int, item: str) -> None:
         """Add row if necessary, then add item to column."""
         if row + 1 > self.rowCount():
             self.insertRow(row)
 
         self.setItem(row, column, QtWidgets.QTableWidgetItem(item))
 
-    def get_data_by_row_number(self, row_num):
+    def get_data_by_row_number(self, row_num: int) -> list[Any]:
         """Convenience method to get data from specific row number.
 
         Returns:
@@ -955,7 +999,7 @@ class FlameTableWidget(QtWidgets.QTableWidget):
 
         return data
 
-    def get_selected_row_data(self):
+    def get_selected_row_data(self) -> list[list[Any]]:
         """Convenience method to get data from selected rows.
 
         Returns:
@@ -982,7 +1026,7 @@ class Preset:
     <preset name="preset name"></preset>
     """
 
-    def __init__(self, **kwargs):
+    def __init__(self, **kwargs: Any) -> None:
         """Initilize the object.
 
         Will store all keyword arguments that are fed in.
@@ -991,7 +1035,7 @@ class Preset:
             setattr(self, key, value)
 
     @property
-    def element(self):
+    def element(self) -> Etree.Element:
         """Add preset Element object to the presets Element Tree."""
         preset = Etree.Element(
             'preset',
@@ -1000,7 +1044,7 @@ class Preset:
         return preset
 
     @element.setter
-    def element(self, element):
+    def element(self, element: Etree.Element) -> None:
         for attribute, value in element.attrib.items():
             setattr(self, attribute, value)
 
@@ -1022,7 +1066,7 @@ class SettingsStore:
     </settings>
     """
 
-    def __init__(self, file):
+    def __init__(self, file: str) -> None:
         """Initialize the instance.
 
         Args:
@@ -1034,7 +1078,7 @@ class SettingsStore:
         self._presets = None
         self.load()
 
-    def load(self):
+    def load(self) -> None:
         """Load preset file if preset and store XML tree & root."""
         if os.path.isfile(self.file):
             self.tree = Etree.parse(self.file)
@@ -1044,13 +1088,13 @@ class SettingsStore:
         self._get_settings_root()
         self._get_settings_presets()
 
-    def reload(self):
+    def reload(self) -> None:
         """Reload the file and store root & presets again."""
         self.load()
         self._get_settings_root()
         self._get_settings_presets()
 
-    def _init_tree(self):
+    def _init_tree(self) -> None:
         """Create a new empty tree if one does not already exists."""
         settings = Etree.Element('settings')
 
@@ -1063,19 +1107,19 @@ class SettingsStore:
         presets = Etree.SubElement(version, 'presets')
         self.tree = Etree.ElementTree(settings)
 
-    def _get_settings_root(self):
+    def _get_settings_root(self) -> None:
         """Store the root object for the ElementTree of settings."""
         self.root = self.tree.getroot()
 
-    def _get_settings_presets(self):
+    def _get_settings_presets(self) -> None:
         """Store the element object for the ElementTree of settings."""
         self._presets = self.root.find('script_name/version/presets')
 
-    def get_presets(self):
+    def get_presets(self) -> list[Etree.Element]:
         """Return a list of preset Element objects."""
         return self._presets.findall('preset')
 
-    def delete(self, *ignore, name):
+    def delete(self, *ignore: Any, name: str) -> None:
         """Delete preset Element from presets Element Tree by name."""
         if ignore:
             raise ValueError(
@@ -1084,7 +1128,7 @@ class SettingsStore:
             if preset.get('name') == name:
                 self._presets.remove(preset)
 
-    def duplicate_check(self, preset_name):
+    def duplicate_check(self, preset_name: str) -> bool:
         """Check that preset to be saved would not be a duplicate."""
         duplicate = False
 
@@ -1094,23 +1138,29 @@ class SettingsStore:
 
         return duplicate
 
-    def sort(self):
+    def sort(self) -> None:
         """Alphabetically sort presets by name attribute."""
         self._presets[:] = sorted(
             self._presets,
             key=lambda preset: preset.get('name')
         )
 
-    def get_preset_names(self):
+    def get_preset_names(self) -> list[str]:
         """Return a list of all the preset names."""
         return [preset.get('name') for preset in self.get_presets()]
 
-    def add_preset(self, **kwargs):
+    def add_preset(self, **kwargs: Any) -> None:
         """Add preset Element object to the presets Element Tree."""
         preset = Preset(**kwargs)
         self._presets.append(preset.element)
 
-    def overwrite_preset(self, name=None, path=None, pattern=None, find=None):
+    def overwrite_preset(
+            self,
+            name: Optional[str] = None,
+            path: Optional[str] = None,
+            pattern: Optional[str] = None,
+            find: Optional[str] = None
+    ) -> None:
         """Replace pattern in presets XML tree then save to XML file."""
         for preset in self.get_presets():
             if preset.get('name') == name:
@@ -1118,7 +1168,7 @@ class SettingsStore:
                 preset.set('pattern', pattern)
                 preset.set('find', find)
 
-    def save(self):
+    def save(self) -> None:
         """Create folder path if necessary then write out the XML."""
         if not os.path.exists(os.path.dirname(self.file)):
             os.makedirs(os.path.dirname(self.file))
@@ -1126,7 +1176,7 @@ class SettingsStore:
         self.tree.write(self.file)
 
     @property
-    def presets(self):
+    def presets(self) -> tuple[Preset, ...]:
         """Return a tuple of Preset objects."""
         results = []
         for preset_element in self._presets:
@@ -1139,7 +1189,11 @@ class SettingsStore:
 class TokenStore:
     """Store all of the available tokens for the passed in Flame object."""
 
-    def __init__(self, flame_object, epoch=None):
+    def __init__(
+            self,
+            flame_object: Any,
+            epoch: Optional[dt.datetime] = None
+    ) -> None:
         """Initialize the instance.
 
         Args:
@@ -1152,7 +1206,7 @@ class TokenStore:
         self.tokens = {}
         self.get_tokens()
 
-    def _get_parent_sequence(self):
+    def _get_parent_sequence(self) -> Any:
         """Returns object of the container sequence for the given flame object."""
         parents = []
         child = self.flame_object
@@ -1169,7 +1223,7 @@ class TokenStore:
         parent_sequence = parents[-1]
         return parent_sequence
 
-    def get_tokens(self):
+    def get_tokens(self) -> None:
         """Get all available tokens: generic and object specific."""
         self._get_tokens_generic()
 
@@ -1187,7 +1241,7 @@ class TokenStore:
         if isinstance(self.flame_object, timeline_objects):
             self._get_tokens_timeline()
 
-    def _get_tokens_generic(self):
+    def _get_tokens_generic(self) -> None:
         """Populate the token list."""
         self.tokens['am/pm'] = ['<pp>', self.now.strftime('%p').lower()]
         self.tokens['AM/PM'] = ['<PP>', self.now.strftime('%p').upper()]
@@ -1201,17 +1255,17 @@ class TokenStore:
         self.tokens['Year (YYYY)'] = ['<YYYY>', self.now.strftime('%Y')]
         self.tokens['Year (YY)'] = ['<YY>', self.now.strftime('%y')]
 
-    def _get_tokens_media_panel(self):
+    def _get_tokens_media_panel(self) -> None:
         """Populate the token list."""
         self.tokens['Colour Space'] = ['<colour space>', self._get_token_colour_space()]
 
-    def _get_tokens_timeline(self):
+    def _get_tokens_timeline(self) -> None:
         """Populate the token list."""
         self.tokens['Shot Name'] = ['<shot name>', self._get_token_shot_name()]
         self.tokens['Segment Name'] = ['<segment name>', self._get_token_segment_name()]
         self.tokens['Sequence Name'] = ['<name>', self._get_token_sequence_name()]
 
-    def _get_token_colour_space(self):
+    def _get_token_colour_space(self) -> Optional[str]:
         """Get the item's color space.
 
         Returns:
@@ -1223,7 +1277,7 @@ class TokenStore:
             token = None
         return token
 
-    def _get_token_shot_name(self):
+    def _get_token_shot_name(self) -> Optional[str]:
         """Get the item's shot name.
 
         Returns:
@@ -1235,7 +1289,7 @@ class TokenStore:
             token = None
         return token
 
-    def _get_token_segment_name(self):
+    def _get_token_segment_name(self) -> Optional[str]:
         """Get the item's segment name.
 
         Returns:
@@ -1247,7 +1301,7 @@ class TokenStore:
             token = None
         return token
 
-    def _get_token_sequence_name(self):
+    def _get_token_sequence_name(self) -> Optional[str]:
         """Get the item's parent sequence name.
 
         Returns:
@@ -1260,12 +1314,12 @@ class TokenStore:
         return token
 
     @property
-    def data(self):
+    def data(self) -> dict[str, list[str]]:
         """Get the raw dictionary of nested listed."""
         return self.tokens
 
     @property
-    def name_token_pairs(self):
+    def name_token_pairs(self) -> dict[str, str]:
         """Token names & <tokens>.
 
         FlameTokenPushButton wants a dict that is only {name: <token>} so need to
@@ -1277,7 +1331,7 @@ class TokenStore:
 class SavePresetWindow(QtWidgets.QDialog):
     """View to confirm name of preset before saving."""
 
-    def __init__(self, parent):
+    def __init__(self, parent: Optional[QtWidgets.QWidget]) -> None:
         """Initialize the instance.
 
         Args:
@@ -1291,7 +1345,7 @@ class SavePresetWindow(QtWidgets.QDialog):
         self._layouts = {}
         self._init_window()
 
-    def _init_widgets(self):
+    def _init_widgets(self) -> None:
         """Initialize all widgets used in the window."""
         # Labels
         self._labels['preset_name'] = FlameLabel('Preset Name', 'normal')
@@ -1324,7 +1378,7 @@ class SavePresetWindow(QtWidgets.QDialog):
         self._layouts['vbox'].addSpacing(20)
         self._layouts['vbox'].addLayout(self._layouts['hbox'])
 
-    def _init_window(self):
+    def _init_window(self) -> None:
         """Initialize the window."""
         self.setMinimumSize(
                 self.dimensions['x'], self.dimensions['y'])
@@ -1343,12 +1397,12 @@ class SavePresetWindow(QtWidgets.QDialog):
         self.setLayout(self._layouts['vbox'])
 
     @property
-    def name(self):
+    def name(self) -> str:
         """Get the preset name."""
         return self._line_edits['preset_name'].text()
 
     @name.setter
-    def name(self, string):
+    def name(self, string: str) -> None:
         """Set the present name."""
         self._line_edits['preset_name'].setText(string)
 
@@ -1365,7 +1419,7 @@ class MainWindow(QtWidgets.QWidget):
     signal_ok = QtCore.Signal()
     signal_cancel = QtCore.Signal()
 
-    def __init__(self, parent_widget=None):
+    def __init__(self, parent_widget: Optional[QtWidgets.QWidget] = None) -> None:
         """Initialize the instance."""
         super().__init__(parent=parent_widget)
         self.table_columns = [
@@ -1382,13 +1436,13 @@ class MainWindow(QtWidgets.QWidget):
         self._layouts = {}
         self._init_window()
 
-    def _init_labels(self):
+    def _init_labels(self) -> None:
         """Initialize all labels used in the window."""
         self._labels['preset'] = FlameLabel('Preset')
         self._labels['path'] = FlameLabel('Path')
         self._labels['pattern'] = FlameLabel('Pattern')
 
-    def _init_line_edits(self):
+    def _init_line_edits(self) -> None:
         """Initialize all line edits used in the window."""
         self._line_edits['path'] = FlameLineEditFileBrowse('dir', self)
         self._line_edits['path'].textChanged.connect(self.signal_path.emit)
@@ -1399,7 +1453,7 @@ class MainWindow(QtWidgets.QWidget):
         self._line_edits['find'] = FlameLineEdit('')
         self._line_edits['find'].textChanged.connect(self.signal_find.emit)
 
-    def _init_buttons(self):
+    def _init_buttons(self) -> None:
         """Initialize all buttons used in the window."""
         self._buttons['preset'] = FlamePushButtonMenu(
             '',
@@ -1429,7 +1483,7 @@ class MainWindow(QtWidgets.QWidget):
         self._buttons['ok'].setAutoDefault(True)  # doesnt make Enter key work
         self._buttons['cancel'] = FlameButton('Cancel', self.signal_cancel.emit)
 
-    def _init_layouts(self):
+    def _init_layouts(self) -> None:
         """Initialize all layouts used in the window."""
         self._layouts['grid'] = QtWidgets.QGridLayout()
         self._layouts['grid'].setHorizontalSpacing(10)
@@ -1463,7 +1517,7 @@ class MainWindow(QtWidgets.QWidget):
         self._layouts['vbox'].addSpacing(20)
         self._layouts['vbox'].addLayout(self._layouts['hbox2'])
 
-    def _init_window(self):
+    def _init_window(self) -> None:
         """Create the pyside objects and layout the window."""
         self.setMinimumSize(1400, 740)
         self.setStyleSheet('background-color: #272727')
@@ -1493,7 +1547,7 @@ class MainWindow(QtWidgets.QWidget):
         self.setLayout(self._layouts['vbox'])
         self._center_window()
 
-    def _center_window(self):
+    def _center_window(self) -> None:
         """Center the window on screen.
 
         Important to note this is centering the window BEFORE it is shown.  frameSize is
@@ -1507,75 +1561,75 @@ class MainWindow(QtWidgets.QWidget):
                 (resolution.height() / 2) - (self.frameSize().height() / 2))
 
     @property
-    def preset(self):
+    def preset(self) -> str:
         """Get or set the currently selected preset name."""
         return self._buttons['preset'].text()
 
     @preset.setter
-    def preset(self, string):
+    def preset(self, string: str) -> None:
         self._buttons['preset'].setText(string)
 
     @property
-    def presets(self):
+    def presets(self) -> list[str]:
         """Get or set a list of the available preset names."""
         return [action.text() for action in self._buttons['preset'].actions()]
 
     @presets.setter
-    def presets(self, presets):
+    def presets(self, presets: list[str]) -> None:
         self._buttons['preset'].populate_menu(presets)
 
     @property
-    def path(self):
+    def path(self) -> str:
         """Get or set a string for the find terms."""
         return self._line_edits['path'].text()
 
     @path.setter
-    def path(self, string):
+    def path(self, string: str) -> None:
         self._line_edits['path'].setText(string)
 
     @property
-    def pattern(self):
+    def pattern(self) -> str:
         """Get or set a string for the find terms."""
         return self._line_edits['pattern'].text()
 
     @pattern.setter
-    def pattern(self, string):
+    def pattern(self, string: str) -> None:
         self._line_edits['pattern'].setText(string)
 
     @property
-    def find(self):
+    def find(self) -> str:
         """Get or set a string for the find terms."""
         return self._line_edits['find'].text()
 
     @find.setter
-    def find(self, string):
+    def find(self, string: str) -> None:
         self._line_edits['find'].setText(string)
 
     @property
-    def find_btn_enabled(self):
+    def find_btn_enabled(self) -> bool:
         """Get or set a bool for enabled state of the Find button."""
         return self._buttons['find_segment'].isChecked()
 
     @find_btn_enabled.setter
-    def find_btn_enabled(self, boolean):
+    def find_btn_enabled(self, boolean: bool) -> None:
         self._buttons['find_segment'].setChecked(boolean)
 
     @property
-    def find_enabled(self):
+    def find_enabled(self) -> bool:
         """Get or set a bool for enabled state of the Find line edit."""
         return self._line_edits['find'].isEnabled()
 
     @property
-    def tokens(self):
+    def tokens(self) -> dict[str, str]:
         """Get or set a dictionary of tokens available."""
         return self._buttons['tokens'].token_dict
 
     @tokens.setter
-    def tokens(self, tokens_dict):
+    def tokens(self, tokens_dict: dict[str, str]) -> None:
         self._buttons['tokens'].init_menu(tokens_dict)
 
     @find_enabled.setter
-    def find_enabled(self, boolean):
+    def find_enabled(self, boolean: bool) -> None:
         self._line_edits['find'].setEnabled(boolean)
 
 
@@ -1586,7 +1640,7 @@ class FindSegmentApplyType:
     tokens, then load the setup to the specified segments.
     """
 
-    def __init__(self, selection):
+    def __init__(self, selection: tuple[Any, ...]) -> None:
         """Create FindSegmentApplyType object with starting arguments.
 
         Args:
@@ -1654,12 +1708,12 @@ class FindSegmentApplyType:
         self._windows['main'].show()
 
     @staticmethod
-    def _message(string):
+    def _message(string: str) -> None:
         """Print message to shell window and append global MESSAGE_PREFIX."""
         print(' '.join([MESSAGE_PREFIX, string]))
 
     @staticmethod
-    def get_parent_sequence(child):
+    def get_parent_sequence(child: Any) -> Any:
         """Returns object of the container sequence for the given flame object."""
         parents = []
 
@@ -1675,7 +1729,7 @@ class FindSegmentApplyType:
         parent_sequence = parents[-1]
         return parent_sequence
 
-    def _get_flame_main_window(self):
+    def _get_flame_main_window(self) -> Optional[QtWidgets.QWidget]:
         """Get the Flame main window QtWidget.
 
         Returns:
@@ -1690,12 +1744,12 @@ class FindSegmentApplyType:
         self._message('Could not find Flame main window!')
         return None
 
-    def _get_settings_file(self):
+    def _get_settings_file(self) -> None:
         """Generate filepath for settings."""
         user_folder = os.path.expanduser(PRESET_FOLDER)
         self._settings['file'] = os.path.join(user_folder, XML)
 
-    def _find_segments(self):
+    def _find_segments(self) -> None:
         """Assemble list of all PySegments in selected Sequences."""
         self._message('Scanning for segments...')
 
@@ -1713,20 +1767,20 @@ class FindSegmentApplyType:
 
         self._message(f'Found {len(self._data["segments"])} segments')
 
-    def _generate_tokens(self):
+    def _generate_tokens(self) -> None:
         """Generate the tokens for each segment."""
         self._data['segment_tokens'] = tuple(
             TokenStore(seg, epoch=self._data['now']) for seg in self._data['segments']
         )
 
-    def _generate_filepaths(self):
+    def _generate_filepaths(self) -> None:
         """Generate the result filepaths for the segments and their tokens."""
         self._data['filepaths'] = tuple(
             self._generate_filepath(index) for index, seg in
             enumerate(self._data['segments'])
         )
 
-    def _generate_filepath(self, index):
+    def _generate_filepath(self, index: int) -> str:
         """Generate the filepath using the pattern & tokens.
 
         The starred expression is for if the artist has the Pattern field starting with
@@ -1741,7 +1795,7 @@ class FindSegmentApplyType:
 
         return os.path.join(self._windows['main'].path, *result.split(os.sep))
 
-    def _populate_table(self):
+    def _populate_table(self) -> None:
         """Fill in the table."""
         for index, segment in enumerate(self._data['segments']):
             self._windows['main'].segments_table.add_item(
@@ -1760,7 +1814,7 @@ class FindSegmentApplyType:
         self._verify_filename_column_exists()
         self._windows['main'].segments_table.resizeColumnsToContents()
 
-    def _update_filename_column(self):
+    def _update_filename_column(self) -> None:
         """Update the filename column when the filename line edit is changed."""
         self._generate_filepaths()
         for index, segment in enumerate(self._data['segments']):
@@ -1769,7 +1823,7 @@ class FindSegmentApplyType:
                 index, 5, self._data['filepaths'][index]
             )
 
-    def _verify_filename_column_exists(self):
+    def _verify_filename_column_exists(self) -> None:
         """Check if filename for Type setup exists, if not, color cell text red."""
         for row in range(self._windows['main'].segments_table.rowCount()):
             if not os.path.isfile(
@@ -1777,7 +1831,7 @@ class FindSegmentApplyType:
                 self._windows['main'].segments_table.item(row, 5).setData(
                         QtCore.Qt.ForegroundRole, QtGui.QColor(190, 34, 34))
 
-    def apply_type_fx_to_segment(self, segment, type_setup):
+    def apply_type_fx_to_segment(self, segment: Any, type_setup: str) -> None:
         """Apply Type TimelineFX to segment, then load setup."""
         for effect in segment.effects:
             if effect.type == 'Type':
@@ -1798,7 +1852,7 @@ class FindSegmentApplyType:
         else:
             self._message('File does not exist!')
 
-    def _find_toggle(self):
+    def _find_toggle(self) -> None:
         """Toggle UI elements based on find."""
         if self._windows['main'].find:
             self._windows['main'].find_btn_enabled = True
@@ -1807,7 +1861,7 @@ class FindSegmentApplyType:
             self._windows['main'].find_btn_enabled = False
             self._windows['main'].find_enabled = False
 
-    def _preset_update(self):
+    def _preset_update(self) -> None:
         """Update fields when preset is changed."""
         if self._windows['main'].preset:  # empty str if all presets were deleted
             for preset in self._settings['store'].presets:
@@ -1818,7 +1872,7 @@ class FindSegmentApplyType:
                     self._find_toggle()
                     break  # should not be any duplicates
 
-    def _find_update(self):
+    def _find_update(self) -> None:
         """Updates the table when anything is typed in the Find bar."""
         for num in range(self._windows['main'].segments_table.rowCount()):
             if not self._windows['main'].find_btn_enabled:
@@ -1833,13 +1887,13 @@ class FindSegmentApplyType:
             else:
                 self._windows['main'].segments_table.hideRow(num)
 
-    def _refresh_filenames(self):
+    def _refresh_filenames(self) -> None:
         """Everything to refresh when the path line edit is changed."""
         self._update_filename_column()
         self._windows['main'].segments_table.resizeColumnsToContents()
         self._verify_filename_column_exists()
 
-    def _find_button(self):
+    def _find_button(self) -> None:
         """Excute when Find Segment button is pressed."""
         if self._windows['main'].find_btn_enabled:
             self._windows['main'].find_enabled = True
@@ -1847,7 +1901,7 @@ class FindSegmentApplyType:
             self._windows['main'].find_enabled = False
         self._find_update()
 
-    def _preset_save_button(self):
+    def _preset_save_button(self) -> None:
         """Triggered when the Save button the Presets line is pressed."""
         self._windows['save'].name = self._windows['main'].preset
 
@@ -1888,7 +1942,7 @@ class FindSegmentApplyType:
             self._windows['main'].presets = self._settings['store'].get_preset_names()
             self._windows['main'].preset = self._windows['save'].name
 
-    def _preset_delete_button(self):
+    def _preset_delete_button(self) -> None:
         """Triggered when the Delete button on the Preset line is pressed."""
         if FlameMessageWindow(
                 'Confirm Operation', 'confirm', 'Are you sure want to'
@@ -1911,7 +1965,7 @@ class FindSegmentApplyType:
             self._windows['main'].preset = ''
         self._preset_update()
 
-    def _process_segments(self):
+    def _process_segments(self) -> None:
         """Process the segments based on the user's selection."""
         row_data = self._windows['main'].segments_table.get_selected_row_data()
         self._windows['progress'] = FlameProgressWindow('Progress', len(row_data))
@@ -1936,7 +1990,7 @@ class FindSegmentApplyType:
         else:
             self._message('Done!')
 
-    def ok_button(self):
+    def ok_button(self) -> None:
         """Close window and process the artist's selected selection."""
         if not self._windows['main'].segments_table.get_selected_row_data():
             FlameMessageWindow(
@@ -1946,13 +2000,13 @@ class FindSegmentApplyType:
         self._windows['main'].close()
         self._process_segments()
 
-    def cancel_button(self):
+    def cancel_button(self) -> None:
         """Close the window."""
         self._windows['main'].close()
         self._message('Cancelled!')
 
 
-def scope_selection_media_panel(selection):
+def scope_selection_media_panel(selection: tuple[Any, ...]) -> bool:
     """Return bool for whether selection contains only valid objects."""
     valid_objects = (
             flame.PyClip,
@@ -1962,7 +2016,7 @@ def scope_selection_media_panel(selection):
     return all(isinstance(item, valid_objects) for item in selection)
 
 
-def get_media_panel_custom_ui_actions():
+def get_media_panel_custom_ui_actions() -> list[dict[str, Any]]:
     """Python hook to add custom right click menu item to Media Panel or Desktop."""
     menu_name = 'Apply...'
     action = {
