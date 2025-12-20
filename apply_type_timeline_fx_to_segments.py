@@ -1581,6 +1581,7 @@ class FindSegmentApplyType:
         self.parent_window = self._get_flame_main_window()
         self.main_window = MainWindow(self.parent_window)
         self.save_window = SavePresetWindow(self.main_window)
+        self.progress_window = None
 
         # Window Signals
         self.main_window.signal_preset.connect(self._preset_update)
