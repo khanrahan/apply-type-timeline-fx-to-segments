@@ -1356,6 +1356,7 @@ class MainWindow(QtWidgets.QWidget):
     signal_ok = QtCore.Signal()
     signal_cancel = QtCore.Signal()
 
+
     def __init__(self, parent_widget=None):
         """Initialize the instance."""
         super().__init__(parent=parent_widget)
@@ -1367,7 +1368,9 @@ class MainWindow(QtWidgets.QWidget):
             'Record Out',
             'Filename',
         ]
-        self._widgets = {}
+        self._labels = {}
+        self._line_edits = {}
+        self._buttons = {}
         self._layouts = {}
         self._init_window()
 
@@ -1384,71 +1387,76 @@ class MainWindow(QtWidgets.QWidget):
         self.setWindowFlags(QtCore.Qt.Tool)
 
         # Labels
-        self._widgets['preset_label'] = FlameLabel('Preset')
-        self._widgets['path_label'] = FlameLabel('Path')
-        self._widgets['pattern_label'] = FlameLabel('Pattern')
+        self._labels['preset'] = FlameLabel('Preset')
+        self._labels['path'] = FlameLabel('Path')
+        self._labels['pattern'] = FlameLabel('Pattern')
 
         # Line Edits
-        self._widgets['path_line_edit'] = FlameLineEditFileBrowse('dir', self)
-        self._widgets['path_line_edit'].textChanged.connect(self.signal_path.emit)
+        self._line_edits['path'] = FlameLineEditFileBrowse('dir', self)
+        self._line_edits['path'].textChanged.connect(self.signal_path.emit)
 
-        self._widgets['pattern_line_edit'] = FlameLineEdit('')
-        self._widgets['pattern_line_edit'].textChanged.connect(self.signal_pattern.emit)
+        self._line_edits['pattern'] = FlameLineEdit('')
+        self._line_edits['pattern'].textChanged.connect(self.signal_pattern.emit)
 
-        self._widgets['find_line_edit'] = FlameLineEdit('')
-        self._widgets['find_line_edit'].textChanged.connect(self.signal_find.emit)
+        self._line_edits['find'] = FlameLineEdit('')
+        self._line_edits['find'].textChanged.connect(self.signal_find.emit)
 
         # Table
-        self._widgets['segments_table'] = FlameTableWidget(self.table_columns)
-        self._widgets['segments_table'].setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
+        self.segments_table = FlameTableWidget(self.table_columns)
+        self.segments_table.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
 
         # Buttons
-        self._widgets['btn_preset'] = FlamePushButtonMenu(
+        self._buttons['preset'] = FlamePushButtonMenu(
             '',
             [],
             menu_action=self.signal_preset.emit,
         )
-        self._widgets['btn_preset'].setMaximumSize(QtCore.QSize(4000, 28))  # span over to Save btn
+        self._buttons['preset'].setMaximumSize(QtCore.QSize(4000, 28))  # span over to Save btn
 
-        self._widgets['btn_preset_save'] = FlameButton(
+        self._buttons['preset_save'] = FlameButton(
             'Save', self.signal_save.emit, button_width=110)
-        self._widgets['btn_preset_delete'] = FlameButton(
+        self._buttons['preset_delete'] = FlameButton(
             'Delete', self.signal_delete.emit, button_width=110)
 
-        self._widgets['btn_tokens'] = FlameTokenPushButton(
-            'Add Token', {}, self._widgets['pattern_line_edit'], sort=True)
+        self._buttons['tokens'] = FlameTokenPushButton(
+            'Add Token', {}, self._line_edits['pattern'], sort=True)
 
-        self._widgets['btn_find_segment'] = FlamePushButton(
-            'Find Segment', self, bool(self._widgets['find_line_edit'].text()), self.signal_find_btn.emit)
+        self._buttons['find_segment'] = FlamePushButton(
+            'Find Segment',
+            self,
+            bool(self._line_edits['find'].text()),
+            self.signal_find_btn.emit
+        )
 
-        self._widgets['ok_btn'] = FlameButton('Ok', self.signal_ok.emit, button_color='blue')
-        self._widgets['ok_btn'].setAutoDefault(True)  # doesnt make Enter key work
-        self._widgets['cancel_btn'] = FlameButton('Cancel', self.signal_cancel.emit)
+        self._buttons['ok'] = FlameButton(
+             'Ok', self.signal_ok.emit, button_color='blue')
+        self._buttons['ok'].setAutoDefault(True)  # doesnt make Enter key work
+        self._buttons['cancel'] = FlameButton('Cancel', self.signal_cancel.emit)
 
         # Layouts
         self._layouts['grid'] = QtWidgets.QGridLayout()
         self._layouts['grid'].setHorizontalSpacing(10)
         self._layouts['grid'].setVerticalSpacing(10)
 
-        self._layouts['grid'].addWidget(self._widgets['preset_label'], 0, 0)
-        self._layouts['grid'].addWidget(self._widgets['btn_preset'], 0, 1)
-        self._layouts['grid'].addWidget(self._widgets['btn_preset_save'], 0, 2)
-        self._layouts['grid'].addWidget(self._widgets['btn_preset_delete'], 0, 3)
-        self._layouts['grid'].addWidget(self._widgets['path_label'], 1, 0)
-        self._layouts['grid'].addWidget(self._widgets['path_line_edit'], 1, 1)
-        self._layouts['grid'].addWidget(self._widgets['pattern_label'], 2, 0)
-        self._layouts['grid'].addWidget(self._widgets['pattern_line_edit'], 2, 1)
-        self._layouts['grid'].addWidget(self._widgets['btn_tokens'], 2, 2)
-        self._layouts['grid'].addWidget(self._widgets['btn_find_segment'], 3, 0)
-        self._layouts['grid'].addWidget(self._widgets['find_line_edit'], 3, 1)
+        self._layouts['grid'].addWidget(self._labels['preset'], 0, 0)
+        self._layouts['grid'].addWidget(self._buttons['preset'], 0, 1)
+        self._layouts['grid'].addWidget(self._buttons['preset_save'], 0, 2)
+        self._layouts['grid'].addWidget(self._buttons['preset_delete'], 0, 3)
+        self._layouts['grid'].addWidget(self._labels['path'], 1, 0)
+        self._layouts['grid'].addWidget(self._line_edits['path'], 1, 1)
+        self._layouts['grid'].addWidget(self._labels['pattern'], 2, 0)
+        self._layouts['grid'].addWidget(self._line_edits['pattern'], 2, 1)
+        self._layouts['grid'].addWidget(self._buttons['tokens'], 2, 2)
+        self._layouts['grid'].addWidget(self._buttons['find_segment'], 3, 0)
+        self._layouts['grid'].addWidget(self._line_edits['find'], 3, 1)
 
         self._layouts['hbox'] = QtWidgets.QHBoxLayout()
-        self._layouts['hbox'].addWidget(self._widgets['segments_table'])
+        self._layouts['hbox'].addWidget(self.segments_table)
 
         self._layouts['hbox2'] = QtWidgets.QHBoxLayout()
         self._layouts['hbox2'].addStretch(1)
-        self._layouts['hbox2'].addWidget(self._widgets['cancel_btn'])
-        self._layouts['hbox2'].addWidget(self._widgets['ok_btn'])
+        self._layouts['hbox2'].addWidget(self._buttons['cancel'])
+        self._layouts['hbox2'].addWidget(self._buttons['ok'])
 
         self._layouts['vbox'] = QtWidgets.QVBoxLayout()
         self._layouts['vbox'].setContentsMargins(20, 20, 20, 20)
@@ -1475,81 +1483,76 @@ class MainWindow(QtWidgets.QWidget):
                 (resolution.height() / 2) - (self.frameSize().height() / 2))
 
     @property
-    def segments_table(self):
-        """Get the segments table widget."""
-        return self._widgets['segments_table']
-
-    @property
     def preset(self):
         """Get or set the currently selected preset name."""
-        return self._widgets['btn_preset'].text()
+        return self._buttons['preset'].text()
 
     @preset.setter
     def preset(self, string):
-        self._widgets['btn_preset'].setText(string)
+        self._buttons['preset'].setText(string)
 
     @property
     def presets(self):
         """Get or set a list of the available preset names."""
-        return [action.text() for action in self._widgets['btn_preset'].actions()]
+        return [action.text() for action in self._buttons['preset'].actions()]
 
     @presets.setter
     def presets(self, presets):
-        self._widgets['btn_preset'].populate_menu(presets)
+        self._buttons['preset'].populate_menu(presets)
 
     @property
     def path(self):
         """Get or set a string for the find terms."""
-        return self._widgets['path_line_edit'].text()
+        return self._line_edits['path'].text()
 
     @path.setter
     def path(self, string):
-        self._widgets['path_line_edit'].setText(string)
+        self._line_edits['path'].setText(string)
 
     @property
     def pattern(self):
         """Get or set a string for the find terms."""
-        return self._widgets['pattern_line_edit'].text()
+        return self._line_edits['pattern'].text()
 
     @pattern.setter
     def pattern(self, string):
-        self._widgets['pattern_line_edit'].setText(string)
+        self._line_edits['pattern'].setText(string)
 
     @property
     def find(self):
         """Get or set a string for the find terms."""
-        return self._widgets['find_line_edit'].text()
+        return self._line_edits['find'].text()
 
     @find.setter
     def find(self, string):
-        self._widgets['find_line_edit'].setText(string)
+        self._line_edits['find'].setText(string)
 
     @property
     def find_btn_enabled(self):
         """Get or set a bool for enabled state of the Find button."""
-        return self._widgets['btn_find_segment'].isChecked()
+        return self._buttons['find_segment'].isChecked()
 
     @find_btn_enabled.setter
     def find_btn_enabled(self, boolean):
-        self._widgets['btn_find_segment'].setChecked(boolean)
+        self._buttons['find_segment'].setChecked(boolean)
 
     @property
     def find_enabled(self):
         """Get or set a bool for enabled state of the Find line edit."""
-        return self._widgets['find_line_edit'].isEnabled()
+        return self._line_edits['find'].isEnabled()
 
     @property
     def tokens(self):
         """Get or set a dictionary of tokens available."""
-        return self._widgets['btn_tokens'].token_dict
+        return self._buttons['tokens'].token_dict
 
     @tokens.setter
     def tokens(self, tokens_dict):
-        self._widgets['btn_tokens'].init_menu(tokens_dict)
+        self._buttons['tokens'].init_menu(tokens_dict)
 
     @find_enabled.setter
     def find_enabled(self, boolean):
-        self._widgets['find_line_edit'].setEnabled(boolean)
+        self._line_edits['find'].setEnabled(boolean)
 
 
 class FindSegmentApplyType:
