@@ -1821,7 +1821,10 @@ class FindSegmentApplyType:
     def _find_update(self):
         """Updates the table when anything is typed in the Find bar."""
         for num in range(self._windows['main'].segments_table.rowCount()):
-            if not self._windows['main'].find_btn_enabled or (
+            if not self._windows['main'].find_btn_enabled:
+                self._windows['main'].segments_table.showRow(num)
+                continue
+            if (
                 self._windows['main'].find_btn_enabled and
                 self._windows['main'].find in
                 self._windows['main'].segments_table.get_data_by_row_number(num)[2]
