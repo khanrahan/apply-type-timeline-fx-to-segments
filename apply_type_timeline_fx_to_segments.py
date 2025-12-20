@@ -1597,54 +1597,61 @@ class FindSegmentApplyType:
         self._message(TITLE_VERSION)
         self._message(f'Script called from {__file__}')
 
-        # Load presets
-        self.settings_file = None
-        self._get_settings_files()
-        self.settings = SettingsStore(self.settings_file)
+        # Settings
+        self._settings = {
+            'file': None,
+            'store': None,
+        }
+        self._get_settings_file()
+        self._settings['store'] = SettingsStore(self._settings['file'])
 
-        # Find segments
-        self.segments = []
+        # Data
+        self._data = {
+            'segments': [],
+            'now': dt.datetime.now(),
+            'segment_tokens': (),
+            'filepaths': {},
+        }
         self._find_segments()
-
-        # Tokens
-        self.now = dt.datetime.now()
-        self.segment_tokens = None
         self._generate_tokens()
 
         # Windows
-        self.parent_window = self._get_flame_main_window()
-        self.main_window = MainWindow(self.parent_window)
-        self.save_window = SavePresetWindow(self.main_window)
-        self.progress_window = None
+        self._windows = {
+            'parent': self._get_flame_main_window(),
+            'main': None,
+            'save': None,
+            'progress': None,
+        }
+        self._windows['main'] = MainWindow(self._windows['parent'])
+        self._windows['save'] = SavePresetWindow(self._windows['main'])
 
         # Window Signals
-        self.main_window.signal_preset.connect(self._preset_update)
-        self.main_window.signal_save.connect(self._preset_save_button)
-        self.main_window.signal_delete.connect(self._preset_delete_button)
-        self.main_window.signal_path.connect(self._refresh_filenames)
-        self.main_window.signal_pattern.connect(self._refresh_filenames)
-        self.main_window.signal_find_btn.connect(self._find_button)
-        self.main_window.signal_find.connect(self._find_update)
-        self.main_window.signal_ok.connect(self.ok_button)
-        self.main_window.signal_cancel.connect(self.cancel_button)
+        self._windows['main'].signal_preset.connect(self._preset_update)
+        self._windows['main'].signal_save.connect(self._preset_save_button)
+        self._windows['main'].signal_delete.connect(self._preset_delete_button)
+        self._windows['main'].signal_path.connect(self._refresh_filenames)
+        self._windows['main'].signal_pattern.connect(self._refresh_filenames)
+        self._windows['main'].signal_find_btn.connect(self._find_button)
+        self._windows['main'].signal_find.connect(self._find_update)
+        self._windows['main'].signal_ok.connect(self.ok_button)
+        self._windows['main'].signal_cancel.connect(self.cancel_button)
 
         # Window Starting Values
-        self.main_window.preset = (
-            self.settings.get_preset_names()[0] if
-            self.settings.get_preset_names() else None
+        self._windows['main'].preset = (
+            self._settings['store'].get_preset_names()[0] if
+            self._settings['store'].get_preset_names() else None
         )
-        self.main_window.presets = self.settings.get_preset_names()
-        self.main_window.path = flame.projects.current_project.setups_folder
-        self.main_window.pattern = DEFAULT_PATTERN
-        self.main_window.tokens = self.segment_tokens[0].name_token_pairs
+        self._windows['main'].presets = self._settings['store'].get_preset_names()
+        self._windows['main'].path = flame.projects.current_project.setups_folder
+        self._windows['main'].pattern = DEFAULT_PATTERN
+        self._windows['main'].tokens = self._data['segment_tokens'][0].name_token_pairs
         self._populate_table()
         self._preset_update()
 
         # Filenames
-        self.filepaths = None
         self._generate_filepaths()
 
-        self.main_window.show()
+        self._windows['main'].show()
 
     @staticmethod
     def _message(string):
@@ -1683,10 +1690,10 @@ class FindSegmentApplyType:
         self._message('Could not find Flame main window!')
         return None
 
-    def _get_settings_files(self):
+    def _get_settings_file(self):
         """Generate filepath for settings."""
         user_folder = os.path.expanduser(PRESET_FOLDER)
-        self.settings_file = os.path.join(user_folder, XML)
+        self._settings['file'] = os.path.join(user_folder, XML)
 
     def _find_segments(self):
         """Assemble list of all PySegments in selected Sequences."""
@@ -1702,20 +1709,21 @@ class FindSegmentApplyType:
                         # Skip gaps.  Clutters the segments listed in the table.
                         if segment.type == 'Gap':
                             continue
-                        self.segments.append(segment)
+                        self._data['segments'].append(segment)
 
-        self._message(f'Found {len(self.segments)} segments')
+        self._message(f'Found {len(self._data["segments"])} segments')
 
     def _generate_tokens(self):
         """Generate the tokens for each segment."""
-        self.segment_tokens = tuple(
-            TokenStore(seg, epoch=self.now) for seg in self.segments
+        self._data['segment_tokens'] = tuple(
+            TokenStore(seg, epoch=self._data['now']) for seg in self._data['segments']
         )
 
     def _generate_filepaths(self):
         """Generate the result filepaths for the segments and their tokens."""
-        self.filepaths = tuple(
-            self._generate_filepath(index) for index, seg in enumerate(self.segments)
+        self._data['filepaths'] = tuple(
+            self._generate_filepath(index) for index, seg in
+            enumerate(self._data['segments'])
         )
 
     def _generate_filepath(self, index):
@@ -1725,46 +1733,48 @@ class FindSegmentApplyType:
         a slash, therefore an absolute path.  os.path.join will not work on 2 absolute
         paths.
         """
-        result = self.main_window.pattern
+        result = self._windows['main'].pattern
 
-        for token, values in self.segment_tokens[index].data.items():
+        for token, values in self._data['segment_tokens'][index].data.items():
             del token
             result = re.sub(values[0], values[1], result)
 
-        return os.path.join(self.main_window.path, *result.split(os.sep))
+        return os.path.join(self._windows['main'].path, *result.split(os.sep))
 
     def _populate_table(self):
         """Fill in the table."""
-        for index, segment in enumerate(self.segments):
-            self.main_window.segments_table.add_item(
+        for index, segment in enumerate(self._data['segments']):
+            self._windows['main'].segments_table.add_item(
                     index, 0, str(index + 1).zfill(4))
-            self.main_window.segments_table.add_item(
+            self._windows['main'].segments_table.add_item(
                     index, 1, self.get_parent_sequence(segment).name.get_value())
-            self.main_window.segments_table.add_item(
+            self._windows['main'].segments_table.add_item(
                     index, 2, segment.name.get_value())
-            self.main_window.segments_table.add_item(
+            self._windows['main'].segments_table.add_item(
                     index, 3, segment.record_in.timecode)
-            self.main_window.segments_table.add_item(
+            self._windows['main'].segments_table.add_item(
                     index, 4, segment.record_out.timecode)
-            self.main_window.segments_table.add_item(
-                    index, 5, self.filepaths[index])
+            self._windows['main'].segments_table.add_item(
+                    index, 5, self._data['filepaths'][index])
 
         self._verify_filename_column_exists()
-        self.main_window.segments_table.resizeColumnsToContents()
+        self._windows['main'].segments_table.resizeColumnsToContents()
 
     def _update_filename_column(self):
         """Update the filename column when the filename line edit is changed."""
         self._generate_filepaths()
-        for index, segment in enumerate(self.segments):
+        for index, segment in enumerate(self._data['segments']):
             del segment
-            self.main_window.segments_table.add_item(index, 5, self.filepaths[index])
+            self._windows['main'].segments_table.add_item(
+                index, 5, self._data['filepaths'][index]
+            )
 
     def _verify_filename_column_exists(self):
         """Check if filename for Type setup exists, if not, color cell text red."""
-        for row in range(self.main_window.segments_table.rowCount()):
+        for row in range(self._windows['main'].segments_table.rowCount()):
             if not os.path.isfile(
-                    self.main_window.segments_table.get_data_by_row_number(row)[5]):
-                self.main_window.segments_table.item(row, 5).setData(
+                    self._windows['main'].segments_table.get_data_by_row_number(row)[5]):
+                self._windows['main'].segments_table.item(row, 5).setData(
                         QtCore.Qt.ForegroundRole, QtGui.QColor(190, 34, 34))
 
     def apply_type_fx_to_segment(self, segment, type_setup):
@@ -1790,88 +1800,90 @@ class FindSegmentApplyType:
 
     def _find_toggle(self):
         """Toggle UI elements based on find."""
-        if self.main_window.find:
-            self.main_window.find_btn_enabled = True
-            self.main_window.find_enabled = True
-        if not self.main_window.find:
-            self.main_window.find_btn_enabled = False
-            self.main_window.find_enabled = False
+        if self._windows['main'].find:
+            self._windows['main'].find_btn_enabled = True
+            self._windows['main'].find_enabled = True
+        if not self._windows['main'].find:
+            self._windows['main'].find_btn_enabled = False
+            self._windows['main'].find_enabled = False
 
     def _preset_update(self):
         """Update fields when preset is changed."""
-        if self.main_window.preset:  # might be empty str if all presets were deleted
-            for preset in self.settings.presets:
-                if preset.name == self.main_window.preset:
-                    self.main_window.path = preset.path
-                    self.main_window.pattern = preset.pattern
-                    self.main_window.find = preset.find
+        if self._windows['main'].preset:  # empty str if all presets were deleted
+            for preset in self._settings['store'].presets:
+                if preset.name == self._windows['main'].preset:
+                    self._windows['main'].path = preset.path
+                    self._windows['main'].pattern = preset.pattern
+                    self._windows['main'].find = preset.find
                     self._find_toggle()
                     break  # should not be any duplicates
 
     def _find_update(self):
         """Updates the table when anything is typed in the Find bar."""
-        for num in range(self.main_window.segments_table.rowCount()):
-            if not self.main_window.find_btn_enabled or (
-                self.main_window.find_btn_enabled and
-                self.main_window.find in
-                self.main_window.segments_table.get_data_by_row_number(num)[2]
+        for num in range(self._windows['main'].segments_table.rowCount()):
+            if not self._windows['main'].find_btn_enabled or (
+                self._windows['main'].find_btn_enabled and
+                self._windows['main'].find in
+                self._windows['main'].segments_table.get_data_by_row_number(num)[2]
             ):
-                self.main_window.segments_table.showRow(num)
+                self._windows['main'].segments_table.showRow(num)
             else:
-                self.main_window.segments_table.hideRow(num)
+                self._windows['main'].segments_table.hideRow(num)
 
     def _refresh_filenames(self):
         """Everything to refresh when the path line edit is changed."""
         self._update_filename_column()
-        self.main_window.segments_table.resizeColumnsToContents()
+        self._windows['main'].segments_table.resizeColumnsToContents()
         self._verify_filename_column_exists()
 
     def _find_button(self):
         """Excute when Find Segment button is pressed."""
-        if self.main_window.find_btn_enabled:
-            self.main_window.find_enabled = True
+        if self._windows['main'].find_btn_enabled:
+            self._windows['main'].find_enabled = True
         else:
-            self.main_window.find_enabled = False
+            self._windows['main'].find_enabled = False
         self._find_update()
 
     def _preset_save_button(self):
         """Triggered when the Save button the Presets line is pressed."""
-        self.save_window.name = self.main_window.preset
+        self._windows['save'].name = self._windows['main'].preset
 
-        if self.save_window.exec() == QtWidgets.QDialog.Accepted:
-            duplicate = self.settings.duplicate_check(self.save_window.name)
+        if self._windows['save'].exec() == QtWidgets.QDialog.Accepted:
+            duplicate = self._settings['store'].duplicate_check(
+                self._windows['save'].name
+            )
 
             if duplicate and FlameMessageWindow(
                     'Overwrite Existing Preset', 'confirm', 'Are you '
                     + 'sure want to permanently overwrite this preset?' + '<br/>'
                     + 'This operation cannot be undone.'):
-                self.settings.overwrite_preset(
-                        name=self.save_window.name,
-                        path=self.main_window.path,
-                        pattern=self.main_window.pattern,
-                        find=self.main_window.find,
+                self._settings['store'].overwrite_preset(
+                        name=self._windows['save'].name,
+                        path=self._windows['main'].path,
+                        pattern=self._windows['main'].pattern,
+                        find=self._windows['main'].find,
                 )
 
             if not duplicate:
-                self.settings.add_preset(
-                        name=self.save_window.name,
-                        path=self.main_window.path,
-                        pattern=self.main_window.pattern,
-                        find=self.main_window.find,
+                self._settings['store'].add_preset(
+                        name=self._windows['save'].name,
+                        path=self._windows['main'].path,
+                        pattern=self._windows['main'].pattern,
+                        find=self._windows['main'].find,
                 )
-                self.settings.sort()
+                self._settings['store'].sort()
 
             try:
-                self.settings.save()
-                self._message(f'{self.save_window.name} preset saved ' +
-                              f'to {self.settings_file}')
+                self._settings['store'].save()
+                self._message(f'{self._windows["save"].name} preset saved ' +
+                             f'to {self._settings["file"]}')
             except OSError:  # removed IOError based on linter rule UP024
                 FlameMessageWindow(
                     'Error', 'error',
-                    f'Check permissions on {self.settings_file}')
+                    f'Check permissions on {self._settings["file"]}')
 
-            self.main_window.presets = self.settings.get_preset_names()
-            self.main_window.preset = self.save_window.name
+            self._windows['main'].presets = self._settings['store'].get_preset_names()
+            self._windows['main'].preset = self._windows['save'].name
 
     def _preset_delete_button(self):
         """Triggered when the Delete button on the Preset line is pressed."""
@@ -1880,57 +1892,60 @@ class FindSegmentApplyType:
                 + ' permanently delete this preset?' + '<br/>' + 'This operation'
                 + ' cannot be undone.'
         ):
-            self.settings.delete(name=self.main_window.preset)
+            self._settings['store'].delete(name=self._windows['main'].preset)
             self._message(
-                f'{self.main_window.preset} preset deleted from {self.settings_file}'
+                f'{self._windows["main"].preset} preset deleted from ' +
+                f'{self._settings["file"]}'
             )
-            self.settings.save()
+            self._settings['store'].save()
 
         # Reload presets button
-        self.settings.reload()
-        self.main_window.presets = self.settings.get_preset_names()
-        if self.main_window.presets[0]:
-            self.main_window.preset = self.main_window.presets[0]
+        self._settings['store'].reload()
+        self._windows['main'].presets = self._settings['store'].get_preset_names()
+        if self._windows['main'].presets[0]:
+            self._windows['main'].preset = self._windows['main'].presets[0]
         else:
-            self.main_window.preset = ''
+            self._windows['main'].preset = ''
         self._preset_update()
 
     def _process_segments(self):
         """Process the segments based on the user's selection."""
-        row_data = self.main_window.segments_table.get_selected_row_data()
-        self.progress_window = FlameProgressWindow('Progress', len(row_data))
+        row_data = self._windows['main'].segments_table.get_selected_row_data()
+        self._windows['progress'] = FlameProgressWindow('Progress', len(row_data))
 
         for index, row in enumerate(row_data):
-            if self.progress_window.cancelled:
+            if self._windows['progress'].cancelled:
                 break
 
             self._message(f'Proceeding with {row[2]} in {row[1]} at {row[3]}')
-            self.progress_window.set_text(
+            self._windows['progress'].set_text(
                     f'Apply Type TimelineFX to {row[2]} in {row[1]} at {row[3]}')
 
-            self.apply_type_fx_to_segment(self.segments[int(row[0]) - 1], row[5])
-            self.progress_window.set_progress_value(index + 1)
+            self.apply_type_fx_to_segment(
+                self._data['segments'][int(row[0]) - 1], row[5]
+            )
+            self._windows['progress'].set_progress_value(index + 1)
 
-        self.progress_window.close()
+        self._windows['progress'].close()
 
-        if self.progress_window.cancelled:
+        if self._windows['progress'].cancelled:
             self._message('Cancelled!')
         else:
             self._message('Done!')
 
     def ok_button(self):
         """Close window and process the artist's selected selection."""
-        if not self.main_window.segments_table.get_selected_row_data():
+        if not self._windows['main'].segments_table.get_selected_row_data():
             FlameMessageWindow(
                 'No Segments Selected', 'error',
                 'Please select at least one row/segment to proceed.')
             return
-        self.main_window.close()
+        self._windows['main'].close()
         self._process_segments()
 
     def cancel_button(self):
         """Close the window."""
-        self.main_window.close()
+        self._windows['main'].close()
         self._message('Cancelled!')
 
 
