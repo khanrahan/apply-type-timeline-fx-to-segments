@@ -1285,19 +1285,23 @@ class SavePresetWindow(QtWidgets.QDialog):
         """
         super().__init__(parent)
         self.dimensions = {'x': 500, 'y': 100}
-        self.init_window()
+        self._labels = {}
+        self._line_edits = {}
+        self._buttons = {}
+        self._layouts = {}
+        self._init_window()
 
     @property
     def name(self):
         """Get the preset name."""
-        return self.line_edit_preset_name.text()
+        return self._line_edits['preset_name'].text()
 
     @name.setter
     def name(self, string):
         """Set the present name."""
-        self.line_edit_preset_name.setText(string)
+        self._line_edits['preset_name'].setText(string)
 
-    def init_window(self):
+    def _init_window(self):
         """Initialize the window."""
         self.setMinimumSize(
                 self.dimensions['x'], self.dimensions['y'])
@@ -1312,36 +1316,36 @@ class SavePresetWindow(QtWidgets.QDialog):
             (resolution.height() / 2) - (self.dimensions['y'] / 2 + 44))
 
         # Labels
-        self.label_preset_name = FlameLabel('Preset Name', 'normal')
+        self._labels['preset_name'] = FlameLabel('Preset Name', 'normal')
 
         # Line Edits
-        self.line_edit_preset_name = FlameLineEdit('')
+        self._line_edits['preset_name'] = FlameLineEdit('')
 
         # Buttons
-        self.save_btn_save = FlameButton(
+        self._buttons['save'] = FlameButton(
             'Save', self.accept, button_color='blue', button_width=110)
-        self.save_btn_cancel = FlameButton(
+        self._buttons['cancel'] = FlameButton(
             'Cancel', self.reject, button_width=110)
 
-        # Layout
-        self.save_grid = QtWidgets.QGridLayout()
-        self.save_grid.setVerticalSpacing(10)
-        self.save_grid.setHorizontalSpacing(10)
-        self.save_grid.addWidget(self.label_preset_name, 0, 0)
-        self.save_grid.addWidget(self.line_edit_preset_name, 0, 1)
+        # Layouts
+        self._layouts['grid'] = QtWidgets.QGridLayout()
+        self._layouts['grid'].setVerticalSpacing(10)
+        self._layouts['grid'].setHorizontalSpacing(10)
+        self._layouts['grid'].addWidget(self._labels['preset_name'], 0, 0)
+        self._layouts['grid'].addWidget(self._line_edits['preset_name'], 0, 1)
 
-        self.save_hbox = QtWidgets.QHBoxLayout()
-        self.save_hbox.addStretch(1)
-        self.save_hbox.addWidget(self.save_btn_cancel)
-        self.save_hbox.addWidget(self.save_btn_save)
+        self._layouts['hbox'] = QtWidgets.QHBoxLayout()
+        self._layouts['hbox'].addStretch(1)
+        self._layouts['hbox'].addWidget(self._buttons['cancel'])
+        self._layouts['hbox'].addWidget(self._buttons['save'])
 
-        self.save_vbox = QtWidgets.QVBoxLayout()
-        self.save_vbox.setContentsMargins(20, 20, 20, 20)
-        self.save_vbox.addLayout(self.save_grid)
-        self.save_vbox.addSpacing(20)
-        self.save_vbox.addLayout(self.save_hbox)
+        self._layouts['vbox'] = QtWidgets.QVBoxLayout()
+        self._layouts['vbox'].setContentsMargins(20, 20, 20, 20)
+        self._layouts['vbox'].addLayout(self._layouts['grid'])
+        self._layouts['vbox'].addSpacing(20)
+        self._layouts['vbox'].addLayout(self._layouts['hbox'])
 
-        self.setLayout(self.save_vbox)
+        self.setLayout(self._layouts['vbox'])
 
 
 class MainWindow(QtWidgets.QWidget):
