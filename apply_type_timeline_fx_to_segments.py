@@ -1410,7 +1410,8 @@ class MainWindow(QtWidgets.QWidget):
             [],
             menu_action=self.signal_preset.emit,
         )
-        self._buttons['preset'].setMaximumSize(QtCore.QSize(4000, 28))  # span over to Save btn
+        # over to Save btn
+        self._buttons['preset'].setMaximumSize(QtCore.QSize(4000, 28))
 
         self._buttons['preset_save'] = FlameButton(
             'Save', self.signal_save.emit, button_width=110)
