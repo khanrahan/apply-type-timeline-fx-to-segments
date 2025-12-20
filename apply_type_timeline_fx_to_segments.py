@@ -1291,20 +1291,8 @@ class SavePresetWindow(QtWidgets.QDialog):
         self._layouts = {}
         self._init_window()
 
-    def _init_window(self):
-        """Initialize the window."""
-        self.setMinimumSize(
-                self.dimensions['x'], self.dimensions['y'])
-
-        self.setStyleSheet('background-color: #272727')
-        self.setWindowTitle('Save Preset As...')
-
-        # Center Window
-        resolution = QtGui.QGuiApplication.primaryScreen().screenGeometry()
-        self.move(
-            (resolution.width() / 2) - (self.dimensions['x'] / 2),
-            (resolution.height() / 2) - (self.dimensions['y'] / 2 + 44))
-
+    def _init_widgets(self):
+        """Initialize all widgets used in the window."""
         # Labels
         self._labels['preset_name'] = FlameLabel('Preset Name', 'normal')
 
@@ -1317,7 +1305,8 @@ class SavePresetWindow(QtWidgets.QDialog):
         self._buttons['cancel'] = FlameButton(
             'Cancel', self.reject, button_width=110)
 
-        # Layouts
+    def _init_layouts(self):
+        """Initialize all layouts used in the window."""
         self._layouts['grid'] = QtWidgets.QGridLayout()
         self._layouts['grid'].setVerticalSpacing(10)
         self._layouts['grid'].setHorizontalSpacing(10)
@@ -1335,6 +1324,22 @@ class SavePresetWindow(QtWidgets.QDialog):
         self._layouts['vbox'].addSpacing(20)
         self._layouts['vbox'].addLayout(self._layouts['hbox'])
 
+    def _init_window(self):
+        """Initialize the window."""
+        self.setMinimumSize(
+                self.dimensions['x'], self.dimensions['y'])
+
+        self.setStyleSheet('background-color: #272727')
+        self.setWindowTitle('Save Preset As...')
+
+        # Center Window
+        resolution = QtGui.QGuiApplication.primaryScreen().screenGeometry()
+        self.move(
+            (resolution.width() / 2) - (self.dimensions['x'] / 2),
+            (resolution.height() / 2) - (self.dimensions['y'] / 2 + 44))
+
+        self._init_widgets()
+        self._init_layouts()
         self.setLayout(self._layouts['vbox'])
 
     @property
@@ -1346,7 +1351,6 @@ class SavePresetWindow(QtWidgets.QDialog):
     def name(self, string):
         """Set the present name."""
         self._line_edits['preset_name'].setText(string)
-
 
 
 class MainWindow(QtWidgets.QWidget):
