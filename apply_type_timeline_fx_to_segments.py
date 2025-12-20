@@ -1126,8 +1126,8 @@ class SettingsStore:
         self.tree.write(self.file)
 
     @property
-    def presets_test(self):
-        """ """
+    def presets(self):
+        """Return a tuple of Preset objects."""
         results = []
         for preset_element in self.presets:
             preset = Preset()
@@ -1776,7 +1776,7 @@ class FindSegmentApplyType:
     def _preset_update(self):
         """Update fields when preset is changed."""
         if self.main_window.preset:  # might be empty str if all presets were deleted
-            for preset in self.settings.presets_test:
+            for preset in self.settings.presets:
                 if preset.name == self.main_window.preset:
                     self.main_window.path = preset.path
                     self.main_window.pattern = preset.pattern
