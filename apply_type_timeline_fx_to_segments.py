@@ -1535,16 +1535,10 @@ class MainWindow(QtWidgets.QWidget):
         # Keeps on top of Flame but not other windows
         self.setWindowFlags(QtCore.Qt.Tool)
 
-        # Labels
+        # Widgets
         self._init_labels()
-
-        # Line Edits
         self._init_line_edits()
-
-        # Table
         self._init_tables()
-
-        # Buttons
         self._init_buttons()
 
         # Layouts
