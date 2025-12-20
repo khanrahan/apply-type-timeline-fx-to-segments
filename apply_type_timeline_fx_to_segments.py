@@ -1031,7 +1031,7 @@ class SettingsStore:
         self.file = file
         self.root = None
         self.tree = None
-        self.presets = None
+        self._presets = None
         self.load()
 
     def load(self):
@@ -1069,11 +1069,11 @@ class SettingsStore:
 
     def _get_settings_presets(self):
         """Store the element object for the ElementTree of settings."""
-        self.presets = self.root.find('script_name/version/presets')
+        self._presets = self.root.find('script_name/version/presets')
 
     def get_presets(self):
         """Return a list of preset Element objects."""
-        return self.presets.findall('preset')
+        return self._presets.findall('preset')
 
     def delete(self, *ignore, name):
         """Delete preset Element from presets Element Tree by name."""
@@ -1082,7 +1082,7 @@ class SettingsStore:
                 'SettingsStore.delete() only accepts "name" keyword argument.')
         for preset in self.get_presets():
             if preset.get('name') == name:
-                self.presets.remove(preset)
+                self._presets.remove(preset)
 
     def duplicate_check(self, preset_name):
         """Check that preset to be saved would not be a duplicate."""
@@ -1096,8 +1096,8 @@ class SettingsStore:
 
     def sort(self):
         """Alphabetically sort presets by name attribute."""
-        self.presets[:] = sorted(
-            self.presets,
+        self._presets[:] = sorted(
+            self._presets,
             key=lambda preset: preset.get('name')
         )
 
@@ -1108,7 +1108,7 @@ class SettingsStore:
     def add_preset(self, **kwargs):
         """Add preset Element object to the presets Element Tree."""
         preset = Preset(**kwargs)
-        self.presets.append(preset.element)
+        self._presets.append(preset.element)
 
     def overwrite_preset(self, name=None, path=None, pattern=None, find=None):
         """Replace pattern in presets XML tree then save to XML file."""
@@ -1129,7 +1129,7 @@ class SettingsStore:
     def presets(self):
         """Return a tuple of Preset objects."""
         results = []
-        for preset_element in self.presets:
+        for preset_element in self._presets:
             preset = Preset()
             preset.element = preset_element
             results.append(preset)
