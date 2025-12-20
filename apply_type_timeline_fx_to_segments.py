@@ -1356,7 +1356,6 @@ class MainWindow(QtWidgets.QWidget):
     signal_ok = QtCore.Signal()
     signal_cancel = QtCore.Signal()
 
-
     def __init__(self, parent_widget=None):
         """Initialize the instance."""
         super().__init__(parent=parent_widget)
