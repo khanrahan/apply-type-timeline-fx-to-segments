@@ -986,19 +986,6 @@ class FlameTableWidget(QtWidgets.QTableWidget):
 
         self.setItem(row, column, QtWidgets.QTableWidgetItem(item))
 
-    def get_data_by_row_number(self, row_num: int) -> list[Any]:
-        """Convenience method to get data from specific row number.
-
-        Returns:
-            A list of the data per column.
-        """
-        data = []
-
-        for column in range(self.columnCount()):
-            data.append(self.model().data(self.model().index(row_num, column)))
-
-        return data
-
     def get_selected_row_data(self) -> list[list[Any]]:
         """Convenience method to get data from selected rows.
 
@@ -1840,7 +1827,7 @@ class FindSegmentApplyType:
     def _populate_table(self) -> None:
         """Fill in the table."""
         # Generate filepaths for all segments initially (all are visible at start)
-        self._generate_filepaths(list(range(len(self._data['segments']))))
+        self._generate_filepaths()
 
         for index, segment in enumerate(self._data['segments']):
             self._windows['main'].segments_table.add_item(
@@ -1877,14 +1864,15 @@ class FindSegmentApplyType:
         """Check if filename for Type setup exists, if not, color cell text red."""
         for row in range(self._windows['main'].segments_table.rowCount()):
             if not os.path.isfile(
-                    self._windows['main'].segments_table.get_data_by_row_number(row)[5]):
+                    self._windows['main'].segments_table.item(row, 5).text()
+            ):
                 self._windows['main'].segments_table.item(row, 5).setData(
                         QtCore.Qt.ForegroundRole, QtGui.QColor(190, 34, 34))
 
     def _verify_filename_column(self, row: int) -> None:
         """Check if filename for Type setup exists, if not, color cell text red."""
         if not os.path.isfile(
-                self._windows['main'].segments_table.get_data_by_row_number(row)[5]):
+                self._windows['main'].segments_table.item(row, 5).text()):
             self._windows['main'].segments_table.item(row, 5).setData(
                     QtCore.Qt.ForegroundRole, QtGui.QColor(190, 34, 34))
 
@@ -1922,7 +1910,7 @@ class FindSegmentApplyType:
             if (
                 self._windows['main'].find_btn_enabled and
                 self._windows['main'].find in
-                self._windows['main'].segments_table.get_data_by_row_number(row)[2]
+                self._windows['main'].segments_table.item(row, 2).text()
             ):
                 self._windows['main'].segments_table.showRow(row)
                 self._windows['main'].segments_table.add_item(
