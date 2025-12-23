@@ -938,6 +938,7 @@ class FlameTableWidget(QtWidgets.QTableWidget):
     def __init__(self, column_headers: list[str]) -> None:
         super().__init__()
 
+        self._column_headers = column_headers
         self.setMinimumSize(500, 250)
         self.setColumnCount(len(column_headers))
         self.setRowCount(1)
@@ -986,24 +987,40 @@ class FlameTableWidget(QtWidgets.QTableWidget):
 
         self.setItem(row, column, QtWidgets.QTableWidgetItem(item))
 
-    def get_selected_row_data(self) -> list[list[Any]]:
-        """Convenience method to get data from selected rows.
+    def _get_row_dict(self, row: int) -> dict[str, Any]:
+        """Get a single row's data as a dictionary.
+
+        Args:
+            row: The row index (0-based).
 
         Returns:
-            A list containing a list for each selected row.
+            Dictionary with column headers as keys and cell values as values.
         """
-        data = []
+        return {
+            self._column_headers[col]: (
+                self.item(row, col).text()
+                if self.item(row, col)
+                else ''
+            )
+            for col in range(self.columnCount())
+        }
 
-        for row in self.selectionModel().selectedRows():  # row is QModelIndex object
-            row_data = []
+    def get_selected_row_text(self) -> list[dict[str, Any]]:
+        """Get data from selected visible rows as dictionaries.
 
-            if not self.isRowHidden(row.row()):
-                for column in range(self.columnCount()):
-                    row_data.append(
-                            self.model().data(self.model().index(row.row(), column)))
-                data.append(row_data)
+        Returns:
+            List of dictionaries, one per selected row. Each dictionary uses
+            column header names as keys and cell values as values.
+        """
+        selected_rows = self.selectionModel().selectedRows()
+        if not selected_rows:
+            return []
 
-        return data
+        return [
+            self._get_row_dict(row.row())
+            for row in selected_rows
+            if not self.isRowHidden(row.row())
+        ]
 
 
 class Preset:
@@ -1953,19 +1970,22 @@ class FindSegmentApplyType:
 
     def _process_segments(self) -> None:
         """Process the segments based on the user's selection."""
-        row_data = self._windows['main'].segments_table.get_selected_row_data()
+        row_data = self._windows['main'].segments_table.get_selected_row_text()
         self._windows['progress'] = FlameProgressWindow('Progress', len(row_data))
 
         for index, row in enumerate(row_data):
             if self._windows['progress'].cancelled:
                 break
-
-            self._message(f'Proceeding with {row[2]} in {row[1]} at {row[3]}')
+            self._message(
+                f'Proceeding with {row["Segment"]} in {row["Sequence"]} ' +
+                f'at {row["Record In"]}'
+            )
             self._windows['progress'].set_text(
-                    f'Apply Type TimelineFX to {row[2]} in {row[1]} at {row[3]}')
-
+                f'Apply Type TimelineFX to {row["Segment"]} in {row["Sequence"]} ' +
+                f'at {row["Record In"]}'
+            )
             self.apply_type_fx_to_segment(
-                self._data['segments'][int(row[0]) - 1], row[5]
+                self._data['segments'][int(row['Segment #']) - 1], row['Filename']
             )
             self._windows['progress'].set_progress_value(index + 1)
 
@@ -2050,7 +2070,7 @@ class FindSegmentApplyType:
 
     def ok_button(self) -> None:
         """Close window and process the artist's selected selection."""
-        if not self._windows['main'].segments_table.get_selected_row_data():
+        if not self._windows['main'].segments_table.get_selected_row_text():
             FlameMessageWindow(
                 'No Segments Selected', 'error',
                 'Please select at least one row/segment to proceed.')
