@@ -1814,7 +1814,7 @@ class FindSegmentApplyType:
 
         Args:
             indices: Optional list of segment indices to generate filepaths for.
-                    If None, generates for all visible segments.
+                     If None, generates for all visible segments.
         """
         if indices is None:
             indices = self._get_visible_rows()
