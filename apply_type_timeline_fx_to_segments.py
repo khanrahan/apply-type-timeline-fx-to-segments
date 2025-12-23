@@ -1662,8 +1662,8 @@ class FindSegmentApplyType:
         self._data = {
             'segments': [],
             'now': dt.datetime.now(),
-            'segment_tokens': {},  # dict is faster than list for lookups
-            'filepaths': {},
+            'segment_tokens': {},  # dict mapping index for lazy loading and caching
+            'filepaths': {},  # dict mapping index -> filepath (sparse for visible segments only)
         }
         self._find_segments()
 
@@ -1698,8 +1698,7 @@ class FindSegmentApplyType:
         self._windows['main'].pattern = DEFAULT_PATTERN
         self._windows['main'].tokens = self._populate_token_button()
 
-        # Table
-        self._generate_filepaths()
+        # Table (populate_table generates filepaths for all segments initially)
         self._populate_table()
         self._preset_update()
 
@@ -1798,12 +1797,30 @@ class FindSegmentApplyType:
             return {}
         return self._get_token_store(0).name_token_pairs
 
-    def _generate_filepaths(self) -> None:
-        """Generate the result filepaths for the segments and their tokens."""
-        self._data['filepaths'] = tuple(
-            self._generate_filepath(index) for index, seg in
-            enumerate(self._data['segments'])
-        )
+    def _get_visible_rows(self) -> list[int]:
+        """Get list of row indices for segments that are currently visible in the table.
+
+        Returns:
+            List of row indices that are not hidden by filters
+        """
+        visible_indices = []
+        for row in range(self._windows['main'].segments_table.rowCount()):
+            if not self._windows['main'].segments_table.isRowHidden(row):
+                visible_indices.append(row)
+        return visible_indices
+
+    def _generate_filepaths(self, indices: Optional[list[int]] = None) -> None:
+        """Generate the result filepaths for specified segment indices.
+
+        Args:
+            indices: Optional list of segment indices to generate filepaths for.
+                    If None, generates for all visible segments.
+        """
+        if indices is None:
+            indices = self._get_visible_rows()
+
+        for index in indices:
+            self._data['filepaths'][index] = self._generate_filepath(index)
 
     def _generate_filepath(self, index: int) -> str:
         """Generate the filepath using the pattern & tokens.
@@ -1822,6 +1839,9 @@ class FindSegmentApplyType:
 
     def _populate_table(self) -> None:
         """Fill in the table."""
+        # Generate filepaths for all segments initially (all are visible at start)
+        self._generate_filepaths(list(range(len(self._data['segments']))))
+
         for index, segment in enumerate(self._data['segments']):
             self._windows['main'].segments_table.add_item(
                     index, 0, str(index + 1).zfill(4))
@@ -1833,6 +1853,9 @@ class FindSegmentApplyType:
                     index, 3, segment.record_in.timecode)
             self._windows['main'].segments_table.add_item(
                     index, 4, segment.record_out.timecode)
+            # Generate filepath on demand if not already generated
+            if index not in self._data['filepaths']:
+                self._data['filepaths'][index] = self._generate_filepath(index)
             self._windows['main'].segments_table.add_item(
                     index, 5, self._data['filepaths'][index])
 
@@ -1841,9 +1864,11 @@ class FindSegmentApplyType:
 
     def _update_filename_column(self) -> None:
         """Update the filename column when the filename line edit is changed."""
-        self._generate_filepaths()
-        for index, segment in enumerate(self._data['segments']):
-            del segment
+        # Only regenerate filepaths for visible segments
+        visible_indices = self._get_visible_rows()
+        self._generate_filepaths(visible_indices)
+
+        for index in visible_indices:
             self._windows['main'].segments_table.add_item(
                 index, 5, self._data['filepaths'][index]
             )
@@ -1895,6 +1920,7 @@ class FindSegmentApplyType:
                     self._windows['main'].pattern = preset.pattern
                     self._windows['main'].find = preset.find
                     self._find_toggle()
+                    self._find_update()
                     break  # should not be any duplicates
 
     def _find_update(self) -> None:
@@ -1911,6 +1937,7 @@ class FindSegmentApplyType:
                 self._windows['main'].segments_table.showRow(num)
             else:
                 self._windows['main'].segments_table.hideRow(num)
+        self._refresh_filenames()
 
     def _refresh_filenames(self) -> None:
         """Everything to refresh when the path line edit is changed."""
