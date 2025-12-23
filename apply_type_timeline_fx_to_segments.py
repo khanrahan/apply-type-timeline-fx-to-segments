@@ -1881,27 +1881,6 @@ class FindSegmentApplyType:
                 self._windows['main'].segments_table.item(row, 5).setData(
                         QtCore.Qt.ForegroundRole, QtGui.QColor(190, 34, 34))
 
-    def apply_type_fx_to_segment(self, segment: Any, type_setup: str) -> None:
-        """Apply Type TimelineFX to segment, then load setup."""
-        for effect in segment.effects:
-            if effect.type == 'Type':
-                flame.delete(effect)
-
-        segment_type_fx = segment.create_effect('Type')
-
-        self._message(f'Loading {type_setup}')
-
-        if os.path.isfile(type_setup):
-            try:
-                # load_setup will not take utf-8, only ascii
-                segment_type_fx.load_setup(type_setup.encode('ascii', 'ignore'))
-            except RuntimeError:
-                self._message('Error loading setup!')
-            else:
-                self._message('Successfully loaded!')
-        else:
-            self._message('File does not exist!')
-
     def _find_toggle(self) -> None:
         """Toggle UI elements based on find."""
         if self._windows['main'].find:
@@ -1944,6 +1923,52 @@ class FindSegmentApplyType:
         self._update_filename_column()
         self._windows['main'].segments_table.resizeColumnsToContents()
         self._verify_filename_column_exists()
+
+    def apply_type_fx_to_segment(self, segment: Any, type_setup: str) -> None:
+        """Apply Type TimelineFX to segment, then load setup."""
+        for effect in segment.effects:
+            if effect.type == 'Type':
+                flame.delete(effect)
+
+        segment_type_fx = segment.create_effect('Type')
+
+        self._message(f'Loading {type_setup}')
+
+        if os.path.isfile(type_setup):
+            try:
+                # load_setup will not take utf-8, only ascii
+                segment_type_fx.load_setup(type_setup.encode('ascii', 'ignore'))
+            except RuntimeError:
+                self._message('Error loading setup!')
+            else:
+                self._message('Successfully loaded!')
+        else:
+            self._message('File does not exist!')
+
+    def _process_segments(self) -> None:
+        """Process the segments based on the user's selection."""
+        row_data = self._windows['main'].segments_table.get_selected_row_data()
+        self._windows['progress'] = FlameProgressWindow('Progress', len(row_data))
+
+        for index, row in enumerate(row_data):
+            if self._windows['progress'].cancelled:
+                break
+
+            self._message(f'Proceeding with {row[2]} in {row[1]} at {row[3]}')
+            self._windows['progress'].set_text(
+                    f'Apply Type TimelineFX to {row[2]} in {row[1]} at {row[3]}')
+
+            self.apply_type_fx_to_segment(
+                self._data['segments'][int(row[0]) - 1], row[5]
+            )
+            self._windows['progress'].set_progress_value(index + 1)
+
+        self._windows['progress'].close()
+
+        if self._windows['progress'].cancelled:
+            self._message('Cancelled!')
+        else:
+            self._message('Done!')
 
     def _find_button(self) -> None:
         """Excute when Find Segment button is pressed."""
@@ -2016,31 +2041,6 @@ class FindSegmentApplyType:
         else:
             self._windows['main'].preset = ''
         self._preset_update()
-
-    def _process_segments(self) -> None:
-        """Process the segments based on the user's selection."""
-        row_data = self._windows['main'].segments_table.get_selected_row_data()
-        self._windows['progress'] = FlameProgressWindow('Progress', len(row_data))
-
-        for index, row in enumerate(row_data):
-            if self._windows['progress'].cancelled:
-                break
-
-            self._message(f'Proceeding with {row[2]} in {row[1]} at {row[3]}')
-            self._windows['progress'].set_text(
-                    f'Apply Type TimelineFX to {row[2]} in {row[1]} at {row[3]}')
-
-            self.apply_type_fx_to_segment(
-                self._data['segments'][int(row[0]) - 1], row[5]
-            )
-            self._windows['progress'].set_progress_value(index + 1)
-
-        self._windows['progress'].close()
-
-        if self._windows['progress'].cancelled:
-            self._message('Cancelled!')
-        else:
-            self._message('Done!')
 
     def ok_button(self) -> None:
         """Close window and process the artist's selected selection."""
