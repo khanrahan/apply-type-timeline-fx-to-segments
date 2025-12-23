@@ -1662,11 +1662,10 @@ class FindSegmentApplyType:
         self._data = {
             'segments': [],
             'now': dt.datetime.now(),
-            'segment_tokens': (),
+            'segment_tokens': {},  # dict is faster than list for lookups
             'filepaths': {},
         }
         self._find_segments()
-        self._generate_tokens()
 
         # Windows
         self._windows = {
@@ -1697,12 +1696,12 @@ class FindSegmentApplyType:
         self._windows['main'].presets = self._settings['store'].get_preset_names()
         self._windows['main'].path = flame.projects.current_project.setups_folder
         self._windows['main'].pattern = DEFAULT_PATTERN
-        self._windows['main'].tokens = self._data['segment_tokens'][0].name_token_pairs
+        self._windows['main'].tokens = self._populate_token_button()
+
+        # Table
+        self._generate_filepaths()
         self._populate_table()
         self._preset_update()
-
-        # Filenames
-        self._generate_filepaths()
 
         self._windows['main'].show()
 
@@ -1771,11 +1770,33 @@ class FindSegmentApplyType:
 
         self._message(f'Found {len(self._data["segments"])} segments')
 
-    def _generate_tokens(self) -> None:
-        """Generate the tokens for each segment."""
-        self._data['segment_tokens'] = tuple(
-            TokenStore(seg, epoch=self._data['now']) for seg in self._data['segments']
-        )
+    def _get_token_store(self, index: int) -> TokenStore:
+        """Get TokenStore for segment at index, creating if needed.
+
+        Args:
+            index: Index of the segment in self._data['segments']
+
+        Returns:
+            TokenStore object for the segment at the given index
+
+        Raises:
+            IndexError: If index is out of range
+        """
+        if index < 0 or index >= len(self._data['segments']):
+            raise IndexError(f'Segment index {index} out of range')
+
+        if index not in self._data['segment_tokens']:
+            self._data['segment_tokens'][index] = TokenStore(
+                self._data['segments'][index],
+                epoch=self._data['now']
+            )
+        return self._data['segment_tokens'][index]
+
+    def _populate_token_button(self) -> dict[str, str]:
+        """Get tokens for the UI token button using first segment."""
+        if not self._data['segments']:
+            return {}
+        return self._get_token_store(0).name_token_pairs
 
     def _generate_filepaths(self) -> None:
         """Generate the result filepaths for the segments and their tokens."""
@@ -1793,7 +1814,7 @@ class FindSegmentApplyType:
         """
         result = self._windows['main'].pattern
 
-        for token, values in self._data['segment_tokens'][index].data.items():
+        for token, values in self._get_token_store(index).data.items():
             del token
             result = re.sub(values[0], values[1], result)
 
