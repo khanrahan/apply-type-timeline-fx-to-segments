@@ -1881,6 +1881,13 @@ class FindSegmentApplyType:
                 self._windows['main'].segments_table.item(row, 5).setData(
                         QtCore.Qt.ForegroundRole, QtGui.QColor(190, 34, 34))
 
+    def _verify_filename_column(self, row: int) -> None:
+        """Check if filename for Type setup exists, if not, color cell text red."""
+        if not os.path.isfile(
+                self._windows['main'].segments_table.get_data_by_row_number(row)[5]):
+            self._windows['main'].segments_table.item(row, 5).setData(
+                    QtCore.Qt.ForegroundRole, QtGui.QColor(190, 34, 34))
+
     def _find_toggle(self) -> None:
         """Toggle UI elements based on find."""
         if self._windows['main'].find:
@@ -1904,25 +1911,36 @@ class FindSegmentApplyType:
 
     def _find_update(self) -> None:
         """Updates the table when anything is typed in the Find bar."""
-        for num in range(self._windows['main'].segments_table.rowCount()):
+        for row in range(self._windows['main'].segments_table.rowCount()):
             if not self._windows['main'].find_btn_enabled:
-                self._windows['main'].segments_table.showRow(num)
+                self._windows['main'].segments_table.showRow(row)
+                self._windows['main'].segments_table.add_item(
+                    row, 5, self._generate_filepath(row)
+                )
+                self._verify_filename_column(row)
                 continue
             if (
                 self._windows['main'].find_btn_enabled and
                 self._windows['main'].find in
-                self._windows['main'].segments_table.get_data_by_row_number(num)[2]
+                self._windows['main'].segments_table.get_data_by_row_number(row)[2]
             ):
-                self._windows['main'].segments_table.showRow(num)
+                self._windows['main'].segments_table.showRow(row)
+                self._windows['main'].segments_table.add_item(
+                    row, 5, self._generate_filepath(row)
+                )
+                self._verify_filename_column(row)
             else:
-                self._windows['main'].segments_table.hideRow(num)
-        self._refresh_filenames()
+                self._windows['main'].segments_table.hideRow(row)
 
     def _refresh_filenames(self) -> None:
         """Everything to refresh when the path line edit is changed."""
-        self._update_filename_column()
+        for row in range(self._windows['main'].segments_table.rowCount()):
+            if not self._windows['main'].segments_table.isRowHidden(row):
+                self._windows['main'].segments_table.add_item(
+                    row, 5, self._generate_filepath(row)
+                )
+                self._verify_filename_column(row)
         self._windows['main'].segments_table.resizeColumnsToContents()
-        self._verify_filename_column_exists()
 
     def apply_type_fx_to_segment(self, segment: Any, type_setup: str) -> None:
         """Apply Type TimelineFX to segment, then load setup."""
