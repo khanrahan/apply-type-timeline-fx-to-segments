@@ -1663,7 +1663,7 @@ class FindSegmentApplyType:
             'segments': [],
             'now': dt.datetime.now(),
             'segment_tokens': {},  # dict mapping index for lazy loading and caching
-            'filepaths': {},  # dict mapping index -> filepath (sparse for visible segments only)
+            'filepaths': {},  # dict mapping index
         }
         self._find_segments()
 
