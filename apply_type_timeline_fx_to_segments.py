@@ -1937,7 +1937,7 @@ class FindSegmentApplyType:
             try:
                 self._settings['store'].save()
                 self._message(f'{self._windows["save"].name} preset saved ' +
-                             f'to {self._settings["file"]}')
+                              f'to {self._settings["file"]}')
             except OSError:  # removed IOError based on linter rule UP024
                 FlameMessageWindow(
                     'Error', 'error',
