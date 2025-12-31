@@ -1715,7 +1715,7 @@ class FindSegmentApplyType:
         self._windows['main'].pattern = DEFAULT_PATTERN
         self._windows['main'].tokens = self._populate_token_button()
 
-        # Table (populate_table generates filepaths for all segments initially)
+        # Table
         self._populate_table()
         self._preset_update()
 
@@ -1857,39 +1857,6 @@ class FindSegmentApplyType:
             return {}
         return self._get_token_store(0).name_token_pairs
 
-    def _get_visible_rows(self) -> list[int]:
-        """Get list of row indices for segments currently visible in the table.
-
-        Checks all rows in the segments table and returns indices of rows that are not
-        hidden by filtering. Used for lazy generation of filepaths only for visible
-        segments.
-
-        Returns:
-            List of row indices (0-based) that are currently visible (not hidden).
-        """
-        visible_indices = []
-        for row in range(self._windows['main'].segments_table.rowCount()):
-            if not self._windows['main'].segments_table.isRowHidden(row):
-                visible_indices.append(row)
-        return visible_indices
-
-    def _generate_filepaths(self, indices: Optional[list[int]] = None) -> None:
-        """Generate filepaths for specified segment indices using pattern and tokens.
-
-        Uses lazy generation to only create filepaths for the specified segments.
-        Generated filepaths are cached in self._data['filepaths'] to avoid redundant
-        computation.
-
-        Args:
-            indices: Optional list of segment indices (0-based) to generate filepaths
-                for. If None, generates for all currently visible segments in the table.
-        """
-        if indices is None:
-            indices = self._get_visible_rows()
-
-        for index in indices:
-            self._data['filepaths'][index] = self._generate_filepath(index)
-
     def _generate_filepath(self, index: int) -> str:
         """Generate a filepath by replacing tokens in the pattern string.
 
@@ -1920,14 +1887,10 @@ class FindSegmentApplyType:
     def _populate_table(self) -> None:
         """Populate the segments table with segment data and generated filepaths.
 
-        Generates filepaths for all segments (since all are visible initially), then
-        adds rows to the table with segment number, sequence name, segment name, record
-        in/out timecodes, and filename. Verifies filepaths exist and resizes columns to
-        fit content.
+        Adds rows to the table with segment number, sequence name, segment name, record
+        in/out timecodes, and lazy load of filepath. Verifies filepaths exist and
+        resizes columns to fit content.
         """
-        # Generate filepaths for all segments initially (all are visible at start)
-        self._generate_filepaths()
-
         for index, segment in enumerate(self._data['segments']):
             self._windows['main'].segments_table.add_item(
                     index, 0, str(index + 1).zfill(4))
@@ -1939,30 +1902,22 @@ class FindSegmentApplyType:
                     index, 3, segment.record_in.timecode)
             self._windows['main'].segments_table.add_item(
                     index, 4, segment.record_out.timecode)
-            # Generate filepath on demand if not already generated
-            if index not in self._data['filepaths']:
-                self._data['filepaths'][index] = self._generate_filepath(index)
-            self._windows['main'].segments_table.add_item(
-                    index, 5, self._data['filepaths'][index])
+            # Only add filename if find filter disabled or segment name matches filter
+            condition_one = not self._windows['main'].find
+            condition_two = (
+                self._windows['main'].find_btn_enabled and
+                self._windows['main'].find in
+                self._windows['main'].segments_table.item(index, 2).text()
+            )
+            if condition_one or condition_two:
+                # Generate filepath on demand if not already generated
+                if index not in self._data['filepaths']:
+                    self._data['filepaths'][index] = self._generate_filepath(index)
+                self._windows['main'].segments_table.add_item(
+                        index, 5, self._data['filepaths'][index])
 
         self._verify_filename_column_exists()
         self._windows['main'].segments_table.resizeColumnsToContents()
-
-    def _update_filename_column(self) -> None:
-        """Update the filename column (column 5) when path or pattern changes.
-
-        Regenerates filepaths only for currently visible segments to improve
-        performance. Updates the table cells with new filepaths and verifies they exist
-        (coloring missing files red).
-        """
-        # Only regenerate filepaths for visible segments
-        visible_indices = self._get_visible_rows()
-        self._generate_filepaths(visible_indices)
-
-        for index in visible_indices:
-            self._windows['main'].segments_table.add_item(
-                index, 5, self._data['filepaths'][index]
-            )
 
     def _verify_filename_column_exists(self) -> None:
         """Verify all filenames in column 5 exist, coloring missing files red.
