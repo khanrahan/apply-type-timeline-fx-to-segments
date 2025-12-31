@@ -1931,23 +1931,9 @@ class FindSegmentApplyType:
                 self._windows['main'].segments_table.add_item(
                     index, 5, self._get_filepath(index)
                 )
+                self._verify_filename_column(index)
 
-        self._verify_filename_column_exists()
         self._windows['main'].segments_table.resizeColumnsToContents()
-
-    def _verify_filename_column_exists(self) -> None:
-        """Verify all filenames in column 5 exist, coloring missing files red.
-
-        Checks every row in the table to see if the filepath in column 5 (Filename
-        column) exists. If a file doesn't exist, sets the cell text color to red (RGB
-        190, 34, 34) to indicate an error.
-        """
-        for row in range(self._windows['main'].segments_table.rowCount()):
-            if not os.path.isfile(
-                    self._windows['main'].segments_table.item(row, 5).text()
-            ):
-                self._windows['main'].segments_table.item(row, 5).setData(
-                        QtCore.Qt.ForegroundRole, QtGui.QColor(190, 34, 34))
 
     def _verify_filename_column(self, row: int) -> None:
         """Verify filename for a single row exists, coloring missing files red.
