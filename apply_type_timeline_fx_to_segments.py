@@ -1892,17 +1892,21 @@ class FindSegmentApplyType:
         resizes columns to fit content.
         """
         for index, segment in enumerate(self._data['segments']):
+            # Segment #
             self._windows['main'].segments_table.add_item(
                     index, 0, str(index + 1).zfill(4))
+            # Sequence Name
             self._windows['main'].segments_table.add_item(
                     index, 1, self.get_parent_sequence(segment).name.get_value())
+            # Segment Name
             self._windows['main'].segments_table.add_item(
                     index, 2, segment.name.get_value())
+            # Record In/Out
             self._windows['main'].segments_table.add_item(
                     index, 3, segment.record_in.timecode)
             self._windows['main'].segments_table.add_item(
                     index, 4, segment.record_out.timecode)
-            # Only add filename if find filter disabled or segment name matches filter
+            # Filepath (Lazy Load)
             condition_one = not self._windows['main'].find
             condition_two = (
                 self._windows['main'].find_btn_enabled and
