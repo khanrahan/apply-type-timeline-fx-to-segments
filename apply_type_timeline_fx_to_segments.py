@@ -1195,7 +1195,7 @@ class TokenStore:
 
     def __init__(
             self,
-            flame_object: Any,
+            flame_object: object,
             epoch: Optional[dt.datetime] = None
     ) -> None:
         """Initialize the instance.
@@ -1210,7 +1210,7 @@ class TokenStore:
         self.tokens = {}
         self.get_tokens()
 
-    def _get_parent_sequence(self) -> Any:
+    def _get_parent_sequence(self) -> object:
         """Returns object of the container sequence for the given flame object."""
         parents = []
         child = self.flame_object
@@ -1652,7 +1652,7 @@ class FindSegmentApplyType:
         _windows: Dictionary containing references to all GUI windows.
     """
 
-    def __init__(self, selection: tuple[Any, ...]) -> None:
+    def __init__(self, selection: tuple[object, ...]) -> None:
         """Initialize FindSegmentApplyType and set up the GUI.
 
         Load settings, find segments in the selection, creates GUI windows, connect
@@ -1732,7 +1732,7 @@ class FindSegmentApplyType:
         print(' '.join([MESSAGE_PREFIX, string]))
 
     @staticmethod
-    def get_parent_sequence(child: Any) -> Any:
+    def get_parent_sequence(child: object) -> object:
         """Get the parent sequence or clip containing the given Flame object.
 
         Traverses up the parent hierarchy until finding a PySequence or PyClip.  Stops
@@ -2068,7 +2068,7 @@ class FindSegmentApplyType:
                 self._verify_filename_column(row)
         self._windows['main'].segments_table.resizeColumnsToContents()
 
-    def apply_type_fx_to_segment(self, segment: Any, type_setup: str) -> None:
+    def apply_type_fx_to_segment(self, segment: object, type_setup: str) -> None:
         """Apply Type TimelineFX effect to a segment and load the setup file.
 
         Removes any existing Type effects from the segment, creates a new Type effect,
@@ -2241,7 +2241,7 @@ class FindSegmentApplyType:
         self._message('Cancelled!')
 
 
-def scope_selection_media_panel(selection: tuple[Any, ...]) -> bool:
+def scope_selection_media_panel(selection: tuple[object, ...]) -> bool:
     """Return bool for whether selection contains only valid objects."""
     valid_objects = (
             flame.PyClip,
