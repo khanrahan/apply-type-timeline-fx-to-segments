@@ -1982,8 +1982,9 @@ class FindSegmentApplyType:
         """Handle preset selection changes.
 
         Searches for the selected preset in the settings store and updates the path,
-        pattern, and find fields in the main window to match the preset values. Triggers
-        find toggle and find update to refresh the table display.
+        pattern, and find fields in the main window to match the preset values.  Toggle
+        the find UI state, filter segments if necessary, and finally refresh the
+        filenames.
         """
         if self._windows['main'].preset:  # empty str if all presets were deleted
             for preset in self._settings['store'].presets:
@@ -1991,9 +1992,10 @@ class FindSegmentApplyType:
                     self._windows['main'].path = preset.path
                     self._windows['main'].pattern = preset.pattern
                     self._windows['main'].find = preset.find
-                    self._find_toggle()
-                    self._find_update()
                     break  # should not be any duplicates
+            self._find_toggle()
+            self._find_update()
+            self._refresh_filenames()
 
     def _find_update(self) -> None:
         """Handle find text changes and update table filtering.
@@ -2112,13 +2114,14 @@ class FindSegmentApplyType:
 
         Enables or disables the find line edit based on the button's enabled state, then
         triggers a find update to refresh the table display with the current filter
-        state.
+        state, then refreshes filenames.
         """
         if self._windows['main'].find_btn_enabled:
             self._windows['main'].find_enabled = True
         else:
             self._windows['main'].find_enabled = False
         self._find_update()
+        self._refresh_filenames()
 
     def _preset_save_button(self) -> None:
         """Preset Save button press.
