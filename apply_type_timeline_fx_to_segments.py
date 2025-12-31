@@ -1884,6 +1884,19 @@ class FindSegmentApplyType:
 
         return os.path.join(self._windows['main'].path, *result.split(os.sep))
 
+    def _get_filepath(self, index: int) -> str:
+        """Get or generate filepath for segment at index.
+
+        Args:
+            index: Segment index (0-based) in self._data['segments'].
+
+        Returns:
+            Generated filepath string for the segment at the given index.
+        """
+        if index not in self._data['filepaths']:
+            self._data['filepaths'][index] = self._generate_filepath(index)
+        return self._data['filepaths'][index]
+
     def _populate_table(self) -> None:
         """Populate the segments table with segment data and generated filepaths.
 
@@ -1915,10 +1928,9 @@ class FindSegmentApplyType:
             )
             if condition_one or condition_two:
                 # Generate filepath on demand if not already generated
-                if index not in self._data['filepaths']:
-                    self._data['filepaths'][index] = self._generate_filepath(index)
                 self._windows['main'].segments_table.add_item(
-                        index, 5, self._data['filepaths'][index])
+                    index, 5, self._get_filepath(index)
+                )
 
         self._verify_filename_column_exists()
         self._windows['main'].segments_table.resizeColumnsToContents()
