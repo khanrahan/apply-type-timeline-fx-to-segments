@@ -1971,12 +1971,9 @@ class FindSegmentApplyType:
         find text is empty, disables both elements. This provides visual feedback about
         the find filter state.
         """
-        if self._windows['main'].find:
-            self._windows['main'].find_btn_enabled = True
-            self._windows['main'].find_enabled = True
-        if not self._windows['main'].find:
-            self._windows['main'].find_btn_enabled = False
-            self._windows['main'].find_enabled = False
+        find_available = bool(self._windows['main'].find)
+        self._windows['main'].find_btn_enabled = find_available
+        self._windows['main'].find_enabled = find_available
 
     def _preset_update(self) -> None:
         """Handle preset selection changes.
