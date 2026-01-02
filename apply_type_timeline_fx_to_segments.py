@@ -1179,14 +1179,18 @@ class SettingsStore:
         self.tree.write(self.file)
 
     @property
-    def presets(self) -> tuple[Preset, ...]:
-        """Return a tuple of Preset objects."""
-        results = []
+    def presets(self) -> dict[str, Preset]:
+        """Return a dictionary of Preset objects keyed by preset name.
+
+        Returns:
+            Dictionary mapping preset names to Preset objects.
+        """
+        results = {}
         for preset_element in self._presets:
             preset = Preset()
             preset.element = preset_element
-            results.append(preset)
-        return tuple(results)
+            results[preset.name] = preset
+        return results
 
 
 class TokenStore:
@@ -1772,9 +1776,9 @@ class FindSegmentApplyType:
         if not preset_name:
             return default
 
-        for preset in self._settings['store'].presets:
-            if preset.name == preset_name:
-                return getattr(preset, attribute, default)
+        preset = self._settings['store'].presets.get(preset_name)
+        if preset:
+            return getattr(preset, attribute, default)
         return default
 
     def _get_find(self) -> str:
@@ -2023,12 +2027,11 @@ class FindSegmentApplyType:
         filenames.
         """
         if self._windows['main'].preset:  # empty str if all presets were deleted
-            for preset in self._settings['store'].presets:
-                if preset.name == self._windows['main'].preset:
-                    self._windows['main'].path = preset.path
-                    self._windows['main'].pattern = preset.pattern
-                    self._windows['main'].find = preset.find
-                    break  # should not be any duplicates
+            preset = self._settings['store'].presets.get(self._windows['main'].preset)
+            if preset:
+                self._windows['main'].path = preset.path
+                self._windows['main'].pattern = preset.pattern
+                self._windows['main'].find = preset.find
             self._find_toggle()
             self._find_update()
             self._refresh_filenames()
