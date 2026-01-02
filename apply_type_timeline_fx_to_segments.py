@@ -941,7 +941,6 @@ class FlameTableWidget(QtWidgets.QTableWidget):
         self._column_headers = column_headers
         self.setMinimumSize(500, 250)
         self.setColumnCount(len(column_headers))
-        self.setRowCount(1)
         self.setAlternatingRowColors(True)
         self.setSortingEnabled(True)
         self.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
