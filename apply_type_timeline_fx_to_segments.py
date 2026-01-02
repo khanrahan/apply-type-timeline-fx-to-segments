@@ -1938,7 +1938,7 @@ class FindSegmentApplyType:
         Raises:
             IndexError: If index is out of range
         """
-        if index < 0 or index > max(0, len(self._data['segments'])):
+        if index < 0 or index >= len(self._data['segments']):
             raise IndexError(f'Segment index {index} out of range')
 
         if index not in self._data['segment_tokens']:
