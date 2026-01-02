@@ -2040,7 +2040,7 @@ class FindSegmentApplyType:
             if not self._windows['main'].find_btn_enabled:
                 self._windows['main'].segments_table.showRow(row)
                 self._windows['main'].segments_table.add_item(
-                    row, 5, self._generate_filepath(row)
+                    row, 5, self._get_filepath(row)
                 )
                 self._verify_filename_column(row)
                 continue
@@ -2051,7 +2051,7 @@ class FindSegmentApplyType:
             ):
                 self._windows['main'].segments_table.showRow(row)
                 self._windows['main'].segments_table.add_item(
-                    row, 5, self._generate_filepath(row)
+                    row, 5, self._get_filepath(row)
                 )
                 self._verify_filename_column(row)
             else:
@@ -2060,14 +2060,17 @@ class FindSegmentApplyType:
     def _refresh_filenames(self) -> None:
         """Refresh filenames for all visible rows when path or pattern changes.
 
-        Called when the path or pattern line edit changes. Regenerates filepaths for all
-        currently visible (non-hidden) rows, updates the table cells, verifies files
-        exist, and resizes columns to fit the new content.
+        Called when the path or pattern line edit changes. Clears cached filepaths for
+        visible rows, regenerates them, updates the table cells, verifies files exist,
+        and resizes columns to fit the new content.
         """
         for row in range(self._windows['main'].segments_table.rowCount()):
             if not self._windows['main'].segments_table.isRowHidden(row):
+                # Clear cache for this row since path/pattern changed
+                if row in self._data['filepaths']:
+                    del self._data['filepaths'][row]
                 self._windows['main'].segments_table.add_item(
-                    row, 5, self._generate_filepath(row)
+                    row, 5, self._get_filepath(row)
                 )
                 self._verify_filename_column(row)
         self._windows['main'].segments_table.resizeColumnsToContents()
