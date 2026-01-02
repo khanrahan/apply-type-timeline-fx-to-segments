@@ -1714,10 +1714,10 @@ class FindSegmentApplyType:
         self._windows['main'].path = flame.projects.current_project.setups_folder
         self._windows['main'].pattern = DEFAULT_PATTERN
         self._windows['main'].tokens = self._populate_token_button()
+        print('break!')
 
         # Table
         self._populate_table()
-        self._preset_update()
 
         self._windows['main'].show()
 
