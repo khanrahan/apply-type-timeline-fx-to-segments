@@ -46,6 +46,13 @@ from typing import Any, Callable, NamedTuple, Optional, Union
 import flame
 from PySide6 import QtCore, QtGui, QtWidgets
 
+# Type alias for Flame API objects
+FlameObject = Union[
+    flame.PyClip,
+    flame.PySequence,
+    flame.PySegment,
+]
+
 TITLE = 'Apply Type TimelineFX to Segments'
 VERSION_INFO = (1, 0, 0)
 VERSION = '.'.join([str(num) for num in VERSION_INFO])
@@ -1260,16 +1267,21 @@ class Token(NamedTuple):
 
 class TokenStore:
     """Store all of the available tokens for the passed in Flame object."""
+    flame_object: Union[
+        flame.PyClip,
+        flame.PySequence,
+        flame.PySegment,
+    ]
 
     def __init__(
             self,
-            flame_object: object,
+            flame_object,
             epoch: Optional[dt.datetime] = None
     ) -> None:
         """Initialize the instance.
 
         Args:
-            flame_object: Flame API object
+            flame_object: Flame API object (PyClip, PySequence, or PySegment)
             epoch: A date time object.  Useful to have all tokens referencing the exact
                 same moment, instead of being very verry verrry slightly offset.
                 If None, uses the current datetime.
