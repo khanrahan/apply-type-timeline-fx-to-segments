@@ -1980,6 +1980,11 @@ class FindSegmentApplyType:
                     index, 5, self._get_filepath(index)
                 )
                 self._verify_filename_column(index)
+            # Visibility
+            if condition_one or condition_two:
+                self._windows['main'].segments_table.showRow(index)
+            else:
+                self._windows['main'].segments_table.hideRow(index)
 
         self._windows['main'].segments_table.resizeColumnsToContents()
 
