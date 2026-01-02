@@ -1758,6 +1758,25 @@ class FindSegmentApplyType:
         parent_sequence = parents[-1]
         return parent_sequence
 
+    def _get_preset_value(self, attribute: str, default: str) -> str:
+        """Get a preset attribute value or return default.
+
+        Args:
+            attribute: Name of the preset attribute ('path', 'pattern', 'find').
+            default: Default value if preset not found.
+
+        Returns:
+            The preset attribute value or default.
+        """
+        preset_name = self._windows['main'].preset
+        if not preset_name:
+            return default
+
+        for preset in self._settings['store'].presets:
+            if preset.name == preset_name:
+                return getattr(preset, attribute, default)
+        return default
+
     def _get_find(self) -> str:
         """Get the find string from settings or default to empty string.
 
@@ -1765,11 +1784,7 @@ class FindSegmentApplyType:
             The find string from the selected preset in settings, or an empty string
             if no preset is selected or found.
         """
-        preset_name = self._windows['main'].preset
-        for preset in self._settings['store'].presets:
-            if preset.name == preset_name:
-                return preset.find
-        return ''
+        return self._get_preset_value('find', '')
 
     def _get_flame_main_window(self) -> Optional[QtWidgets.QWidget]:
         """Get the Flame main window QtWidget for use as parent window.
@@ -1797,11 +1812,9 @@ class FindSegmentApplyType:
             The path string from the selected preset in settings, or the current
             project's setups folder if no preset is selected or found.
         """
-        preset_name = self._windows['main'].preset
-        for preset in self._settings['store'].presets:
-            if preset.name == preset_name:
-                return preset.path
-        return flame.projects.current_project.setups_folder
+        return self._get_preset_value(
+            'path', flame.projects.current_project.setups_folder
+        )
 
     def _get_pattern(self) -> str:
         """Get the pattern from settings or default to global DEFAULT_PATTERN.
@@ -1810,11 +1823,7 @@ class FindSegmentApplyType:
             The pattern string from the selected preset in settings, or the default
             pattern if no preset is selected or found.
         """
-        preset_name = self._windows['main'].preset
-        for preset in self._settings['store'].presets:
-            if preset.name == preset_name:
-                return preset.pattern
-        return DEFAULT_PATTERN
+        return self._get_preset_value('pattern', DEFAULT_PATTERN)
 
     def _get_settings_file(self) -> None:
         """Generate and store the filepath for the settings XML file.
