@@ -41,7 +41,7 @@ import os
 import re
 import xml.etree.ElementTree as Etree
 from functools import partial
-from typing import Any, Callable, Optional, Union
+from typing import Any, Callable, NamedTuple, Optional, Union
 
 import flame
 from PySide6 import QtCore, QtGui, QtWidgets
@@ -1247,6 +1247,17 @@ class SettingsStore:
         return results
 
 
+class Token(NamedTuple):
+    """Represents a token with its pattern and value.
+
+    Attributes:
+        pattern: The token pattern string (e.g., '<DD>', '<project>')
+        value: The actual value to substitute (e.g., '15', 'MyProject')
+    """
+    pattern: str
+    value: str
+
+
 class TokenStore:
     """Store all of the available tokens for the passed in Flame object."""
 
@@ -1264,7 +1275,7 @@ class TokenStore:
         """
         self.flame_object = flame_object
         self.now = epoch
-        self.tokens = {}
+        self.tokens: dict[str, Token] = {}
         self.get_tokens()
 
     def _get_parent_sequence(self) -> object:
@@ -1304,27 +1315,39 @@ class TokenStore:
 
     def _get_tokens_generic(self) -> None:
         """Populate the token list."""
-        self.tokens['am/pm'] = ['<pp>', self.now.strftime('%p').lower()]
-        self.tokens['AM/PM'] = ['<PP>', self.now.strftime('%p').upper()]
-        self.tokens['Day'] = ['<DD>', self.now.strftime('%d')]
-        self.tokens['Hour (12hr)'] = ['<hh>', self.now.strftime('%I')]
-        self.tokens['Hour (24hr)'] = ['<HH>', self.now.strftime('%H')]
-        self.tokens['Minute'] = ['<mm>', self.now.strftime('%M')]
-        self.tokens['Month'] = ['<MM>', self.now.strftime('%m')]
-        self.tokens['Project'] = ['<project>', flame.project.current_project.name]
-        self.tokens['User'] = ['<user>', flame.users.current_user.name]
-        self.tokens['Year (YYYY)'] = ['<YYYY>', self.now.strftime('%Y')]
-        self.tokens['Year (YY)'] = ['<YY>', self.now.strftime('%y')]
+        self.tokens['am/pm'] = Token('<pp>', self.now.strftime('%p').lower())
+        self.tokens['AM/PM'] = Token('<PP>', self.now.strftime('%p').upper())
+        self.tokens['Day'] = Token('<DD>', self.now.strftime('%d'))
+        self.tokens['Hour (12hr)'] = Token('<hh>', self.now.strftime('%I'))
+        self.tokens['Hour (24hr)'] = Token('<HH>', self.now.strftime('%H'))
+        self.tokens['Minute'] = Token('<mm>', self.now.strftime('%M'))
+        self.tokens['Month'] = Token('<MM>', self.now.strftime('%m'))
+        self.tokens['Project'] = Token('<project>', flame.project.current_project.name)
+        self.tokens['User'] = Token('<user>', flame.users.current_user.name)
+        self.tokens['Year (YYYY)'] = Token('<YYYY>', self.now.strftime('%Y'))
+        self.tokens['Year (YY)'] = Token('<YY>', self.now.strftime('%y'))
 
     def _get_tokens_media_panel(self) -> None:
         """Populate the token list."""
-        self.tokens['Colour Space'] = ['<colour space>', self._get_token_colour_space()]
+        self.tokens['Colour Space'] = Token(
+            '<colour space>',
+            self._get_token_colour_space() or ''
+        )
 
     def _get_tokens_timeline(self) -> None:
         """Populate the token list."""
-        self.tokens['Shot Name'] = ['<shot name>', self._get_token_shot_name()]
-        self.tokens['Segment Name'] = ['<segment name>', self._get_token_segment_name()]
-        self.tokens['Sequence Name'] = ['<name>', self._get_token_sequence_name()]
+        self.tokens['Shot Name'] = Token(
+            '<shot name>',
+            self._get_token_shot_name() or ''
+        )
+        self.tokens['Segment Name'] = Token(
+            '<segment name>',
+            self._get_token_segment_name() or ''
+        )
+        self.tokens['Sequence Name'] = Token(
+            '<name>',
+            self._get_token_sequence_name() or ''
+        )
 
     def _get_token_colour_space(self) -> Optional[str]:
         """Get the item's color space.
@@ -1375,18 +1398,13 @@ class TokenStore:
         return token
 
     @property
-    def data(self) -> dict[str, list[str]]:
-        """Get the raw dictionary of nested listed."""
-        return self.tokens
-
-    @property
     def name_token_pairs(self) -> dict[str, str]:
         """Token names & <tokens>.
 
         FlameTokenPushButton wants a dict that is only {name: <token>} so need to
         simplify it with a dict comprehension.
         """
-        return {name: token for name, [token, value] in self.tokens.items()}
+        return {name: token.pattern for name, token in self.tokens.items()}
 
 
 class SavePresetWindow(QtWidgets.QDialog):
@@ -1984,9 +2002,8 @@ class FindSegmentApplyType:
         """
         result = self._windows['main'].pattern
 
-        for token, values in self._get_token_store(index).data.items():
-            del token
-            result = re.sub(values[0], values[1], result)
+        for _name, token in self._get_token_store(index).tokens.items():
+            result = re.sub(token.pattern, token.value, result)
 
         return os.path.join(self._windows['main'].path, *result.split(os.sep))
 
