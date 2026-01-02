@@ -1694,17 +1694,6 @@ class FindSegmentApplyType:
         self._windows['main'] = MainWindow(self._windows['parent'])
         self._windows['save'] = SavePresetWindow(self._windows['main'])
 
-        # Window Signals
-        self._windows['main'].signal_preset.connect(self._preset_update)
-        self._windows['main'].signal_save.connect(self._preset_save_button)
-        self._windows['main'].signal_delete.connect(self._preset_delete_button)
-        self._windows['main'].signal_path.connect(self._refresh_filenames)
-        self._windows['main'].signal_pattern.connect(self._refresh_filenames)
-        self._windows['main'].signal_find_btn.connect(self._find_button)
-        self._windows['main'].signal_find.connect(self._find_update)
-        self._windows['main'].signal_ok.connect(self.ok_button)
-        self._windows['main'].signal_cancel.connect(self.cancel_button)
-
         # Window Starting Values
         self._windows['main'].preset = (
             self._settings['store'].get_preset_names()[0] if
@@ -1716,6 +1705,17 @@ class FindSegmentApplyType:
         self._windows['main'].find = self._get_find()
         self._find_toggle()
         self._windows['main'].tokens = self._populate_token_button()
+
+        # Window Signals
+        self._windows['main'].signal_preset.connect(self._preset_update)
+        self._windows['main'].signal_save.connect(self._preset_save_button)
+        self._windows['main'].signal_delete.connect(self._preset_delete_button)
+        self._windows['main'].signal_path.connect(self._refresh_filenames)
+        self._windows['main'].signal_pattern.connect(self._refresh_filenames)
+        self._windows['main'].signal_find_btn.connect(self._find_button)
+        self._windows['main'].signal_find.connect(self._find_update)
+        self._windows['main'].signal_ok.connect(self.ok_button)
+        self._windows['main'].signal_cancel.connect(self.cancel_button)
 
         # Table
         self._populate_table()
@@ -1872,7 +1872,7 @@ class FindSegmentApplyType:
         Raises:
             IndexError: If index is out of range
         """
-        if index < 0 or index >= len(self._data['segments']):
+        if index < 0 or index > max(0, len(self._data['segments'])):
             raise IndexError(f'Segment index {index} out of range')
 
         if index not in self._data['segment_tokens']:
