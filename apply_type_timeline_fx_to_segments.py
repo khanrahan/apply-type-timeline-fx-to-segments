@@ -1272,9 +1272,10 @@ class TokenStore:
             flame_object: Flame API object
             epoch: A date time object.  Useful to have all tokens referencing the exact
                 same moment, instead of being very verry verrry slightly offset.
+                If None, uses the current datetime.
         """
         self.flame_object = flame_object
-        self.now = epoch
+        self.now = epoch if epoch is not None else dt.datetime.now()
         self.tokens: dict[str, Token] = {}
         self.get_tokens()
 
