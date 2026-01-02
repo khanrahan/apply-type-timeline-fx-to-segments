@@ -46,13 +46,6 @@ from typing import Any, Callable, NamedTuple, Optional, Union
 import flame
 from PySide6 import QtCore, QtGui, QtWidgets
 
-# Type alias for Flame API objects
-FlameObject = Union[
-    flame.PyClip,
-    flame.PySequence,
-    flame.PySegment,
-]
-
 TITLE = 'Apply Type TimelineFX to Segments'
 VERSION_INFO = (1, 0, 0)
 VERSION = '.'.join([str(num) for num in VERSION_INFO])
@@ -1273,6 +1266,15 @@ class TokenStore:
         flame.PySegment,
     ]
 
+    MEDIA_PANEL_OBJECTS = (
+        flame.PyClip,
+        flame.PySequence,
+    )
+
+    TIMELINE_OBJECTS = (
+        flame.PySegment,
+    )
+
     def __init__(
             self,
             flame_object,
@@ -1312,18 +1314,9 @@ class TokenStore:
         """Get all available tokens: generic and object specific."""
         self._get_tokens_generic()
 
-        media_panel_objects = (
-            flame.PyClip,
-            flame.PySequence,
-        )
-
-        timeline_objects = (
-            flame.PySegment,
-        )
-
-        if isinstance(self.flame_object, media_panel_objects):
+        if isinstance(self.flame_object, self.MEDIA_PANEL_OBJECTS):
             self._get_tokens_media_panel()
-        if isinstance(self.flame_object, timeline_objects):
+        if isinstance(self.flame_object, self.TIMELINE_OBJECTS):
             self._get_tokens_timeline()
 
     def _get_tokens_generic(self) -> None:
