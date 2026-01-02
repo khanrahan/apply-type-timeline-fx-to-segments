@@ -1350,17 +1350,28 @@ class TokenStore:
             self._get_token_sequence_name() or ''
         )
 
+    def _get_token(self, getter: Callable[[], Any]) -> Optional[str]:
+        """Safely get a token value, returning None on TypeError.
+
+        Args:
+            getter: Callable that returns the token value.
+
+        Returns:
+            Token value as string, or None if TypeError occurs.
+        """
+        try:
+            result = getter()
+            return str(result) if result is not None else None
+        except TypeError:
+            return None
+
     def _get_token_colour_space(self) -> Optional[str]:
         """Get the item's color space.
 
         Returns:
             str or None
         """
-        try:
-            token = self.flame_object.get_colour_space()
-        except TypeError:
-            token = None
-        return token
+        return self._get_token(self.flame_object.get_colour_space)
 
     def _get_token_shot_name(self) -> Optional[str]:
         """Get the item's shot name.
@@ -1368,11 +1379,7 @@ class TokenStore:
         Returns:
             str or None
         """
-        try:
-            token = self.flame_object.shot_name.get_value()
-        except TypeError:
-            token = None
-        return token
+        return self._get_token(self.flame_object.shot_name.get_value)
 
     def _get_token_segment_name(self) -> Optional[str]:
         """Get the item's segment name.
@@ -1380,11 +1387,7 @@ class TokenStore:
         Returns:
             str or None
         """
-        try:
-            token = self.flame_object.name.get_value()
-        except TypeError:
-            token = None
-        return token
+        return self._get_token(self.flame_object.name.get_value)
 
     def _get_token_sequence_name(self) -> Optional[str]:
         """Get the item's parent sequence name.
@@ -1392,11 +1395,7 @@ class TokenStore:
         Returns:
             str or None
         """
-        try:
-            token = self._get_parent_sequence().name.get_value()
-        except TypeError:
-            token = None
-        return token
+        return self._get_token(self._get_parent_sequence().name.get_value)
 
     @property
     def name_token_pairs(self) -> dict[str, str]:
