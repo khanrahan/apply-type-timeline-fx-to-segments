@@ -41,7 +41,7 @@ import os
 import re
 import xml.etree.ElementTree as Etree
 from functools import partial
-from typing import Any, Callable, Optional
+from typing import Any, Callable, Optional, Union
 
 import flame
 from PySide6 import QtCore, QtGui, QtWidgets
@@ -979,12 +979,66 @@ class FlameTableWidget(QtWidgets.QTableWidget):
                     border: 0px;
                     padding 0px}""")
 
-    def add_item(self, row: int, column: int, item: str) -> None:
-        """Add row if necessary, then add item to column."""
+    def get_column_index(self, column_name: str) -> int:
+        """Get column index by column name.
+
+        Args:
+            column_name: Name of the column header.
+
+        Returns:
+            Column index (0-based).
+
+        Raises:
+            ValueError: If column name is not found.
+        """
+        try:
+            return self._column_headers.index(column_name)
+        except ValueError as exc:
+            raise ValueError(
+                f'Column "{column_name}" not found. '
+                f'Available columns: {", ".join(self._column_headers)}'
+            ) from exc
+
+    def add_item(
+        self, row: int, column: Union[int, str], item: str
+    ) -> None:
+        """Add row if necessary, then add item to column.
+
+        Args:
+            row: Row index (0-based).
+            column: Column index (0-based) or column name string.
+            item: Text content for the cell.
+
+        Raises:
+            ValueError: If column name is not found when using string.
+        """
         if row + 1 > self.rowCount():
             self.insertRow(row)
 
-        self.setItem(row, column, QtWidgets.QTableWidgetItem(item))
+        column_index = (
+            self.get_column_index(column) if isinstance(column, str) else column
+        )
+        self.setItem(row, column_index, QtWidgets.QTableWidgetItem(item))
+
+    def get_item(
+        self, row: int, column: Union[int, str]
+    ) -> Optional[QtWidgets.QTableWidgetItem]:
+        """Get item at specified row and column.
+
+        Args:
+            row: Row index (0-based).
+            column: Column index (0-based) or column name string.
+
+        Returns:
+            QTableWidgetItem at the specified position, or None if not found.
+
+        Raises:
+            ValueError: If column name is not found when using string.
+        """
+        column_index = (
+            self.get_column_index(column) if isinstance(column, str) else column
+        )
+        return self.item(row, column_index)
 
     def _get_row_dict(self, row: int) -> dict[str, Any]:
         """Get a single row's data as a dictionary.
@@ -1959,29 +2013,32 @@ class FindSegmentApplyType:
         for index, segment in enumerate(self._data['segments']):
             # Segment #
             self._windows['main'].segments_table.add_item(
-                    index, 0, str(index + 1).zfill(4))
+                    index, 'Segment #', str(index + 1).zfill(4))
             # Sequence Name
             self._windows['main'].segments_table.add_item(
-                    index, 1, self.get_parent_sequence(segment).name.get_value())
+                    index,
+                    'Sequence',
+                    self.get_parent_sequence(segment).name.get_value()
+            )
             # Segment Name
             self._windows['main'].segments_table.add_item(
-                    index, 2, segment.name.get_value())
+                    index, 'Segment', segment.name.get_value())
             # Record In/Out
             self._windows['main'].segments_table.add_item(
-                    index, 3, segment.record_in.timecode)
+                    index, 'Record In', segment.record_in.timecode)
             self._windows['main'].segments_table.add_item(
-                    index, 4, segment.record_out.timecode)
+                    index, 'Record Out', segment.record_out.timecode)
             # Filepath (Lazy Load)
             condition_one = not self._windows['main'].find
             condition_two = (
                 self._windows['main'].find_btn_enabled and
                 self._windows['main'].find in
-                self._windows['main'].segments_table.item(index, 2).text()
+                self._windows['main'].segments_table.get_item(index, 'Segment').text()
             )
             if condition_one or condition_two:
                 # Generate filepath on demand if not already generated
                 self._windows['main'].segments_table.add_item(
-                    index, 5, self._get_filepath(index)
+                    index, 'Filename', self._get_filepath(index)
                 )
                 self._verify_filename_column(index)
             # Visibility
@@ -2003,8 +2060,9 @@ class FindSegmentApplyType:
         34) to indicate an error.
         """
         if not os.path.isfile(
-                self._windows['main'].segments_table.item(row, 5).text()):
-            self._windows['main'].segments_table.item(row, 5).setData(
+                self._windows['main'].segments_table.get_item(row, 'Filename').text()
+        ):
+            self._windows['main'].segments_table.get_item(row, 'Filename').setData(
                     QtCore.Qt.ForegroundRole, QtGui.QColor(190, 34, 34))
 
     def _find_toggle(self) -> None:
@@ -2048,18 +2106,18 @@ class FindSegmentApplyType:
             if not self._windows['main'].find_btn_enabled:
                 self._windows['main'].segments_table.showRow(row)
                 self._windows['main'].segments_table.add_item(
-                    row, 5, self._get_filepath(row)
+                    row, 'Filename', self._get_filepath(row)
                 )
                 self._verify_filename_column(row)
                 continue
             if (
                 self._windows['main'].find_btn_enabled and
                 self._windows['main'].find in
-                self._windows['main'].segments_table.item(row, 2).text()
+                self._windows['main'].segments_table.get_item(row, 'Segment').text()
             ):
                 self._windows['main'].segments_table.showRow(row)
                 self._windows['main'].segments_table.add_item(
-                    row, 5, self._get_filepath(row)
+                    row, 'Filename', self._get_filepath(row)
                 )
                 self._verify_filename_column(row)
             else:
@@ -2078,7 +2136,7 @@ class FindSegmentApplyType:
                 if row in self._data['filepaths']:
                     del self._data['filepaths'][row]
                 self._windows['main'].segments_table.add_item(
-                    row, 5, self._get_filepath(row)
+                    row, 'Filename', self._get_filepath(row)
                 )
                 self._verify_filename_column(row)
         self._windows['main'].segments_table.resizeColumnsToContents()
