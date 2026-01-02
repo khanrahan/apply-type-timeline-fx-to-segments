@@ -1711,10 +1711,11 @@ class FindSegmentApplyType:
             self._settings['store'].get_preset_names() else None
         )
         self._windows['main'].presets = self._settings['store'].get_preset_names()
-        self._windows['main'].path = flame.projects.current_project.setups_folder
-        self._windows['main'].pattern = DEFAULT_PATTERN
+        self._windows['main'].path = self._get_path()
+        self._windows['main'].pattern = self._get_pattern()
+        self._windows['main'].find = self._get_find()
+        self._find_toggle()
         self._windows['main'].tokens = self._populate_token_button()
-        print('break!')
 
         # Table
         self._populate_table()
@@ -1758,6 +1759,19 @@ class FindSegmentApplyType:
         parent_sequence = parents[-1]
         return parent_sequence
 
+    def _get_find(self) -> str:
+        """Get the find string from settings or default to empty string.
+
+        Returns:
+            The find string from the selected preset in settings, or an empty string
+            if no preset is selected or found.
+        """
+        preset_name = self._windows['main'].preset
+        for preset in self._settings['store'].presets:
+            if preset.name == preset_name:
+                return preset.find
+        return ''
+
     def _get_flame_main_window(self) -> Optional[QtWidgets.QWidget]:
         """Get the Flame main window QtWidget for use as parent window.
 
@@ -1776,6 +1790,32 @@ class FindSegmentApplyType:
                 return widget
         self._message('Could not find Flame main window!')
         return None
+
+    def _get_path(self) -> str:
+        """Get the path from settings or default to Flame project setups folder.
+
+        Returns:
+            The path string from the selected preset in settings, or the current
+            project's setups folder if no preset is selected or found.
+        """
+        preset_name = self._windows['main'].preset
+        for preset in self._settings['store'].presets:
+            if preset.name == preset_name:
+                return preset.path
+        return flame.projects.current_project.setups_folder
+
+    def _get_pattern(self) -> str:
+        """Get the pattern from settings or default to global DEFAULT_PATTERN.
+
+        Returns:
+            The pattern string from the selected preset in settings, or the default
+            pattern if no preset is selected or found.
+        """
+        preset_name = self._windows['main'].preset
+        for preset in self._settings['store'].presets:
+            if preset.name == preset_name:
+                return preset.pattern
+        return DEFAULT_PATTERN
 
     def _get_settings_file(self) -> None:
         """Generate and store the filepath for the settings XML file.
