@@ -1185,14 +1185,28 @@ class SettingsStore:
         """Return a list of preset Element objects."""
         return self._presets.findall('preset')
 
+    def _find_preset(self, name: str) -> Optional[Etree.Element]:
+        """Find a preset element by name.
+
+        Args:
+            name: The preset name to search for.
+
+        Returns:
+            The preset element if found, None otherwise.
+        """
+        for preset in self.get_presets():
+            if preset.get('name') == name:
+                return preset
+        return None
+
     def delete(self, *ignore: Any, name: str) -> None:
         """Delete preset Element from presets Element Tree by name."""
         if ignore:
             raise ValueError(
                 'SettingsStore.delete() only accepts "name" keyword argument.')
-        for preset in self.get_presets():
-            if preset.get('name') == name:
-                self._presets.remove(preset)
+        preset = self._find_preset(name)
+        if preset is not None:
+            self._presets.remove(preset)
 
     def duplicate_check(self, preset_name: str) -> bool:
         """Check that preset to be saved would not be a duplicate."""
@@ -1222,11 +1236,11 @@ class SettingsStore:
             find: Optional[str] = None
     ) -> None:
         """Replace pattern in presets XML tree then save to XML file."""
-        for preset in self.get_presets():
-            if preset.get('name') == name:
-                preset.set('path', path)
-                preset.set('pattern', pattern)
-                preset.set('find', find)
+        preset = self._find_preset(name)
+        if preset is not None:
+            preset.set('path', path)
+            preset.set('pattern', pattern)
+            preset.set('find', find)
 
     def save(self) -> None:
         """Create folder path if necessary then write out the XML."""
