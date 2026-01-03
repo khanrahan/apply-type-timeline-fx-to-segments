@@ -1232,7 +1232,11 @@ class SettingsStore:
 
     def get_preset_names(self) -> list[str]:
         """Return a list of all the preset names."""
-        return [preset.get(self.PRESET_TAG_NAME) for preset in self.get_presets()]
+        return [
+            preset.get(self.PRESET_TAG_NAME, '')
+            for preset in self.get_presets()
+            if preset.get(self.PRESET_TAG_NAME)
+        ]
 
     def add_preset(self, **kwargs: Any) -> None:
         """Add preset Element object to the presets Element Tree."""
