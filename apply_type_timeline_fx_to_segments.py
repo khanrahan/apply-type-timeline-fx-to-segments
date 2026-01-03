@@ -1231,7 +1231,18 @@ class SettingsStore:
         )
 
     def add_preset(self, **kwargs: Any) -> None:
-        """Add preset Element object to the presets Element Tree."""
+        """Add preset Element object to the presets Element Tree.
+
+        Args:
+            **kwargs: Preset attributes. Must include 'name' at minimum.
+
+        Raises:
+            ValueError: If 'name' attribute is missing or empty.
+        """
+        if self.PRESET_TAG_NAME not in kwargs or not kwargs[self.PRESET_TAG_NAME]:
+            raise ValueError(
+                f'Preset must have a non-empty "{self.PRESET_TAG_NAME}" attribute'
+            )
         preset = Preset(**kwargs)
         self._presets.append(preset.element)
 
