@@ -1230,14 +1230,6 @@ class SettingsStore:
             key=lambda preset: preset.get(self.PRESET_TAG_NAME)
         )
 
-    def get_preset_names(self) -> list[str]:
-        """Return a list of all the preset names."""
-        return [
-            preset.get(self.PRESET_TAG_NAME, '')
-            for preset in self.get_presets()
-            if preset.get(self.PRESET_TAG_NAME)
-        ]
-
     def add_preset(self, **kwargs: Any) -> None:
         """Add preset Element object to the presets Element Tree."""
         preset = Preset(**kwargs)
@@ -1266,6 +1258,15 @@ class SettingsStore:
             self.tree.write(self.file)
         except OSError as error:
             raise OSError(f'Failed to save settings to {self.file}: {error}') from error
+
+    @property
+    def preset_names(self) -> list[str]:
+        """Return a list of all the preset names."""
+        return [
+            preset.get(self.PRESET_TAG_NAME, '')
+            for preset in self.get_presets()
+            if preset.get(self.PRESET_TAG_NAME)
+        ]
 
     @property
     def presets(self) -> dict[str, Preset]:
@@ -1924,10 +1925,10 @@ class FindSegmentApplyType:
 
         # Window Starting Values
         self._windows['main'].preset = (
-            self._settings['store'].get_preset_names()[0] if
-            self._settings['store'].get_preset_names() else None
+            self._settings['store'].preset_names[0] if
+            self._settings['store'].preset_names else None
         )
-        self._windows['main'].presets = self._settings['store'].get_preset_names()
+        self._windows['main'].presets = self._settings['store'].preset_names
         self._windows['main'].path = self._get_path()
         self._windows['main'].pattern = self._get_pattern()
         self._windows['main'].find = self._get_find()
@@ -2437,7 +2438,7 @@ class FindSegmentApplyType:
                     'Error', 'error',
                     f'Check permissions on {self._settings["file"]}')
 
-            self._windows['main'].presets = self._settings['store'].get_preset_names()
+            self._windows['main'].presets = self._settings['store'].preset_names
             self._windows['main'].preset = self._windows['save'].name
 
     def _preset_delete_button(self) -> None:
@@ -2462,7 +2463,7 @@ class FindSegmentApplyType:
 
         # Reload presets button
         self._settings['store'].load()
-        self._windows['main'].presets = self._settings['store'].get_preset_names()
+        self._windows['main'].presets = self._settings['store'].preset_names
         if self._windows['main'].presets[0]:
             self._windows['main'].preset = self._windows['main'].presets[0]
         else:
