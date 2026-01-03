@@ -1279,19 +1279,19 @@ class SettingsStore:
             name: The name of the preset to delete.
 
         Raises:
-            ValueError: If additional positional arguments are provided.
+            ValueError: If additional positional arguments are provided, or if
+                a preset with the given name does not exist.
 
         Note:
-            If a preset with the given name doesn't exist, this method
-            silently does nothing (no error is raised). Changes are not
-            persisted to disk until save() is called.
+            Changes are not persisted to disk until save() is called.
         """
         if ignore:
             raise ValueError(
                 'SettingsStore.delete() only accepts "name" keyword argument.')
         preset = self.find_preset(name)
-        if preset is not None:
-            self._presets.remove(preset)
+        if preset is None:
+            raise ValueError(f'Preset "{name}" does not exist.')
+        self._presets.remove(preset)
 
     def sort(self) -> None:
         """Alphabetically sort presets by name attribute.
