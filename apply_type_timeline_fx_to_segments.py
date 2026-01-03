@@ -1169,7 +1169,7 @@ class SettingsStore:
         self.load()
 
     def load(self) -> None:
-        """Load settings from XML file and initialize the XML tree structure.
+        """Load settings from XML file and initialize the XML tree.
 
         If the file exists, attempts to parse it. If parsing fails (corrupted
         or malformed XML), creates a new empty XML tree structure. If the file
@@ -1209,7 +1209,8 @@ class SettingsStore:
     def _get_settings_root(self) -> None:
         """Store the root element of the XML tree.
 
-        Retrieves and stores the root element ('settings') from the ElementTree.
+        Retrieves and stores the root element ('settings') from the
+        ElementTree.
         """
         self.root = self.tree.getroot()
 
@@ -1325,7 +1326,8 @@ class SettingsStore:
         """Update attributes of an existing preset in the XML tree.
 
         Args:
-            name: The name of the preset to update. Required to locate the preset.
+            name: The name of the preset to update. Required to locate the
+                preset.
             path: New path value to set (optional).
             pattern: New pattern value to set (optional).
             find: New find value to set (optional).
@@ -1364,7 +1366,8 @@ class SettingsStore:
         """Return a list of all preset names.
 
         Returns:
-            List of preset name strings.  Returns empty list if no valid presets exist.
+            List of preset name strings.  Returns empty list if no valid
+            presets exist.
         """
         return [
             preset.get(self.PRESET_TAG_NAME, '')
@@ -1443,16 +1446,18 @@ class TokenStore:
         """Initialize the TokenStore instance.
 
         Args:
-            flame_object: Flame API object (PyClip, PySequence, PySegment, etc).
-                Determines which object-specific tokens will be available.
-            epoch: Optional datetime object. If provided, all time-based tokens will use
-                this exact moment, ensuring consistency across multiple token
-                generations.  If None, uses the current datetime.
+            flame_object: Flame API object (PyClip, PySequence, PySegment,
+                etc).  Determines which object-specific tokens will be
+                available.
+            epoch: Optional datetime object. If provided, all time-based tokens
+                will use this exact moment, ensuring consistency across
+                multiple token generations.  If None, uses the current
+                datetime.
 
         Note:
-            Tokens are generated immediately upon initialization. This includes generic
-            tokens (date/time, project, user) and object-specific tokens based on the
-            flame_object type.
+            Tokens are generated immediately upon initialization. This includes
+            generic tokens (date/time, project, user) and object-specific
+            tokens based on the flame_object type.
         """
         self.flame_object = flame_object
         self.now = epoch if epoch is not None else dt.datetime.now()
@@ -1460,17 +1465,17 @@ class TokenStore:
         self.get_tokens()
 
     def _get_parent_sequence(self) -> object:
-        """Get the parent PySequence or PyClip containing the flame object.
+        """Get the parent PySequence or PyClip.
 
-        Traverses up the parent hierarchy until finding a PySequence or PyClip that
-        contains the current flame object.
+        Traverses up the parent hierarchy until finding a PySequence or PyClip
+        that contains the current flame object.
 
         Returns:
             The parent PySequence or PyClip object.
 
         Note:
-            A PyClip can contain segments but may not be a PySequence, so both types are
-            checked during traversal.
+            A PyClip can contain segments but may not be a PySequence, so both
+            types are checked during traversal.
         """
         parents = []
         child = self.flame_object
@@ -1493,11 +1498,13 @@ class TokenStore:
         Populates the tokens dictionary with:
         - Generic tokens: date/time, project, user (always available)
         - Media panel tokens: colour space (for PyClip, PySequence)
-        - Timeline tokens: shot name, segment name, sequence name (for PySegment)
+        - Timeline tokens: shot name, segment name, sequence name (for
+              PySegment)
 
         Note:
-            This method is called automatically during initialization. It determines
-            which object-specific tokens to generate based on the flame_object type.
+            This method is called automatically during initialization. It
+            determines which object-specific tokens to generate based on the
+            flame_object type.
         """
         self._get_tokens_generic()
 
@@ -1510,11 +1517,13 @@ class TokenStore:
         """Generate generic tokens available for all Flame objects.
 
         Creates tokens for:
-        - Date/time: Day, Month, Year (YYYY/YY), Hour (12hr/24hr), Minute, AM/PM
+        - Date/time: Day, Month, Year (YYYY/YY), Hour (12hr/24hr), Minute,
+              AM/PM
         - Project: Current project name
         - User: Current user name
 
-        All time-based tokens use the same datetime (self.now) to ensure consistency.
+        All time-based tokens use the same datetime (self.now) to ensure
+        consistency.
         """
         self.tokens['am/pm'] = Token('<pp>', self.now.strftime('%p').lower())
         self.tokens['AM/PM'] = Token('<PP>', self.now.strftime('%p').upper())
@@ -1529,14 +1538,14 @@ class TokenStore:
         self.tokens['Year (YY)'] = Token('<YY>', self.now.strftime('%y'))
 
     def _get_tokens_media_panel(self) -> None:
-        """Generate tokens specific to media panel objects (PyClip, PySequence).
+        """Generate tokens specific to media panel objects.
 
         Creates tokens for:
         - Colour Space: The color space of the media panel object
 
         Note:
-            This method is only called for PyClip and PySequence objects.  If the colour
-            space cannot be retrieved, an empty string is used.
+            This method is only called for PyClip and PySequence objects.  If
+            the colour space cannot be retrieved, an empty string is used.
         """
         self.tokens['Colour Space'] = Token(
             '<colour space>',
@@ -1552,8 +1561,8 @@ class TokenStore:
         - Sequence Name: The name of the parent sequence containing the segment
 
         Note:
-            This method is only called for PySegment objects.  If any token value cannot
-            be retrieved, an empty string is used.
+            This method is only called for PySegment objects.  If any token
+            value cannot be retrieved, an empty string is used.
         """
         self.tokens['Shot Name'] = Token(
             '<shot name>',
@@ -1571,17 +1580,17 @@ class TokenStore:
     def _get_token(self, getter: Callable[[], Any]) -> Optional[str]:
         """Safely retrieve a token value with error handling.
 
-        Executes the provided callable and handles TypeError exceptions that may occur
-        when accessing Flame API attributes that don't exist or aren't available for the
-        current object type.
+        Executes the provided callable and handles TypeError exceptions that
+        may occur when accessing Flame API attributes that don't exist or
+        aren't available for the current object type.
 
         Args:
-            getter: Callable (typically a method reference) that returns the token value
-            when called. Should not take any arguments.
+            getter: Callable (typically a method reference) that returns the
+                token value when called. Should not take any arguments.
 
         Returns:
-            Token value converted to string, or None if TypeError occurs or the result
-            is None.
+            Token value converted to string, or None if TypeError occurs or the
+            result is None.
 
         Example:
             >>> self._get_token(self.flame_object.get_colour_space)
@@ -1599,12 +1608,13 @@ class TokenStore:
         """Get the color space of the media panel object.
 
         Returns:
-            Color space name as string (e.g., 'Rec.709', 'sRGB'), or None if the color
-            space cannot be retrieved or the object doesn't support it.
+            Color space name as string (e.g., 'Rec.709', 'sRGB'), or None if
+            the color space cannot be retrieved or the object doesn't support
+            it.
 
         Note:
-            Only available for PyClip and PySequence objects. Returns None for other
-            object types.
+            Only available for PyClip and PySequence objects. Returns None for
+            other object types.
         """
         return self._get_token(self.flame_object.get_colour_space)
 
@@ -1612,11 +1622,12 @@ class TokenStore:
         """Get the shot name from the segment.
 
         Returns:
-            Shot name as string, or None if the shot name cannot be retrieved or the
-            segment doesn't have a shot name attribute.
+            Shot name as string, or None if the shot name cannot be retrieved
+            or the segment doesn't have a shot name attribute.
 
         Note:
-            Only available for PySegment objects. Returns None for other object types.
+            Only available for PySegment objects. Returns None for other object
+            types.
         """
         return self._get_token(self.flame_object.shot_name.get_value)
 
@@ -1624,26 +1635,28 @@ class TokenStore:
         """Get the name of the segment.
 
         Returns:
-            Segment name as string, or None if the name cannot be retrieved or the
-            object doesn't have a name attribute.
+            Segment name as string, or None if the name cannot be retrieved or
+            the object doesn't have a name attribute.
 
         Note:
-            Only available for PySegment objects. Returns None for other object types.
+            Only available for PySegment objects. Returns None for other object
+            types.
         """
         return self._get_token(self.flame_object.name.get_value)
 
     def _get_token_sequence_name(self) -> Optional[str]:
         """Get the name of the parent sequence containing the segment.
 
-        Traverses up the parent hierarchy to find the containing sequence or clip, then
-        retrieves its name.
+        Traverses up the parent hierarchy to find the containing sequence or
+        clip, then retrieves its name.
 
         Returns:
-            Parent sequence/clip name as string, or None if the parent sequence cannot
-            be found or its name cannot be retrieved.
+            Parent sequence/clip name as string, or None if the parent sequence
+            cannot be found or its name cannot be retrieved.
 
         Note:
-            Only available for PySegment objects. Returns None for other object types.
+            Only available for PySegment objects. Returns None for other object
+            types.
         """
         return self._get_token(self._get_parent_sequence().name.get_value)
 
@@ -1651,18 +1664,20 @@ class TokenStore:
     def name_token_pairs(self) -> dict[str, str]:
         """Get token names mapped to their pattern strings.
 
-        Returns a simplified dictionary containing only token names and their pattern
-        strings (e.g., '<DD>', '<project>'), suitable for use with FlameTokenPushButton
-        and other UI components that need token patterns.
+        Returns a simplified dictionary containing only token names and their
+        pattern strings (e.g., '<DD>', '<project>'), suitable for use with
+        FlameTokenPushButton and other UI components that need token patterns.
 
         Returns:
             Dictionary mapping token display names to pattern strings.
-            Example: {'Day': '<DD>', 'Project': '<project>', 'Shot Name': '<shot name>'}
+
+        Example:
+            {'Day': '<DD>', 'Project': '<project>', 'Shot Name': '<shot name>'}
 
         Note:
-            This property extracts only the pattern from each Token object, discarding
-            the actual values. Use self.tokens to access full Token objects with both
-            pattern and value.
+            This property extracts only the pattern from each Token object,
+            discarding the actual values. Use self.tokens to access full Token
+            objects with both pattern and value.
         """
         return {name: token.pattern for name, token in self.tokens.items()}
 
@@ -1888,10 +1903,10 @@ class MainWindow(QtWidgets.QWidget):
     def _center_window(self) -> None:
         """Center the window on screen.
 
-        Important to note this is centering the window BEFORE it is shown.  frameSize is
-        based on setMinimumSize until the window is shown with show(), THEN it will
-        reflect actual size.  Therefore, its important to have your setMinimumSize be
-        very close to final size.
+        Important to note this is centering the window BEFORE it is shown.
+        frameSize is based on setMinimumSize until the window is shown with
+        show(), THEN it will reflect actual size.  Therefore, its important to
+        have your setMinimumSize be very close to final size.
         """
         resolution = QtGui.QGuiApplication.primaryScreen().screenGeometry()
         self.move(
@@ -1974,14 +1989,16 @@ class MainWindow(QtWidgets.QWidget):
 class FindSegmentApplyType:
     """Find segments and load Type TimelineFX setups.
 
-    This class provides a GUI interface for finding segments in Flame sequences,
-    generating filepaths for Type TimelineFX setups using token-based patterns, and
-    applying those setups to selected segments. It supports preset management,
-    filtering, and batch processing of segments.
+    This class provides a GUI interface for finding segments in Flame
+    sequences, generating filepaths for Type TimelineFX setups using
+    token-based patterns, and applying those setups to selected segments. It
+    supports preset management, filtering, and batch processing of segments.
 
     Attributes:
-        selection: Tuple of selected Flame objects (sequences/clips) from the API.
-        _settings: Dictionary containing settings file path and SettingsStore instance.
+        selection: Tuple of selected Flame objects (sequences/clips) from the
+            API.
+        _settings: Dictionary containing settings file path and SettingsStore
+            instance.
         _data: Dictionary containing segments list, timestamp, token cache, and
             filepaths.
         _windows: Dictionary containing references to all GUI windows.
@@ -1990,8 +2007,8 @@ class FindSegmentApplyType:
     def __init__(self, selection: tuple[object, ...]) -> None:
         """Initialize FindSegmentApplyType and set up the GUI.
 
-        Load settings, find segments in the selection, creates GUI windows, connect
-        signals, populate the table, and display the main window.
+        Load settings, find segments in the selection, creates GUI windows,
+        connect signals, populate the table, and display the main window.
 
         Args:
             selection: Tuple of selected Flame objects (PySequence or PyClip)
@@ -2062,17 +2079,17 @@ class FindSegmentApplyType:
         """Print message to shell window with prefix.
 
         Args:
-            string: Message string to print. The global MESSAGE_PREFIX is prepended to
-                the message.
+            string: Message string to print. The global MESSAGE_PREFIX is
+                prepended to the message.
         """
         print(' '.join([MESSAGE_PREFIX, string]))
 
     @staticmethod
     def get_parent_sequence(child: object) -> object:
-        """Get the parent sequence or clip containing the given Flame object.
+        """Get the parent sequence or clip containing the Flame object.
 
-        Traverses up the parent hierarchy until finding a PySequence or PyClip.  Stops
-        at PyClip as well, because clips can contain segments.
+        Traverses up the parent hierarchy until finding a PySequence or PyClip.
+        Stops at PyClip as well, because clips can contain segments.
 
         Args:
             child: Flame object to find the parent sequence/clip for.
@@ -2098,7 +2115,7 @@ class FindSegmentApplyType:
         """Get a preset attribute value or return default.
 
         Args:
-            attribute: Name of the preset attribute ('path', 'pattern', 'find').
+            attribute: Name of the preset attribute ('path', 'pattern', etc).
             default: Default value if preset not found.
 
         Returns:
@@ -2117,20 +2134,20 @@ class FindSegmentApplyType:
         """Get the find string from settings or default to empty string.
 
         Returns:
-            The find string from the selected preset in settings, or an empty string
-            if no preset is selected or found.
+            The find string from the selected preset in settings, or an empty
+            string if no preset is selected or found.
         """
         return self._get_preset_value('find', '')
 
     def _get_flame_main_window(self) -> Optional[QtWidgets.QWidget]:
         """Get the Flame main window QtWidget for use as parent window.
 
-        Searches through all top-level Qt widgets to find the Flame main window by its
-        object name 'CF Main Window'.
+        Searches through all top-level Qt widgets to find the Flame main window
+        by its object name 'CF Main Window'.
 
         Returns:
-            The Flame main window QtWidget if found, otherwise None and prints a
-            warning.
+            The Flame main window QtWidget if found, otherwise None and prints
+            a warning.
 
         Note:
             QtWidgets can accept None as a parent, so returning None is safe.
@@ -2142,40 +2159,40 @@ class FindSegmentApplyType:
         return None
 
     def _get_path(self) -> str:
-        """Get the path from settings or default to Flame project setups folder.
+        """Get the path from settings or project setups folder.
 
         Returns:
-            The path string from the selected preset in settings, or the current
-            project's setups folder if no preset is selected or found.
+            The path string from the selected preset in settings, or the
+            current project's setups folder if no preset is selected or found.
         """
         return self._get_preset_value(
             'path', flame.projects.current_project.setups_folder
         )
 
     def _get_pattern(self) -> str:
-        """Get the pattern from settings or default to global DEFAULT_PATTERN.
+        """Get the pattern from settings or global DEFAULT_PATTERN.
 
         Returns:
-            The pattern string from the selected preset in settings, or the default
-            pattern if no preset is selected or found.
+            The pattern string from the selected preset in settings, or the
+            default pattern if no preset is selected or found.
         """
         return self._get_preset_value('pattern', DEFAULT_PATTERN)
 
     def _get_settings_file(self) -> None:
         """Generate and store the filepath for the settings XML file.
 
-        Expands the user's home directory path and constructs the full path to the
-        settings XML file.
+        Expands the user's home directory path and constructs the full path to
+        the settings XML file.
         """
         user_folder = os.path.expanduser(PRESET_FOLDER)
         self._settings['file'] = os.path.join(user_folder, XML)
 
     def _load_settings(self) -> None:
-        """Load settings from XML file and create SettingsStore instance.
+        """Load settings from XML file & create SettingsStore instance.
 
-        Creates a SettingsStore object using the settings file path. The SettingsStore
-        will create the file if it doesn't exist. Prints a message indicating where
-        settings were loaded from.
+        Creates a SettingsStore object using the settings file path. The
+        SettingsStore will create the file if it doesn't exist. Prints a
+        message indicating where settings were loaded from.
         """
         self._settings['store'] = SettingsStore(self._settings['file'])
         self._message(f'Settings loaded from {self._settings["file"]}')
@@ -2183,10 +2200,11 @@ class FindSegmentApplyType:
     def _find_segments(self) -> None:
         """Find and collect all valid segments from selected sequences.
 
-        Iterates through all sequences, versions, tracks, and segments in the selection.
-        Filters out hidden segments (which can cause crashes) and gap segments (which
-        clutter the table). Stores valid segments in self._data['segments'] and prints
-        the count found.
+        Iterates through all sequences, versions, tracks, and segments in the
+        selection.  Filters out hidden segments (which can cause crashes) and
+        gap segments (which clutter the table). Stores valid segments in
+        self._data['segments'] and prints the count found.
+        vely
         """
         self._message('Scanning for segments...')
 
@@ -2194,10 +2212,12 @@ class FindSegmentApplyType:
             for version in sequence.versions:
                 for track in version.tracks:
                     for segment in track.segments:
-                        # Skip hidden segments.  Would cause crash when adding TextFX.
+                        # Skip hidden segments.
+                        # Would cause crash when adding TextFX.
                         if segment.hidden.get_value() is True:
                             continue
-                        # Skip gaps.  Clutters the segments listed in the table.
+                        # Skip gaps.
+                        # Clutters the segments listed in the table.
                         if segment.type == 'Gap':
                             continue
                         self._data['segments'].append(segment)
@@ -2229,36 +2249,37 @@ class FindSegmentApplyType:
     def _populate_token_button(self) -> dict[str, str]:
         """Get token name-value pairs for the UI token button menu.
 
-        Uses the first segment to generate tokens that will be available in the token
-        menu. This provides a preview of available tokens even if segments have
-        different token values.
+        Uses the first segment to generate tokens that will be available in the
+        token menu. This provides a preview of available tokens even if
+        segments have different token values.
 
         Returns:
-            Dictionary mapping token names to token values (e.g., patterns).  Returns
-            empty dict if no segments are available.
+            Dictionary mapping token names to token values (e.g., patterns).
+            Returns empty dict if no segments are available.
         """
         if not self._data['segments']:
             return {}
         return self._get_token_store(0).name_token_pairs
 
     def _generate_filepath(self, index: int) -> str:
-        """Generate a filepath by replacing tokens in the pattern string.
+        """Generate a filepath by replacing tokens in pattern string.
 
-        Retrieves tokens for the segment at the given index, then replaces all token
-        patterns in the pattern string with their values. Handles both relative and
-        absolute paths correctly.
+        Retrieves tokens for the segment at the given index, then replaces all
+        token patterns in the pattern string with their values. Handles both
+        relative and absolute paths correctly.
 
         Args:
             index: Segment index (0-based) in self._data['segments'].
 
         Returns:
-            Complete filepath string combining the base path with the token-substituted
-            pattern.
+            Complete filepath string combining the base path with the
+            token-substituted pattern.
 
         Note:
-            The starred expression (*result.split(os.sep)) handles the case where the
-            pattern starts with a slash (absolute path). os.path.join will not work
-            correctly with two absolute paths, so splitting and unpacking is necessary.
+            The starred expression (*result.split(os.sep)) handles the case
+            where the pattern starts with a slash (absolute path). os.path.join
+            will not work correctly with two absolute paths, so splitting and
+            unpacking is necessary.
         """
         result = self._windows['main'].pattern
 
@@ -2281,11 +2302,11 @@ class FindSegmentApplyType:
         return self._data['filepaths'][index]
 
     def _populate_table(self) -> None:
-        """Populate the segments table with segment data and generated filepaths.
+        """Populate the segments table with data and generated filepaths.
 
-        Adds rows to the table with segment number, sequence name, segment name, record
-        in/out timecodes, and lazy load of filepath. Verifies filepaths exist and
-        resizes columns to fit content.
+        Adds rows to the table with segment number, sequence name, segment
+        name, record in/out timecodes, and lazy load of filepath. Verifies
+        filepaths exist and resizes columns to fit content.
         """
         for index, segment in enumerate(self._data['segments']):
             # Segment #
@@ -2327,14 +2348,14 @@ class FindSegmentApplyType:
         self._windows['main'].segments_table.resizeColumnsToContents()
 
     def _verify_filename_column(self, row: int) -> None:
-        """Verify filename for a single row exists, coloring missing files red.
+        """Verify filename for a row exists, coloring missing files red.
 
         Args:
             row: Row index (0-based) to check in the segments table.
 
-        Checks if the filepath in column 5 (Filename column) for the specified row
-        exists. If the file doesn't exist, sets the cell text color to red (RGB 190, 34,
-        34) to indicate an error.
+        Checks if the filepath in column 5 (Filename column) for the specified
+        row exists. If the file doesn't exist, sets the cell text color to red
+        (RGB 190, 34, 34) to indicate an error.
         """
         if not os.path.isfile(
                 self._windows['main'].segments_table.get_item(row, 'Filename').text()
@@ -2343,11 +2364,11 @@ class FindSegmentApplyType:
                     QtCore.Qt.ForegroundRole, QtGui.QColor(190, 34, 34))
 
     def _find_toggle(self) -> None:
-        """Enable or disable find-related UI elements based on find text.
+        """Enable or disable find-related UI elements.
 
-        If find text is present, enables both the find button and find line edit.  If
-        find text is empty, disables both elements. This provides visual feedback about
-        the find filter state.
+        If find text is present, enables both the find button and find line
+        edit.  If find text is empty, disables both elements. This provides
+        visual feedback about the find filter state.
         """
         find_available = bool(self._windows['main'].find)
         self._windows['main'].find_btn_enabled = find_available
@@ -2356,10 +2377,10 @@ class FindSegmentApplyType:
     def _preset_update(self) -> None:
         """Handle preset selection changes.
 
-        Searches for the selected preset in the settings store and updates the path,
-        pattern, and find fields in the main window to match the preset values.  Toggle
-        the find UI state, filter segments if necessary, and finally refresh the
-        filenames.
+        Searches for the selected preset in the settings store and updates the
+        path, pattern, and find fields in the main window to match the preset
+        values.  Toggle the find UI state, filter segments if necessary, and
+        finally refresh the filenames.
         """
         if self._windows['main'].preset:  # empty str if all presets were deleted
             preset = self._settings['store'].presets.get(self._windows['main'].preset)
@@ -2374,10 +2395,11 @@ class FindSegmentApplyType:
     def _find_update(self) -> None:
         """Handle find text changes and update table filtering.
 
-        If find filtering is disabled, shows all rows and regenerates filepaths.  If
-        enabled, shows only rows where the find text appears in the segment name (column
-        2), hiding all others. Regenerates filepaths for visible rows and verifies they
-        exist. This provides real-time filtering as the user types in the find field.
+        If find filtering is disabled, shows all rows and regenerates
+        filepaths.  If enabled, shows only rows where the find text appears in
+        the segment name (column 2), hiding all others. Regenerates filepaths
+        for visible rows and verifies they exist. This provides real-time
+        filtering as the user types in the find field.
         """
         for row in range(self._windows['main'].segments_table.rowCount()):
             if not self._windows['main'].find_btn_enabled:
@@ -2401,11 +2423,11 @@ class FindSegmentApplyType:
                 self._windows['main'].segments_table.hideRow(row)
 
     def _refresh_filenames(self) -> None:
-        """Refresh filenames for all visible rows when path or pattern changes.
+        """Refresh filenames for all visible rows.
 
-        Called when the path or pattern line edit changes. Clears cached filepaths for
-        visible rows, regenerates them, updates the table cells, verifies files exist,
-        and resizes columns to fit the new content.
+        Called when the path or pattern line edit changes. Clears cached
+        filepaths for visible rows, regenerates them, updates the table cells,
+        verifies files exist, and resizes columns to fit the new content.
         """
         for row in range(self._windows['main'].segments_table.rowCount()):
             if not self._windows['main'].segments_table.isRowHidden(row):
@@ -2419,19 +2441,19 @@ class FindSegmentApplyType:
         self._windows['main'].segments_table.resizeColumnsToContents()
 
     def apply_type_fx_to_segment(self, segment: object, type_setup: str) -> None:
-        """Apply Type TimelineFX effect to a segment and load the setup file.
+        """Apply Type TimelineFX effect to segment and load setup file.
 
-        Removes any existing Type effects from the segment, creates a new Type effect,
-        and loads the setup file. Handles encoding requirements and error cases. Prints
-        success/error messages to the console.
+        Removes any existing Type effects from the segment, creates a new Type
+        effect, and loads the setup file. Handles encoding requirements and
+        error cases. Prints success/error messages to the console.
 
         Args:
             segment: Flame PySegment object to apply the effect to.
             type_setup: Filepath string to the Type TimelineFX setup file.
 
         Note:
-            The setup file must be encoded as ASCII (not UTF-8) for the load_setup
-            method.
+            The setup file must be encoded as ASCII (not UTF-8) for the
+            load_setup method.
         """
         for effect in segment.effects:
             if effect.type == 'Type':
@@ -2455,10 +2477,10 @@ class FindSegmentApplyType:
     def _process_segments(self) -> None:
         """Process all selected segments.
 
-        Gets the selected rows from the table, creates a progress window, and iterates
-        through each selected segment. For each segment, applies the Type TimelineFX
-        setup from the generated filepath. Updates progress and handles cancellation.
-        Prints completion or cancellation message.
+        Gets the selected rows from the table, creates a progress window, and
+        iterates through each selected segment. For each segment, applies the
+        Type TimelineFX setup from the generated filepath. Updates progress and
+        handles cancellation.  Prints completion or cancellation message.
         """
         row_data = self._windows['main'].segments_table.get_selected_row_text()
         self._windows['progress'] = FlameProgressWindow('Progress', len(row_data))
@@ -2489,9 +2511,9 @@ class FindSegmentApplyType:
     def _find_button(self) -> None:
         """Find button press.
 
-        Enables or disables the find line edit based on the button's enabled state, then
-        triggers a find update to refresh the table display with the current filter
-        state, then refreshes filenames.
+        Enables or disables the find line edit based on the button's enabled
+        state, then triggers a find update to refresh the table display with
+        the current filter state, then refreshes filenames.
         """
         if self._windows['main'].find_btn_enabled:
             self._windows['main'].find_enabled = True
@@ -2503,10 +2525,10 @@ class FindSegmentApplyType:
     def _preset_save_button(self) -> None:
         """Preset Save button press.
 
-        Opens the save preset dialog. If accepted, checks for duplicates and prompts for
-        overwrite confirmation if needed. Saves the preset with current path, pattern,
-        and find values. Updates the preset list and selects the newly saved preset.
-        Handles file permission errors.
+        Opens the save preset dialog. If accepted, checks for duplicates and
+        prompts for overwrite confirmation if needed. Saves the preset with
+        current path, pattern, and find values. Updates the preset list and
+        selects the newly saved preset.  Handles file permission errors.
         """
         self._windows['save'].name = self._windows['main'].preset
 
@@ -2550,10 +2572,10 @@ class FindSegmentApplyType:
     def _preset_delete_button(self) -> None:
         """Preset Delete button press.
 
-        Prompts for confirmation before deleting. If confirmed, deletes the preset from
-        the settings store, saves the settings file, reloads the preset list, and
-        selects the first available preset (or clears if none).  Updates the UI to
-        reflect the deletion.
+        Prompts for confirmation before deleting. If confirmed, deletes the
+        preset from the settings store, saves the settings file, reloads the
+        preset list, and selects the first available preset (or clears if
+        none).  Updates the UI to reflect the deletion.
         """
         if FlameMessageWindow(
                 'Confirm Operation', 'confirm', 'Are you sure want to'
@@ -2603,7 +2625,7 @@ def scope_selection_media_panel(selection: tuple[object, ...]) -> bool:
 
 
 def get_media_panel_custom_ui_actions() -> list[dict[str, Any]]:
-    """Python hook to add custom right click menu item to Media Panel or Desktop."""
+    """Add right click menu item to Media Panel or Desktop."""
     menu_name = 'Apply...'
     action = {
         'name': 'Type TimelineFX to Segments',
