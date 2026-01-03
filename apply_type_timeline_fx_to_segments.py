@@ -1162,12 +1162,6 @@ class SettingsStore:
         self._get_settings_root()
         self._get_settings_presets()
 
-    def reload(self) -> None:
-        """Reload the file and store root & presets again."""
-        self.load()
-        self._get_settings_root()
-        self._get_settings_presets()
-
     def _init_tree(self) -> None:
         """Create a new empty tree if one does not already exists."""
         settings = Etree.Element(self.ELEMENT_ROOT)
@@ -2467,7 +2461,7 @@ class FindSegmentApplyType:
             self._settings['store'].save()
 
         # Reload presets button
-        self._settings['store'].reload()
+        self._settings['store'].load()
         self._windows['main'].presets = self._settings['store'].get_preset_names()
         if self._windows['main'].presets[0]:
             self._windows['main'].preset = self._windows['main'].presets[0]
