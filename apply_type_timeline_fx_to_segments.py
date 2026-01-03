@@ -1175,6 +1175,11 @@ class SettingsStore:
     def _get_settings_presets(self) -> None:
         """Store the element object for the ElementTree of settings."""
         self._presets = self.root.find('script_name/version/presets')
+        if self._presets is None:
+            # Rebuild tree if structure is invalid
+            self._init_tree()
+            self._get_settings_root()
+            self._presets = self.root.find('script_name/version/presets')
 
     def get_presets(self) -> list[Etree.Element]:
         """Return a list of preset Element objects."""
