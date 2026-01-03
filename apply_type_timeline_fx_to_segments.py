@@ -1123,6 +1123,13 @@ class SettingsStore:
     </settings>
     """
 
+    # XML tree element names
+    ELEMENT_ROOT = 'settings'
+    ELEMENT_SCRIPT_NAME = 'script_name'
+    ELEMENT_VERSION = 'version'
+    ELEMENT_PRESETS = 'presets'
+    ELEMENT_PRESET = 'preset'
+
     def __init__(self, file: str) -> None:
         """Initialize the instance.
 
@@ -1157,33 +1164,41 @@ class SettingsStore:
 
     def _init_tree(self) -> None:
         """Create a new empty tree if one does not already exists."""
-        settings = Etree.Element('settings')
+        settings = Etree.Element(self.ELEMENT_ROOT)
 
-        name = Etree.SubElement(settings, 'script_name')
+        name = Etree.SubElement(settings, self.ELEMENT_SCRIPT_NAME)
         name.text = TITLE
 
-        version = Etree.SubElement(name, 'version')
+        version = Etree.SubElement(name, self.ELEMENT_VERSION)
         version.text = VERSION
 
-        presets = Etree.SubElement(version, 'presets')
+        presets = Etree.SubElement(version, self.ELEMENT_PRESETS)
         self.tree = Etree.ElementTree(settings)
 
     def _get_settings_root(self) -> None:
         """Store the root object for the ElementTree of settings."""
         self.root = self.tree.getroot()
 
+    def _get_presets_path(self) -> str:
+        """Get the XPath to the presets element."""
+        return (
+            f'{self.ELEMENT_SCRIPT_NAME}/'
+            f'{self.ELEMENT_VERSION}/'
+            f'{self.ELEMENT_PRESETS}'
+        )
+
     def _get_settings_presets(self) -> None:
         """Store the element object for the ElementTree of settings."""
-        self._presets = self.root.find('script_name/version/presets')
+        self._presets = self.root.find(self._get_presets_path())
         if self._presets is None:
             # Rebuild tree if structure is invalid
             self._init_tree()
             self._get_settings_root()
-            self._presets = self.root.find('script_name/version/presets')
+            self._presets = self.root.find(self._get_presets_path())
 
     def get_presets(self) -> list[Etree.Element]:
         """Return a list of preset Element objects."""
-        return self._presets.findall('preset')
+        return self._presets.findall(self.ELEMENT_PRESET)
 
     def _find_preset(self, name: str) -> Optional[Etree.Element]:
         """Find a preset element by name.
