@@ -1227,10 +1227,13 @@ class SettingsStore:
 
     def save(self) -> None:
         """Create folder path if necessary then write out the XML."""
-        if not os.path.exists(os.path.dirname(self.file)):
-            os.makedirs(os.path.dirname(self.file))
-
-        self.tree.write(self.file)
+        try:
+            dirpath = os.path.dirname(self.file)
+            if not os.path.exists(dirpath):
+                os.makedirs(dirpath)
+            self.tree.write(self.file)
+        except OSError as error:
+            raise OSError(f'Failed to save settings to {self.file}: {error}') from error
 
     @property
     def presets(self) -> dict[str, Preset]:
