@@ -1138,7 +1138,11 @@ class SettingsStore:
     def load(self) -> None:
         """Load preset file if preset and store XML tree & root."""
         if os.path.isfile(self.file):
-            self.tree = Etree.parse(self.file)
+            try:
+                self.tree = Etree.parse(self.file)
+            except (Etree.ParseError, OSError) as error:
+                print(f'Error parsing settings file: {error}. Creating new file.')
+                self._init_tree()
         else:
             self._init_tree()
 
