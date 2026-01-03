@@ -1222,6 +1222,14 @@ class SettingsStore:
             f'{self.ELEMENT_PRESETS}'
         )
 
+    def _get_presets_element(self) -> Optional[Etree.Element]:
+        """Get the presets container element from the XML tree.
+
+        Returns:
+            The presets element, or None if the XML structure is invalid.
+        """
+        return self.root.find(self._get_presets_path())
+
     def _get_settings_presets(self) -> None:
         """Store the presets container element from the XML tree.
 
@@ -1229,12 +1237,12 @@ class SettingsStore:
         be found (invalid XML structure), rebuilds the entire tree structure
         and then locates the presets element again.
         """
-        self._presets = self.root.find(self._get_presets_path())
+        self._presets = self._get_presets_element()
         if self._presets is None:
             # Rebuild tree if structure is invalid
             self._init_tree()
             self._get_settings_root()
-            self._presets = self.root.find(self._get_presets_path())
+            self._presets = self._get_presets_element()
 
     def get_presets(self) -> list[Etree.Element]:
         """Return a list of preset Element objects.
