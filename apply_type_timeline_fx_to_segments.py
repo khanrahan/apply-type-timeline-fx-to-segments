@@ -1107,20 +1107,40 @@ class Preset:
 
 
 class SettingsStore:
-    """Store settings as XML.
+    """Manages application settings stored as XML.
 
-    The setting XML is structured as below:
+    This class provides a high-level interface for reading, writing, and
+    managing preset configurations stored in an XML file. It handles XML
+    parsing, validation, and provides methods to add, delete, update, and query
+    presets.
 
-    <settings>
-        <script_name>Script Name
-            <version>X.X.X
-                <presets>
-                    <preset>
-                    </preset>
-                </preset>
-            </version>
-        </script_name>
-    </settings>
+    The XML structure follows this hierarchy:
+
+    .. code-block:: xml
+
+        <settings>
+            <script_name>Script Name
+                <version>X.X.X
+                    <presets>
+                        <preset name="preset_name" path="..." pattern="..." find="...">
+                        </preset>
+                    </presets>
+                </version>
+            </script_name>
+        </settings>
+
+    Each preset element can have the following attributes:
+        - name: Unique identifier for the preset (required)
+        - path: File path template
+        - pattern: Filename pattern template
+        - find: Search pattern
+
+    Example:
+        >>> store = SettingsStore('/path/to/settings.xml')
+        >>> store.add_preset(name='My Preset', path='/some/path', pattern='<DD>')
+        >>> store.save()
+        >>> presets = store.preset_names
+        >>> store.delete(name='My Preset')
     """
 
     # XML tree element names
@@ -1149,7 +1169,15 @@ class SettingsStore:
         self.load()
 
     def load(self) -> None:
-        """Load preset file if preset and store XML tree & root."""
+        """Load settings from XML file and initialize the XML tree structure.
+
+        If the file exists, attempts to parse it. If parsing fails (corrupted
+        or malformed XML), creates a new empty XML tree structure. If the file
+        doesn't exist, creates a new empty XML tree structure.
+
+        After loading or creating the tree, initializes the root element and
+        presets container element.
+        """
         if os.path.isfile(self.file):
             try:
                 self.tree = Etree.parse(self.file)
@@ -1163,7 +1191,10 @@ class SettingsStore:
         self._get_settings_presets()
 
     def _init_tree(self) -> None:
-        """Create a new empty tree if one does not already exists."""
+        """Create a new empty XML tree with the required structure.
+
+        See class docstring for XML structure.
+        """
         settings = Etree.Element(self.ELEMENT_ROOT)
 
         name = Etree.SubElement(settings, self.ELEMENT_SCRIPT_NAME)
@@ -1176,7 +1207,10 @@ class SettingsStore:
         self.tree = Etree.ElementTree(settings)
 
     def _get_settings_root(self) -> None:
-        """Store the root object for the ElementTree of settings."""
+        """Store the root element of the XML tree.
+
+        Retrieves and stores the root element ('settings') from the ElementTree.
+        """
         self.root = self.tree.getroot()
 
     def _get_presets_path(self) -> str:
@@ -1188,7 +1222,12 @@ class SettingsStore:
         )
 
     def _get_settings_presets(self) -> None:
-        """Store the element object for the ElementTree of settings."""
+        """Store the presets container element from the XML tree.
+
+        Locates and stores the presets container element. If the element cannot
+        be found (invalid XML structure), rebuilds the entire tree structure
+        and then locates the presets element again.
+        """
         self._presets = self.root.find(self._get_presets_path())
         if self._presets is None:
             # Rebuild tree if structure is invalid
@@ -1197,7 +1236,16 @@ class SettingsStore:
             self._presets = self.root.find(self._get_presets_path())
 
     def get_presets(self) -> list[Etree.Element]:
-        """Return a list of preset Element objects."""
+        """Return a list of preset Element objects.
+
+        Returns:
+            List of ElementTree Element objects representing presets.
+            Returns empty list if no presets exist or XML structure is invalid.
+
+        Note:
+            The returned elements are mutable references to the XML tree.
+            Modifications to these elements will affect the underlying tree.
+        """
         return self._presets.findall(self.ELEMENT_PRESET)
 
     def find_preset(self, name: str) -> Optional[Etree.Element]:
@@ -1215,7 +1263,20 @@ class SettingsStore:
         return None
 
     def delete(self, *ignore: Any, name: str) -> None:
-        """Delete preset Element from presets Element Tree by name."""
+        """Delete a preset element from the XML tree by name.
+
+        Args:
+            *ignore: Additional positional arguments are not allowed.
+            name: The name of the preset to delete.
+
+        Raises:
+            ValueError: If additional positional arguments are provided.
+
+        Note:
+            If a preset with the given name doesn't exist, this method
+            silently does nothing (no error is raised). Changes are not
+            persisted to disk until save() is called.
+        """
         if ignore:
             raise ValueError(
                 'SettingsStore.delete() only accepts "name" keyword argument.')
@@ -1224,7 +1285,15 @@ class SettingsStore:
             self._presets.remove(preset)
 
     def sort(self) -> None:
-        """Alphabetically sort presets by name attribute."""
+        """Alphabetically sort presets by name attribute.
+
+        Sorts all preset elements in-place based on their 'name' attribute.
+        The sorting is case-sensitive and uses the default string comparison.
+
+        Note:
+            This modifies the XML tree structure directly. Changes are not
+            persisted to disk until save() is called.
+        """
         self._presets[:] = sorted(
             self._presets,
             key=lambda preset: preset.get(self.PRESET_TAG_NAME)
@@ -1253,7 +1322,19 @@ class SettingsStore:
             pattern: Optional[str] = None,
             find: Optional[str] = None
     ) -> None:
-        """Replace pattern in presets XML tree then save to XML file."""
+        """Update attributes of an existing preset in the XML tree.
+
+        Args:
+            name: The name of the preset to update. Required to locate the preset.
+            path: New path value to set (optional).
+            pattern: New pattern value to set (optional).
+            find: New find value to set (optional).
+
+        Note:
+            If a preset with the given name doesn't exist, this method
+            silently does nothing (no error is raised). Only provided
+            attributes are updated; None values are ignored.
+        """
         preset = self.find_preset(name)
         if preset is not None:
             preset.set(self.PRESET_TAG_PATH, path)
@@ -1261,7 +1342,15 @@ class SettingsStore:
             preset.set(self.PRESET_TAG_FIND, find)
 
     def save(self) -> None:
-        """Create folder path if necessary then write out the XML."""
+        """Write the XML tree to the settings file.
+
+        Creates the directory path if it doesn't exist, then writes the
+        current XML tree structure to the file specified during initialization.
+
+        Raises:
+            OSError: If the file cannot be written (e.g., permission denied,
+                disk full, or invalid path).
+        """
         try:
             dirpath = os.path.dirname(self.file)
             if not os.path.exists(dirpath):
@@ -1272,7 +1361,11 @@ class SettingsStore:
 
     @property
     def preset_names(self) -> list[str]:
-        """Return a list of all the preset names."""
+        """Return a list of all preset names.
+
+        Returns:
+            List of preset name strings.  Returns empty list if no valid presets exist.
+        """
         return [
             preset.get(self.PRESET_TAG_NAME, '')
             for preset in self.get_presets()
@@ -1284,7 +1377,9 @@ class SettingsStore:
         """Return a dictionary of Preset objects keyed by preset name.
 
         Returns:
-            Dictionary mapping preset names to Preset objects.
+            Dictionary mapping preset names to Preset objects. Each Preset
+            object wraps an ElementTree Element and provides convenient
+            attribute access.
         """
         results = {}
         for preset_element in self._presets:
