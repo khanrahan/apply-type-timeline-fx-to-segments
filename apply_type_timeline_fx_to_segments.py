@@ -1130,6 +1130,12 @@ class SettingsStore:
     ELEMENT_PRESETS = 'presets'
     ELEMENT_PRESET = 'preset'
 
+    # Preset attribute names
+    PRESET_TAG_NAME = 'name'
+    PRESET_TAG_PATH = 'path'
+    PRESET_TAG_PATTERN = 'pattern'
+    PRESET_TAG_FIND = 'find'
+
     def __init__(self, file: str) -> None:
         """Initialize the instance.
 
@@ -1210,7 +1216,7 @@ class SettingsStore:
             The preset element if found, None otherwise.
         """
         for preset in self.get_presets():
-            if preset.get('name') == name:
+            if preset.get(self.PRESET_TAG_NAME) == name:
                 return preset
         return None
 
@@ -1231,12 +1237,12 @@ class SettingsStore:
         """Alphabetically sort presets by name attribute."""
         self._presets[:] = sorted(
             self._presets,
-            key=lambda preset: preset.get('name')
+            key=lambda preset: preset.get(self.PRESET_TAG_NAME)
         )
 
     def get_preset_names(self) -> list[str]:
         """Return a list of all the preset names."""
-        return [preset.get('name') for preset in self.get_presets()]
+        return [preset.get(self.PRESET_TAG_NAME) for preset in self.get_presets()]
 
     def add_preset(self, **kwargs: Any) -> None:
         """Add preset Element object to the presets Element Tree."""
@@ -1253,9 +1259,9 @@ class SettingsStore:
         """Replace pattern in presets XML tree then save to XML file."""
         preset = self._find_preset(name)
         if preset is not None:
-            preset.set('path', path)
-            preset.set('pattern', pattern)
-            preset.set('find', find)
+            preset.set(self.PRESET_TAG_PATH, path)
+            preset.set(self.PRESET_TAG_PATTERN, pattern)
+            preset.set(self.PRESET_TAG_FIND, find)
 
     def save(self) -> None:
         """Create folder path if necessary then write out the XML."""
