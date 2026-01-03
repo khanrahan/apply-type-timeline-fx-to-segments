@@ -1200,7 +1200,7 @@ class SettingsStore:
         """Return a list of preset Element objects."""
         return self._presets.findall(self.ELEMENT_PRESET)
 
-    def _find_preset(self, name: str) -> Optional[Etree.Element]:
+    def find_preset(self, name: str) -> Optional[Etree.Element]:
         """Find a preset element by name.
 
         Args:
@@ -1219,13 +1219,9 @@ class SettingsStore:
         if ignore:
             raise ValueError(
                 'SettingsStore.delete() only accepts "name" keyword argument.')
-        preset = self._find_preset(name)
+        preset = self.find_preset(name)
         if preset is not None:
             self._presets.remove(preset)
-
-    def duplicate_check(self, preset_name: str) -> bool:
-        """Check that preset to be saved would not be a duplicate."""
-        return preset_name in self.get_preset_names()
 
     def sort(self) -> None:
         """Alphabetically sort presets by name attribute."""
@@ -1251,7 +1247,7 @@ class SettingsStore:
             find: Optional[str] = None
     ) -> None:
         """Replace pattern in presets XML tree then save to XML file."""
-        preset = self._find_preset(name)
+        preset = self.find_preset(name)
         if preset is not None:
             preset.set(self.PRESET_TAG_PATH, path)
             preset.set(self.PRESET_TAG_PATTERN, pattern)
@@ -2404,9 +2400,9 @@ class FindSegmentApplyType:
         self._windows['save'].name = self._windows['main'].preset
 
         if self._windows['save'].exec() == QtWidgets.QDialog.Accepted:
-            duplicate = self._settings['store'].duplicate_check(
+            duplicate = self._settings['store'].find_preset(
                 self._windows['save'].name
-            )
+            ) is not None
 
             if duplicate and FlameMessageWindow(
                     'Overwrite Existing Preset', 'confirm', 'Are you '
