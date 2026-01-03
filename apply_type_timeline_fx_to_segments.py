@@ -1210,7 +1210,7 @@ class SettingsStore:
 
     def duplicate_check(self, preset_name: str) -> bool:
         """Check that preset to be saved would not be a duplicate."""
-        return any(preset.get('name') == preset_name for preset in self.get_presets())
+        return preset_name in self.get_preset_names()
 
     def sort(self) -> None:
         """Alphabetically sort presets by name attribute."""
