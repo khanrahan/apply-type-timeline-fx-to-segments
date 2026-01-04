@@ -975,9 +975,9 @@ class FlameTableWidget(QtWidgets.QTableWidget):
         self.header_vert.setDefaultSectionSize(24)
         self.header_vert.setVisible(False)
         self.header_vert.setStyleSheet("""
-                ::section {
-                    border: 0px;
-                    padding 0px}""")
+            ::section {
+                border: 0px;
+                padding: 0px}""")
 
     def get_column_index(self, column_name: str) -> int:
         """Get column index by column name.
