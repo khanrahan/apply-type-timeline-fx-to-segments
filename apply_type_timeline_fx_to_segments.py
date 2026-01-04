@@ -1141,7 +1141,7 @@ class SettingsStore:
         >>> store.save()
         >>> presets = store.preset_names
         >>> store.delete(name='My Preset')
-    """
+    """  # noqa: W505
 
     # XML tree element names
     ELEMENT_ROOT = 'settings'
@@ -1936,8 +1936,8 @@ class MainWindow(QtWidgets.QWidget):
         """Build and configure the complete window interface.
 
         Sets window properties (size, style, title, flags), initializes all
-        widgets (labels, line edits, buttons, tables), arranges them in layouts,
-        sets the main layout, and centers the window on screen.
+        widgets (labels, line edits, buttons, tables), arranges them in
+        layouts, sets the main layout, and centers the window on screen.
 
         This method is called during initialization to set up the entire GUI.
         """
