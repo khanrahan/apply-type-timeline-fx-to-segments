@@ -938,10 +938,28 @@ class FlameTableWidget(QtWidgets.QTableWidget):
     def __init__(self, column_headers: list[str]) -> None:
         super().__init__()
 
+        self._check_column_headers(column_headers)
         self._column_headers = column_headers
         self._init_table_properties()
         self._init_table_stylesheet()
         self._init_headers()
+
+    def _check_column_headers(self, column_headers: list[str]) -> None:
+        """Check column headers for validity.
+
+        Args:
+            column_headers: List of column header names to validate.
+
+        Raises:
+            ValueError: If column_headers is empty, contains duplicates, or
+                contains non-empty strings.
+        """
+        if not column_headers:
+            raise ValueError('column_headers cannot be empty')
+        if len(column_headers) != len(set(column_headers)):
+            raise ValueError('column_headers contains duplicates')
+        if any(not header or not isinstance(header, str) for header in column_headers):
+            raise ValueError('All column headers must be non-empty strings')
 
     def _init_table_properties(self) -> None:
         """Initialize basic table widget properties.
