@@ -856,7 +856,37 @@ class FlameTokenPushButton(QtWidgets.QPushButton):
             button_max_width: int = 300,
             sort: bool = False
     ) -> None:
+        """Initialize the FlameTokenPushButton instance.
+
+        Validates all parameters, stores instance variables, and initializes
+        the button UI components.
+
+        Args:
+            button_name: Text displayed on the button.
+            token_dict: Dictionary mapping token display names to token values.
+                Keys are the names shown in the menu, values are the tokens
+                inserted into the LineEdit. Format: {'Display Name':
+                '<Token>'}.
+            token_dest: LineEdit widget where selected tokens will be inserted.
+            button_width: Minimum width of the button in pixels. Defaults to
+                110.
+            button_max_width: Maximum width of the button in pixels. Defaults
+                to 300. Must be >= button_width.
+            sort: If True, sorts tokens in the menu case-insensitively first,
+                then by case (lowercase precedes uppercase). Defaults to False.
+
+        Raises:
+            ValueError: If token_dest is None, button_width or
+                button_max_width are non-positive, or button_max_width <
+                button_width.
+            TypeError: If token_dict keys or values are not strings.
+        """
         super().__init__()
+
+        self._check_token_dict(token_dict)
+        self._check_token_dest(token_dest)
+        self._check_button_dimensions(button_width, button_max_width)
+
         self.button_name = button_name
         self.token_dict = token_dict
         self.token_dest = token_dest
@@ -865,6 +895,59 @@ class FlameTokenPushButton(QtWidgets.QPushButton):
         self.sort = sort
         self.init_button()
         self.init_menu(self.token_dict)
+
+    def _check_token_dict(self, token_dict: dict[str, str]) -> None:
+        """Validate token_dict parameter.
+
+        Args:
+            token_dict: Dictionary to validate. Can be empty (button will
+                have no menu items until populated).
+
+        Raises:
+            TypeError: If keys or values are not strings.
+        """
+        for key, value in token_dict.items():
+            if not isinstance(key, str):
+                raise TypeError(
+                    f'token_dict keys must be strings, got {type(key).__name__}')
+            if not isinstance(value, str):
+                raise TypeError(
+                    f'token_dict values must be strings, got {type(value).__name__}')
+
+    def _check_token_dest(self, token_dest: QtWidgets.QLineEdit) -> None:
+        """Validate token_dest parameter.
+
+        Args:
+            token_dest: LineEdit widget to validate.
+
+        Raises:
+            ValueError: If token_dest is None.
+        """
+        if token_dest is None:
+            raise ValueError('token_dest cannot be None')
+
+    def _check_button_dimensions(
+            self, button_width: int, button_max_width: int) -> None:
+        """Validate button dimension parameters.
+
+        Args:
+            button_width: Minimum button width to validate.
+            button_max_width: Maximum button width to validate.
+
+        Raises:
+            ValueError: If dimensions are invalid (non-positive or
+                max_width < width).
+        """
+        if button_width <= 0:
+            raise ValueError(
+                f'button_width must be positive, got {button_width}')
+        if button_max_width <= 0:
+            raise ValueError(
+                f'button_max_width must be positive, got {button_max_width}')
+        if button_max_width < button_width:
+            raise ValueError(
+                f'button_max_width ({button_max_width}) must be >= '
+                f'button_width ({button_width})')
 
     def init_button(self) -> None:
         """Initialize the button."""
