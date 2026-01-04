@@ -1193,15 +1193,17 @@ class FlameTableWidget(QtWidgets.QTableWidget):
             column header names as keys and cell values as values. All values
             are strings (empty string if cell is None).
         """
+        result = []
         selected_rows = self.selectionModel().selectedRows()
-        if not selected_rows:
-            return []
 
-        return [
-            self._get_row_dict(row.row())
-            for row in selected_rows
-            if not self.isRowHidden(row.row())
-        ]
+        if not selected_rows:
+            return result
+
+        for row_index_model in selected_rows:
+            row_index = row_index_model.row()
+            if not self.isRowHidden(row_index):
+                result.append(self._get_row_dict(row_index))
+        return result
 
 
 class Preset:
