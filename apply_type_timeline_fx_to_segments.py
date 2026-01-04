@@ -2725,7 +2725,7 @@ class FindSegmentApplyType:
         # Reload presets button
         self._settings['store'].load()
         self._windows['main'].presets = self._settings['store'].preset_names
-        if self._windows['main'].presets[0]:
+        if self._windows['main'].presets:
             self._windows['main'].preset = self._windows['main'].presets[0]
         else:
             self._windows['main'].preset = ''
