@@ -1771,7 +1771,32 @@ class SavePresetWindow(QtWidgets.QDialog):
 
 
 class MainWindow(QtWidgets.QWidget):
-    """A view class for the main window."""
+    """Main application window for FindSegmentApplyType.
+
+    This class provides the primary interface for the application, including:
+    - Preset selection and management (save/delete)
+    - Path and pattern input fields for file generation
+    - Segment filtering
+    - Token insertion for pattern templates
+    - Segments table display
+    - OK/Cancel action buttons
+
+    The window uses Qt signals to communicate user interactions to the
+    controller class (FindSegmentApplyType), following a view-controller
+    pattern.
+
+    Attributes:
+        segments_table: FlameTableWidget instance with segment information.
+        signal_preset: Emitted when preset selection changes.
+        signal_save: Emitted when Save preset button is clicked.
+        signal_delete: Emitted when Delete preset button is clicked.
+        signal_path: Emitted when path line edit text changes.
+        signal_pattern: Emitted when pattern line edit text changes.
+        signal_find: Emitted when find line edit text changes.
+        signal_find_btn: Emitted when Find Segment button is toggled.
+        signal_ok: Emitted when OK button is clicked.
+        signal_cancel: Emitted when Cancel button is clicked.
+    """
     signal_preset = QtCore.Signal()
     signal_save = QtCore.Signal()
     signal_delete = QtCore.Signal()
@@ -1783,7 +1808,16 @@ class MainWindow(QtWidgets.QWidget):
     signal_cancel = QtCore.Signal()
 
     def __init__(self, parent_widget: Optional[QtWidgets.QWidget] = None) -> None:
-        """Initialize the instance."""
+        """Initialize the main window instance.
+
+        Args:
+            parent_widget: Optional parent Qt widget.
+
+        Note:
+            PySide can behave unexpectedly when a parent widget is not
+            provided. For example, the MainWindow could get lost behind the
+            Flame app window.
+        """
         super().__init__(parent=parent_widget)
         self._labels = {}
         self._line_edits = {}
@@ -1793,13 +1827,13 @@ class MainWindow(QtWidgets.QWidget):
         self._init_window()
 
     def _init_labels(self) -> None:
-        """Initialize all labels used in the window."""
+        """Initialize all label widgets used in the window."""
         self._labels['preset'] = FlameLabel('Preset')
         self._labels['path'] = FlameLabel('Path')
         self._labels['pattern'] = FlameLabel('Pattern')
 
     def _init_line_edits(self) -> None:
-        """Initialize all line edits used in the window."""
+        """Initialize all line edit widgets used in the window."""
         self._line_edits['path'] = FlameLineEditFileBrowse('dir', self)
         self._line_edits['path'].textChanged.connect(self.signal_path.emit)
 
@@ -1810,7 +1844,7 @@ class MainWindow(QtWidgets.QWidget):
         self._line_edits['find'].textChanged.connect(self.signal_find.emit)
 
     def _init_buttons(self) -> None:
-        """Initialize all buttons used in the window."""
+        """Initialize all button widgets used in the window."""
         self._buttons['preset'] = FlamePushButtonMenu(
             '',
             [],
@@ -1840,7 +1874,19 @@ class MainWindow(QtWidgets.QWidget):
         self._buttons['cancel'] = FlameButton('Cancel', self.signal_cancel.emit)
 
     def _init_tables(self) -> None:
-        """Initialize all tables used in the window."""
+        """Initialize the segments table widget.
+
+        Creates a FlameTableWidget with columns for displaying segment
+        information:
+        - Segment #: Sequential number for each segment
+        - Sequence: Name of the parent sequence
+        - Segment: Name of the segment
+        - Record In: Timecode for segment start
+        - Record Out: Timecode for segment end
+        - Filename: Generated filepath for the Type TimelineFX setup file
+
+        The table is not editable by the user.
+        """
         table_columns = [
             'Segment #',
             'Sequence',
@@ -1853,7 +1899,7 @@ class MainWindow(QtWidgets.QWidget):
         self.segments_table.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
 
     def _init_layouts(self) -> None:
-        """Initialize all layouts used in the window."""
+        """Initialize and configure all layout managers for the window."""
         self._layouts['grid'] = QtWidgets.QGridLayout()
         self._layouts['grid'].setHorizontalSpacing(10)
         self._layouts['grid'].setVerticalSpacing(10)
@@ -1887,7 +1933,14 @@ class MainWindow(QtWidgets.QWidget):
         self._layouts['vbox'].addLayout(self._layouts['hbox2'])
 
     def _init_window(self) -> None:
-        """Create the pyside objects and layout the window."""
+        """Build and configure the complete window interface.
+
+        Sets window properties (size, style, title, flags), initializes all
+        widgets (labels, line edits, buttons, tables), arranges them in layouts,
+        sets the main layout, and centers the window on screen.
+
+        This method is called during initialization to set up the entire GUI.
+        """
         self.setMinimumSize(1400, 740)
         self.setStyleSheet('background-color: #272727')
         self.setWindowTitle(TITLE_VERSION)
@@ -1924,7 +1977,12 @@ class MainWindow(QtWidgets.QWidget):
 
     @property
     def preset(self) -> str:
-        """Get or set the currently selected preset name."""
+        """Get or set the currently selected preset name.
+
+        Returns:
+            String of the currently selected preset name.  Returns empty string
+            if no preset is selected.
+        """
         return self._buttons['preset'].text()
 
     @preset.setter
@@ -1933,7 +1991,12 @@ class MainWindow(QtWidgets.QWidget):
 
     @property
     def presets(self) -> list[str]:
-        """Get or set a list of the available preset names."""
+        """Get or set the list of available preset names.
+
+        Returns:
+            List of preset name strings currently available in the preset
+            dropdown menu. Returns empty list if no presets are available.
+        """
         return [action.text() for action in self._buttons['preset'].actions()]
 
     @presets.setter
@@ -1942,7 +2005,11 @@ class MainWindow(QtWidgets.QWidget):
 
     @property
     def path(self) -> str:
-        """Get or set a string for the find terms."""
+        """Get or set the current path value.
+
+        Returns:
+            The directory path string entered in the path line edit field.
+        """
         return self._line_edits['path'].text()
 
     @path.setter
@@ -1951,7 +2018,12 @@ class MainWindow(QtWidgets.QWidget):
 
     @property
     def pattern(self) -> str:
-        """Get or set a string for the find terms."""
+        """Get or set the current pattern value.
+
+        Returns:
+            The filename pattern template string entered in the pattern line
+            edit field.
+        """
         return self._line_edits['pattern'].text()
 
     @pattern.setter
@@ -1960,7 +2032,12 @@ class MainWindow(QtWidgets.QWidget):
 
     @property
     def find(self) -> str:
-        """Get or set a string for the find terms."""
+        """Get or set the current find filter text.
+
+        Returns:
+            The search string entered in the find line edit field, used to
+            filter segments by name.
+        """
         return self._line_edits['find'].text()
 
     @find.setter
@@ -1969,7 +2046,12 @@ class MainWindow(QtWidgets.QWidget):
 
     @property
     def find_btn_enabled(self) -> bool:
-        """Get or set a bool for enabled state of the Find button."""
+        """Get or set the enabled/checked state of the Find Segment button.
+
+        Returns:
+            True if the Find Segment button is checked (filtering enabled),
+            False otherwise.
+        """
         return self._buttons['find_segment'].isChecked()
 
     @find_btn_enabled.setter
@@ -1978,21 +2060,32 @@ class MainWindow(QtWidgets.QWidget):
 
     @property
     def find_enabled(self) -> bool:
-        """Get or set a bool for enabled state of the Find line edit."""
+        """Get or set the enabled state of the Find line edit widget.
+
+        Returns:
+            True if the find line edit is enabled (user can type), False if
+            it is disabled (grayed out).
+        """
         return self._line_edits['find'].isEnabled()
+
+    @find_enabled.setter
+    def find_enabled(self, boolean: bool) -> None:
+        self._line_edits['find'].setEnabled(boolean)
 
     @property
     def tokens(self) -> dict[str, str]:
-        """Get or set a dictionary of tokens available."""
+        """Get or set the dictionary of available tokens.
+
+        Returns:
+            Dictionary mapping token display names to token pattern strings
+            (e.g., {'Day': '<DD>', 'Project': '<project>'}). These tokens
+            can be inserted into the pattern field via the token button menu.
+        """
         return self._buttons['tokens'].token_dict
 
     @tokens.setter
     def tokens(self, tokens_dict: dict[str, str]) -> None:
         self._buttons['tokens'].init_menu(tokens_dict)
-
-    @find_enabled.setter
-    def find_enabled(self, boolean: bool) -> None:
-        self._line_edits['find'].setEnabled(boolean)
 
 
 class FindSegmentApplyType:
