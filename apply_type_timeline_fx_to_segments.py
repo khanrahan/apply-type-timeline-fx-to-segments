@@ -847,14 +847,23 @@ class FlameTokenPushButton(QtWidgets.QPushButton):
         token_push_button = FlameTokenPushButton('Add Token', token_dict, token_dest)
     """
 
+    # Type hints for instance attributes
+    button_name: str
+    token_dict: dict[str, str]
+    token_dest: QtWidgets.QLineEdit
+    button_width: int
+    button_max_width: int
+    sort: bool
+    token_menu: QtWidgets.QMenu
+
     def __init__(
             self,
-            button_name: str,
-            token_dict: dict[str, str],
-            token_dest: QtWidgets.QLineEdit,
-            button_width: int = 110,
-            button_max_width: int = 300,
-            sort: bool = False
+            button_name,
+            token_dict,
+            token_dest,
+            button_width=110,
+            button_max_width=300,
+            sort=False
     ) -> None:
         """Initialize the FlameTokenPushButton instance.
 
