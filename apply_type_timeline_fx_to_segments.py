@@ -1203,7 +1203,7 @@ class SettingsStore:
         version = Etree.SubElement(name, self.ELEMENT_VERSION)
         version.text = VERSION
 
-        presets = Etree.SubElement(version, self.ELEMENT_PRESETS)
+        _presets = Etree.SubElement(version, self.ELEMENT_PRESETS)
         self.tree = Etree.ElementTree(settings)
 
     def _get_settings_root(self) -> None:
