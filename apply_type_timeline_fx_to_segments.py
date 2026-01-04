@@ -1047,12 +1047,18 @@ class FlameTableWidget(QtWidgets.QTableWidget):
             item: Text content for the cell.
 
         Raises:
-            ValueError: If column name is not found when using string.
+            ValueError: If column name is not found when using string, or if
+                column index is out of range.
         """
         if row + 1 > self.rowCount():
             self.insertRow(row)
 
         column_index = self._get_column(column)
+        if column_index < 0 or column_index >= self.columnCount():
+            raise ValueError(
+                f'Column index {column_index} is out of range. '
+                f'Valid range: 0 to {self.columnCount() - 1}'
+            )
         self.setItem(row, column_index, QtWidgets.QTableWidgetItem(item))
 
     def get_item(
