@@ -1692,13 +1692,41 @@ class TokenStore:
 
 
 class SavePresetWindow(QtWidgets.QDialog):
-    """View to confirm name of preset before saving."""
+    """Dialog window for saving presets with a name.
+
+    This dialog provides a simple interface for users to enter a name when
+    saving a preset configuration. It displays a text input field for the
+    preset name and Save/Cancel buttons.
+
+    The dialog is modal, meaning it blocks interaction with the parent window
+    until the user either accepts (Save) or rejects (Cancel) the dialog.
+
+    Usage:
+        The dialog should be shown using exec() or exec_(). After the dialog
+        closes, check the return value:
+        - QDialog.Accepted: User clicked Save
+        - QDialog.Rejected: User clicked Cancel
+
+        Access the entered name via the `name` property.
+
+    Example:
+        >>> window = SavePresetWindow(parent_widget)
+        >>> window.name = 'Default Preset'  # Pre-fill the name
+        >>> if window.exec() == QtWidgets.QDialog.Accepted:
+        ...     preset_name = window.name
+        ...     # Save the preset with this name
+    """
 
     def __init__(self, parent: Optional[QtWidgets.QWidget]) -> None:
-        """Initialize the instance.
+        """Initialize the save preset dialog window.
 
         Args:
-            parent: Pyside object to make this window a child of.
+            parent: Optional parent Qt widget.
+
+        Note:
+            PySide can behave unexpectedly when a parent widget is not
+            provided. For example, the MainWindow could get lost behind the
+            Flame app window.
         """
         super().__init__(parent)
         self.dimensions = {'x': 500, 'y': 100}
