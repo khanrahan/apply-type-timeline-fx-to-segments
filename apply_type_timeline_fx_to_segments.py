@@ -895,10 +895,8 @@ class FlameTokenPushButton(QtWidgets.QPushButton):
     def init_menu(self, token_dict: dict[str, str]) -> None:
         """Create the dropdown menu of tokens."""
         def insert_token(token: str) -> None:
-            for key, value in token_dict.items():
-                if key == token:
-                    token_name = value
-                    self.token_dest.insert(token_name)
+            if token in token_dict:
+                self.token_dest.insert(token_dict[token])
 
         self.token_menu = QtWidgets.QMenu(self)
         self.token_menu.setFocusPolicy(QtCore.Qt.NoFocus)
