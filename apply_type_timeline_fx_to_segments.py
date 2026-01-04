@@ -940,6 +940,9 @@ class FlameTableWidget(QtWidgets.QTableWidget):
 
         self._check_column_headers(column_headers)
         self._column_headers = column_headers
+        self._column_headers_map = {
+            name: index for index, name in enumerate(column_headers)
+        }
         self._init_table_properties()
         self._init_table_stylesheet()
         self._init_headers()
@@ -1027,13 +1030,12 @@ class FlameTableWidget(QtWidgets.QTableWidget):
         Raises:
             ValueError: If column name is not found.
         """
-        try:
-            return self._column_headers.index(column_name)
-        except ValueError as error:
+        if column_name not in self._column_headers_map:
             raise ValueError(
                 f'Column "{column_name}" not found. '
                 f'Available columns: {", ".join(self._column_headers)}'
-            ) from error
+            )
+        return self._column_headers_map[column_name]
 
     def _get_column(self, column: Union[int, str]) -> int:
         """Resolve column identifier to column index.
