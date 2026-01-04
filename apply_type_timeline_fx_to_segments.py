@@ -1016,12 +1016,34 @@ class FlameTokenPushButton(QtWidgets.QPushButton):
                 background-color: rgb(71, 71, 71);
                 border: 10px solid rgb(71, 71, 71)}""")
 
+    def _insert_token(self, token: str) -> None:
+        """Insert token value into token_dest LineEdit.
+
+        If token is found in token_dict, inserts the corresponding value
+        into token_dest at the current cursor position.
+
+        Args:
+            token: Token name (key) to look up in self.token_dict.
+
+        Raises:
+            AttributeError: If token_dest has been deleted or is invalid.
+            RuntimeError: If token_dest.insert() fails due to runtime error.
+        """
+        if token in self.token_dict:
+            try:
+                self.token_dest.insert(self.token_dict[token])
+            except AttributeError as error:
+                raise AttributeError(
+                    f'Cannot insert token "{token}": token_dest LineEdit widget '
+                     'has been deleted or is invalid') from error
+            except RuntimeError as error:
+                raise RuntimeError(
+                    f'Cannot insert token "{token}": token_dest.insert() '
+                     'failed due to runtime error') from error
+
     def init_menu(self, token_dict: dict[str, str]) -> None:
         """Create the dropdown menu of tokens."""
-        def insert_token(token: str) -> None:
-            if token in token_dict:
-                self.token_dest.insert(token_dict[token])
-
+        self.token_dict = token_dict
         self.token_menu = QtWidgets.QMenu(self)
         self.token_menu.setFocusPolicy(QtCore.Qt.NoFocus)
         self.token_menu.setStyleSheet("""
@@ -1035,12 +1057,12 @@ class FlameTokenPushButton(QtWidgets.QPushButton):
         self.setMenu(self.token_menu)
 
         if self.sort:
-            tokens = sorted(token_dict.items(), key=self._get_token_names_sorted)
+            tokens = sorted(self.token_dict.items(), key=self._get_token_names_sorted)
         else:
-            tokens = list(token_dict.items())
+            tokens = list(self.token_dict.items())
 
         for name, _token in tokens:
-            self.token_menu.addAction(name, partial(insert_token, name))
+            self.token_menu.addAction(name, partial(self._insert_token, name))
 
 
 class FlameTableWidget(QtWidgets.QTableWidget):
