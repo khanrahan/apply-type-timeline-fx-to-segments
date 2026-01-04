@@ -962,6 +962,21 @@ class FlameTokenPushButton(QtWidgets.QPushButton):
                 f'button_max_width ({button_max_width}) must be >= '
                 f'button_width ({button_width})')
 
+    def _get_token_names_sorted(self, item: tuple[str, str]) -> tuple[str, bool]:
+        """Get sorted keys for token items.
+
+        Sorts tokens case-insensitively first, then by case (lowercase
+        precedes uppercase). For example: aa, AA, bb, BB, cc, CC.
+
+        Args:
+            item: Tuple of (token_name, token_value).
+
+        Returns:
+            Tuple of (uppercase_name, is_uppercase) for sorting.
+        """
+        name, _ = item
+        return (name.upper(), name.isupper())
+
     def init_button(self) -> None:
         """Initialize the button."""
         self.setText(self.button_name)
@@ -1007,10 +1022,7 @@ class FlameTokenPushButton(QtWidgets.QPushButton):
         self.setMenu(self.token_menu)
 
         if self.sort:
-            # Sort by key. Lowercase precedes uppercase, before moving to next
-            # letter.  For example...  aa, AA, bb, BB, cc, CC.
-            tokens = sorted(token_dict.items(), key=lambda item: (item[0].upper(),
-                            item[0].isupper()))
+            tokens = sorted(token_dict.items(), key=self._get_token_names_sorted)
         else:
             tokens = list(token_dict.items())
 
