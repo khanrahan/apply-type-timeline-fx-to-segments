@@ -2025,7 +2025,10 @@ class MainWindow(QtWidgets.QWidget):
             List of preset name strings currently available in the preset
             dropdown menu. Returns empty list if no presets are available.
         """
-        return [action.text() for action in self._buttons['preset'].actions()]
+        return [
+            action.text() for action in
+            self._buttons['preset'].pushbutton_menu.actions()
+        ]
 
     @presets.setter
     def presets(self, presets: list[str]) -> None:
