@@ -883,16 +883,20 @@ class FlameTokenPushButton(QtWidgets.QPushButton):
         """
         super().__init__()
 
+        # Validate parameters
         self._check_token_dict(token_dict)
         self._check_token_dest(token_dest)
         self._check_button_dimensions(button_width, button_max_width)
 
+        # Store instance variables
         self.button_name = button_name
         self.token_dict = token_dict
         self.token_dest = token_dest
         self.button_width = button_width
         self.button_max_width = button_max_width
         self.sort = sort
+
+        # Initialize UI components
         self.init_button()
         self.init_menu(self.token_dict)
 
