@@ -993,11 +993,30 @@ class FlameTableWidget(QtWidgets.QTableWidget):
         """
         try:
             return self._column_headers.index(column_name)
-        except ValueError as exc:
+        except ValueError as error:
             raise ValueError(
                 f'Column "{column_name}" not found. '
                 f'Available columns: {", ".join(self._column_headers)}'
-            ) from exc
+            ) from error
+
+    def _get_column(self, column: Union[int, str]) -> int:
+        """Resolve column identifier to column index.
+
+        Converts a column name string to its index, or returns the column
+        index directly if an integer is provided.
+
+        Args:
+            column: Column index (0-based) or column name string.
+
+        Returns:
+            Column index (0-based).
+
+        Raises:
+            ValueError: If column name is not found when using string.
+        """
+        return (
+            self.get_column_index(column) if isinstance(column, str) else column
+        )
 
     def add_item(
         self, row: int, column: Union[int, str], item: str
@@ -1015,9 +1034,7 @@ class FlameTableWidget(QtWidgets.QTableWidget):
         if row + 1 > self.rowCount():
             self.insertRow(row)
 
-        column_index = (
-            self.get_column_index(column) if isinstance(column, str) else column
-        )
+        column_index = self._get_column(column)
         self.setItem(row, column_index, QtWidgets.QTableWidgetItem(item))
 
     def get_item(
@@ -1035,9 +1052,7 @@ class FlameTableWidget(QtWidgets.QTableWidget):
         Raises:
             ValueError: If column name is not found when using string.
         """
-        column_index = (
-            self.get_column_index(column) if isinstance(column, str) else column
-        )
+        column_index = self._get_column(column)
         return self.item(row, column_index)
 
     def _get_row_dict(self, row: int) -> dict[str, Any]:
