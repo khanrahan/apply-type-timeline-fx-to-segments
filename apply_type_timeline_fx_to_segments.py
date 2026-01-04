@@ -1101,7 +1101,7 @@ class FlameTableWidget(QtWidgets.QTableWidget):
         column_index = self._get_column(column)
         return self.item(row, column_index)
 
-    def _get_row_dict(self, row: int) -> dict[str, Any]:
+    def _get_row_dict(self, row: int) -> dict[str, str]:
         """Get a single row's data as a dictionary.
 
         Args:
@@ -1109,6 +1109,7 @@ class FlameTableWidget(QtWidgets.QTableWidget):
 
         Returns:
             Dictionary with column headers as keys and cell values as values.
+            All values are strings (empty string if cell is None).
         """
         return {
             self._column_headers[col]: (
@@ -1119,12 +1120,13 @@ class FlameTableWidget(QtWidgets.QTableWidget):
             for col in range(self.columnCount())
         }
 
-    def get_selected_rows(self) -> list[dict[str, Any]]:
+    def get_selected_rows(self) -> list[dict[str, str]]:
         """Get data from selected visible rows as dictionaries.
 
         Returns:
             List of dictionaries, one per selected row. Each dictionary uses
-            column header names as keys and cell values as values.
+            column header names as keys and cell values as values. All values
+            are strings (empty string if cell is None).
         """
         selected_rows = self.selectionModel().selectedRows()
         if not selected_rows:
