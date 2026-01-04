@@ -919,8 +919,8 @@ class FlameTokenPushButton(QtWidgets.QPushButton):
         self.sort = sort
 
         # Initialize UI components
-        self.init_button()
-        self.init_menu(self.token_dict)
+        self._init_button()
+        self.populate_menu(self.token_dict)
 
     def _check_token_dict(self, token_dict: dict[str, str]) -> None:
         """Validate token_dict parameter.
@@ -990,7 +990,7 @@ class FlameTokenPushButton(QtWidgets.QPushButton):
         name, _ = item
         return (name.upper(), name.isupper())
 
-    def init_button(self) -> None:
+    def _init_button(self) -> None:
         """Initialize the button."""
         self.setText(self.button_name)
         self.setMinimumHeight(28)
@@ -1041,7 +1041,7 @@ class FlameTokenPushButton(QtWidgets.QPushButton):
                     f'Cannot insert token "{token}": token_dest.insert() '
                      'failed due to runtime error') from error
 
-    def init_menu(self, token_dict: dict[str, str]) -> None:
+    def populate_menu(self, token_dict: dict[str, str]) -> None:
         """Create the dropdown menu of tokens."""
         self.token_dict = token_dict
         self.token_menu = QtWidgets.QMenu(self)
@@ -2386,7 +2386,7 @@ class MainWindow(QtWidgets.QWidget):
 
     @tokens.setter
     def tokens(self, tokens_dict: dict[str, str]) -> None:
-        self._buttons['tokens'].init_menu(tokens_dict)
+        self._buttons['tokens'].populate_menu(tokens_dict)
 
 
 class FindSegmentApplyType:
