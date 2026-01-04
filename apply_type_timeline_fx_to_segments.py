@@ -939,12 +939,25 @@ class FlameTableWidget(QtWidgets.QTableWidget):
         super().__init__()
 
         self._column_headers = column_headers
+        self._init_table_properties()
+        self._init_table_stylesheet()
+        self._init_headers()
+
+    def _init_table_properties(self) -> None:
+        """Initialize basic table widget properties.
+
+        Sets up size, column count, sorting, selection behavior, and
+        header labels.
+        """
         self.setMinimumSize(500, 250)
-        self.setColumnCount(len(column_headers))
+        self.setColumnCount(len(self._column_headers))
         self.setAlternatingRowColors(True)
         self.setSortingEnabled(True)
         self.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
-        self.setHorizontalHeaderLabels(column_headers)
+        self.setHorizontalHeaderLabels(self._column_headers)
+
+    def _init_table_stylesheet(self) -> None:
+        """Initialize all stylesheets for the table widget."""
         self.setStyleSheet("""
             QTableWidget {
                 background-color: rgb(33, 33, 33);
@@ -962,6 +975,11 @@ class FlameTableWidget(QtWidgets.QTableWidget):
                 color: black;
                 font: 14px 'Discreet'}""")
 
+    def _init_headers(self) -> None:
+        """Initialize horizontal and vertical headers.
+
+        Sets up header properties, stylesheets, and visibility.
+        """
         self.header_horiz = self.horizontalHeader()
         self.header_horiz.setDefaultAlignment(QtCore.Qt.AlignLeft)
         self.header_horiz.setStyleSheet("""
