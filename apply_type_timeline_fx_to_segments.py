@@ -918,8 +918,7 @@ class FlameTokenPushButton(QtWidgets.QPushButton):
         else:
             tokens = list(token_dict.items())
 
-        for name, token in tokens:
-            del token
+        for name, _token in tokens:
             self.token_menu.addAction(name, partial(insert_token, name))
 
 
