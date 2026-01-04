@@ -2019,7 +2019,7 @@ class MainWindow(QtWidgets.QWidget):
 
     @property
     def presets(self) -> list[str]:
-        """Get or set the list of available preset names.
+        """Get or set a list of available preset names.
 
         Returns:
             List of preset name strings currently available in the preset
