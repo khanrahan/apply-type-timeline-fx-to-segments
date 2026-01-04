@@ -832,19 +832,32 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
 
 
 class FlameTokenPushButton(QtWidgets.QPushButton):
-    """Custom Qt Flame Token Push Button Widget v2.2
+    """Custom Flame Token Push Button Widget.
 
-    button_name: Text displayed on button [str]
-    token_dict: Dictionary defining tokens. {'Token Name': '<Token>'} [dict]
-    token_dest: LineEdit that token will be applied to [object]
-    button_width: (optional) default is 150 [int]
-    button_max_width: (optional) default is 300 [int]
-    sort: (optional) sort the tokens before displaying [bool]
+    A custom push button widget with Flame-style theming that displays a
+    dropdown menu of tokens. When a token is selected from the menu, it is
+    inserted into the specified LineEdit widget at the current cursor
+    position.
 
-    Usage:
+    Examples:
+        Basic usage:
+            >>> token_dict = {
+            ...     'Project Name': '<project>',
+            ...     'Shot Name': '<shot>',
+            ...     'User Name': '<user>'
+            ... }
+            >>> line_edit = QtWidgets.QLineEdit()
+            >>> button = FlameTokenPushButton(
+            ...     'Add Token', token_dict, line_edit)
 
-        token_dict = {'Token 1': '<Token1>', 'Token2': '<Token2>'}
-        token_push_button = FlameTokenPushButton('Add Token', token_dict, token_dest)
+        With sorting enabled:
+            >>> button = FlameTokenPushButton(
+            ...     'Add Token', token_dict, line_edit, sort=True)
+
+        Custom button dimensions:
+            >>> button = FlameTokenPushButton(
+            ...     'Add Token', token_dict, line_edit,
+            ...     button_width=150, button_max_width=400)
     """
 
     # Type hints for instance attributes
