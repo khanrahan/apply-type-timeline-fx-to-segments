@@ -1298,6 +1298,7 @@ class SettingsStore:
 
         Sorts all preset elements in-place based on their 'name' attribute.
         The sorting is case-sensitive and uses the default string comparison.
+        Presets without a name attribute are sorted as empty strings.
 
         Note:
             This modifies the XML tree structure directly. Changes are not
@@ -1305,7 +1306,7 @@ class SettingsStore:
         """
         self._presets[:] = sorted(
             self._presets,
-            key=lambda preset: preset.get(self.PRESET_TAG_NAME)
+            key=lambda preset: preset.get(self.PRESET_TAG_NAME, '')
         )
 
     def add_preset(self, **kwargs: Any) -> None:
