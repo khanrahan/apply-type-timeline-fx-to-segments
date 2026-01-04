@@ -1058,11 +1058,11 @@ class FlameTokenPushButton(QtWidgets.QPushButton):
 
         if self.sort:
             tokens = sorted(self.token_dict.items(), key=self._get_token_names_sorted)
+            for name, _token in tokens:
+                self.token_menu.addAction(name, partial(self._insert_token, name))
         else:
-            tokens = list(self.token_dict.items())
-
-        for name, _token in tokens:
-            self.token_menu.addAction(name, partial(self._insert_token, name))
+            for name, _token in self.token_dict.items():
+                self.token_menu.addAction(name, partial(self._insert_token, name))
 
 
 class FlameTableWidget(QtWidgets.QTableWidget):
