@@ -1117,7 +1117,7 @@ class FlameTableWidget(QtWidgets.QTableWidget):
             for col in range(self.columnCount())
         }
 
-    def get_selected_row_text(self) -> list[dict[str, Any]]:
+    def get_selected_rows(self) -> list[dict[str, Any]]:
         """Get data from selected visible rows as dictionaries.
 
         Returns:
@@ -2674,7 +2674,7 @@ class FindSegmentApplyType:
         Type TimelineFX setup from the generated filepath. Updates progress and
         handles cancellation.  Prints completion or cancellation message.
         """
-        row_data = self._windows['main'].segments_table.get_selected_row_text()
+        row_data = self._windows['main'].segments_table.get_selected_rows()
         self._windows['progress'] = FlameProgressWindow('Progress', len(row_data))
 
         for index, row in enumerate(row_data):
@@ -2792,7 +2792,7 @@ class FindSegmentApplyType:
 
     def ok_button(self) -> None:
         """OK button press."""
-        if not self._windows['main'].segments_table.get_selected_row_text():
+        if not self._windows['main'].segments_table.get_selected_rows():
             FlameMessageWindow(
                 'No Segments Selected', 'error',
                 'Please select at least one row/segment to proceed.')
