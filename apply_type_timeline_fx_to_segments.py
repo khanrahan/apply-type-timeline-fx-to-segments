@@ -1047,9 +1047,11 @@ class FlameTableWidget(QtWidgets.QTableWidget):
             item: Text content for the cell.
 
         Raises:
-            ValueError: If column name is not found when using string, or if
-                column index is out of range.
+            ValueError: If row index is negative, column name is not found when
+                using string, or if column index is out of range.
         """
+        if row < 0:
+            raise ValueError(f'Row index must be non-negative, got {row}')
         if row + 1 > self.rowCount():
             self.insertRow(row)
 
