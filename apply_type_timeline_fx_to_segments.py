@@ -926,16 +926,81 @@ class FlameTokenPushButton(QtWidgets.QPushButton):
 
 
 class FlameTableWidget(QtWidgets.QTableWidget):
-    """Custom Qt Widget Flame Table Widget v1.0.0
+    """Custom Qt Widget Flame Table Widget.
 
-    Attributes:
-        column_headers: list of headers for the table
+    A custom table widget with Flame-style theming and enhanced functionality
+    for working with tabular data. Provides convenient methods for
+    adding/retrieving items by column name or index, and includes built-in
+    sorting and row selection.
+
+    Key Features:
+        - Flame-themed styling with dark background and custom colors
+        - Column access by name (string) or index (integer)
+        - Automatic sorting enabled by default
+        - Row-based selection behavior
+        - Alternating row colors for better readability
+        - Efficient O(1) column name lookups
+        - Input validation for column headers and indices
 
     Usage:
-        flame_table = FlameTableWidget(['header1', 'header2'])
+        Basic initialization:
+            >>> table = FlameTableWidget(['Name', 'Age', 'City'])
+            >>> table.add_item(0, 'Name', 'John')
+            >>> table.add_item(0, 'Age', '30')
+            >>> table.add_item(0, 'City', 'New York')
+
+        Accessing items by column name:
+            >>> table.add_item(1, 'Name', 'Jane')  # Using column name
+            >>> item = table.get_item(0, 'Name')   # Get by column name
+
+        Accessing items by column index:
+            >>> table.add_item(2, 0, 'Bob')        # Using column index
+            >>> item = table.get_item(1, 0)        # Get by column index
+
+        Getting selected rows:
+            >>> selected = table.get_selected_rows()
+            >>> # Returns: [{'Name': 'John', 'Age': '30', ...]
+
+    Note:
+        - Column headers must be unique, non-empty strings
+        - Row and column indices are 0-based
+        - All cell values are stored as strings
+        - Vertical header is hidden by default
     """
 
     def __init__(self, column_headers: list[str]) -> None:
+        """Initialize the FlameTableWidget instance.
+
+        Sets up the table widget with the specified column headers, validates
+        the input, initializes table properties, applies Flame-themed styling,
+        and configures headers.
+
+        Args:
+            column_headers: List of column header names. Must be non-empty,
+                contain no duplicates, and all elements must be non-empty
+                strings. The order of headers determines the column order in
+                the table.
+
+        Raises:
+            ValueError: If column_headers is empty, contains duplicates, or
+                contains non-empty strings.
+
+        Attributes:
+            _column_headers (list[str]): List of column header names in order.
+                Maintains the original order of columns as specified during
+                initialization. Used for column ordering and header labels.
+
+            _column_headers_map (dict[str, int]): Dictionary mapping column
+                header names to their zero-based indices. Provides O(1) lookup
+                performance for column name to index conversion. Created during
+                initialization from _column_headers.
+
+            _header_horiz (QHeaderView): Horizontal header widget. Configured
+                with left alignment and custom Flame-themed styling.
+
+            _header_vert (QHeaderView): Vertical header widget. Hidden by
+                default and configured with custom styling.
+        """
         super().__init__()
 
         self._check_column_headers(column_headers)
@@ -1001,19 +1066,19 @@ class FlameTableWidget(QtWidgets.QTableWidget):
 
         Sets up header properties, stylesheets, and visibility.
         """
-        self.header_horiz = self.horizontalHeader()
-        self.header_horiz.setDefaultAlignment(QtCore.Qt.AlignLeft)
-        self.header_horiz.setStyleSheet("""
+        self._header_horiz = self.horizontalHeader()
+        self._header_horiz.setDefaultAlignment(QtCore.Qt.AlignLeft)
+        self._header_horiz.setStyleSheet("""
             ::section {
                 border: 0px;
                 color: rgb(177, 177, 177);
                 background-color: rgb(19, 21, 23);
                 padding: 3px 3px 0px 8px}""")
 
-        self.header_vert = self.verticalHeader()
-        self.header_vert.setDefaultSectionSize(24)
-        self.header_vert.setVisible(False)
-        self.header_vert.setStyleSheet("""
+        self._header_vert = self.verticalHeader()
+        self._header_vert.setDefaultSectionSize(24)
+        self._header_vert.setVisible(False)
+        self._header_vert.setStyleSheet("""
             ::section {
                 border: 0px;
                 padding: 0px}""")
