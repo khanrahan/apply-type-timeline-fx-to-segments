@@ -3168,7 +3168,6 @@ class FindSegmentApplyType:
             self._windows['main'].preset = self._windows['main'].presets[0]
         else:
             self._windows['main'].preset = ''
-        self._preset_update()
 
     def ok_button(self) -> None:
         """OK button press."""
