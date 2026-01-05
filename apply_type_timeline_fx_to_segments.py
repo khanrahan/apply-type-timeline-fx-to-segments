@@ -847,14 +847,26 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
         Raises:
             TypeError: If menu_options is not a list or contains
                 non-string elements.
+            RuntimeError: If menu operations fail (e.g., menu widget is
+                invalid or deleted).
         """
         self._check_menu_options(menu_options)
         self.menu_options = menu_options
-        self.pushbutton_menu.clear()
+
+        try:
+            self.pushbutton_menu.clear()
+        except (AttributeError, RuntimeError) as error:
+            raise RuntimeError(
+                'Cannot clear menu: menu widget is invalid or deleted') from error
 
         for option in menu_options:
-            self.pushbutton_menu.addAction(
-                option, partial(self._menu_change, option, self.menu_action))
+            try:
+                self.pushbutton_menu.addAction(
+                    option, partial(self._menu_change, option, self.menu_action))
+            except (AttributeError, RuntimeError) as error:
+                raise RuntimeError(
+                    f'Cannot add menu action for "{option}": menu widget is '
+                    f'invalid or deleted') from error
 
     def _check_menu_options(self, menu_options: list[str]) -> None:
         """Validate menu_options parameter.
