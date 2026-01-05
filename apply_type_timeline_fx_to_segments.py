@@ -659,10 +659,8 @@ class FlamePushButton(QtWidgets.QPushButton):
             name: str,
             checked: bool,
             callback: Callable[[], None],
-            *args: Any,
-            **kwargs: Any
     ) -> None:
-        super().__init__(*args, **kwargs)
+        super().__init__()
 
         self.setText(name)
         self.setCheckable(True)
