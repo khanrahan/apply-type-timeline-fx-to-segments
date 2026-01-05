@@ -795,13 +795,9 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
                 border: 10px solid rgb(71, 71, 71)}""")
 
         # Menu
-        def match_width():
-            """Match menu width to the parent push button width."""
-            self.pushbutton_menu.setMinimumWidth(self.size().width())
-
         self.pushbutton_menu = QtWidgets.QMenu(self)
         self.pushbutton_menu.setFocusPolicy(QtCore.Qt.NoFocus)
-        self.pushbutton_menu.aboutToShow.connect(match_width)
+        self.pushbutton_menu.aboutToShow.connect(self._menu_match_width)
         self.pushbutton_menu.setStyleSheet("""
             QMenu {
                 color: rgb(154, 154, 154);
@@ -825,6 +821,10 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
 
         if menu_action:
             menu_action()
+
+    def _menu_match_width(self) -> None:
+        """Match menu width to the parent push button width."""
+        self.pushbutton_menu.setMinimumWidth(self.size().width())
 
     def populate_menu(self, options: list[str]) -> None:
         """Empty the menu then reassemble the options."""
