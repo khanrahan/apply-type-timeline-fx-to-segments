@@ -657,7 +657,6 @@ class FlamePushButton(QtWidgets.QPushButton):
     def __init__(
             self,
             name: str,
-            parent: Optional[QtWidgets.QWidget],
             checked: bool,
             connect: Callable[[], None],
             *args: Any,
@@ -666,7 +665,6 @@ class FlamePushButton(QtWidgets.QPushButton):
         super().__init__(*args, **kwargs)
 
         self.setText(name)
-        self.setParent(parent)
         self.setCheckable(True)
         self.setChecked(checked)
         self.clicked.connect(connect)
@@ -691,7 +689,7 @@ class FlamePushButton(QtWidgets.QPushButton):
                     stop: .94 rgb(44, 54, 68));
                 border-left: 1px solid rgb(58, 58, 58);
                 border-right: 1px solid rgb(44, 54, 68);
-                padding-left: 5px; 
+                padding-left: 5px;
                 font: 14px 'Discreet'}
             QPushButton:checked {
                 color: rgb(217, 217, 217);
