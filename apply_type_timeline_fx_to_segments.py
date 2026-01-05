@@ -762,6 +762,9 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
     ) -> None:
         super().__init__()
 
+        self._check_menu_options(menu_options)
+        self._check_menu_dimensions(menu_width, max_menu_width)
+
         self.button_name = button_name
         self.menu_options = menu_options
         self.menu_action = menu_action
@@ -829,6 +832,48 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
         for option in options:
             self.pushbutton_menu.addAction(
                 option, partial(self.create_menu, option, self.menu_action))
+
+    def _check_menu_options(self, menu_options: list[str]) -> None:
+        """Validate menu_options parameter.
+
+        Args:
+            menu_options: List of menu option strings to validate.
+
+        Raises:
+            TypeError: If menu_options is not a list or contains
+                non-string elements.
+        """
+        if not isinstance(menu_options, list):
+            raise TypeError(
+                f'menu_options must be a list, got {type(menu_options).__name__}')
+        for option in menu_options:
+            if not isinstance(option, str):
+                raise TypeError(
+                    f'menu_options must contain only strings, got '
+                    f'{type(option).__name__}')
+
+    def _check_menu_dimensions(
+            self, menu_width: int, max_menu_width: int) -> None:
+        """Validate menu dimension parameters.
+
+        Args:
+            menu_width: Minimum menu width to validate.
+            max_menu_width: Maximum menu width to validate.
+
+        Raises:
+            ValueError: If dimensions are invalid (non-positive or
+                max_width < width).
+        """
+        if menu_width <= 0:
+            raise ValueError(
+                f'menu_width must be positive, got {menu_width}')
+        if max_menu_width <= 0:
+            raise ValueError(
+                f'max_menu_width must be positive, got {max_menu_width}')
+        if max_menu_width < menu_width:
+            raise ValueError(
+                f'max_menu_width ({max_menu_width}) must be >= '
+                f'menu_width ({menu_width})')
 
 
 class FlameTokenPushButton(QtWidgets.QPushButton):
