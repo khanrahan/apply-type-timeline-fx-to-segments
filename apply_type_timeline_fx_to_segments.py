@@ -727,29 +727,34 @@ class FlamePushButton(QtWidgets.QPushButton):
 
 
 class FlamePushButtonMenu(QtWidgets.QPushButton):
-    """Custom Qt Flame Menu Push Button Widget v3.1
+    """Custom Flame Menu Push Button Widget.
 
-    button_name: text displayed on button [str]
-    menu_options: list of options show when button is pressed [list]
-    menu_width: (optional) width of widget. default is 150. [int]
-    menu_max_width: (optional) set maximum width of widget. default is 2000. [int]
-    menu_action: (optional) execute when button is changed. [function]
+    A custom push button widget with Flame-style theming that displays a
+    dropdown menu of options. When a menu item is selected, the button text
+    updates to show the selected option, and an optional callback function
+    can be executed.
 
-    Usage:
-        push_button_menu_options = ['Item 1', 'Item 2', 'Item 3', 'Item 4']
-        menu_push_button = FlamePushButtonMenu(
-            'push_button_name', push_button_menu_options)
+    Examples:
+        Basic usage:
+            >>> options = ['Option 1', 'Option 2', 'Option 3']
+            >>> button = FlamePushButtonMenu('Select', options)
 
-        or
+        With callback function:
+            >>> def on_selection():
+            ...     print('Option selected')
+            >>> button = FlamePushButtonMenu(
+            ...     'Select', options, menu_action=on_selection)
 
-        push_button_menu_options = ['Item 1', 'Item 2', 'Item 3', 'Item 4']
-        menu_push_button = FlamePushButtonMenu(
-            push_button_menu_options[0], push_button_menu_options)
+        Using first option as button name:
+            >>> options = ['First', 'Second', 'Third']
+            >>> button = FlamePushButtonMenu(options[0], options)
 
-    Notes:
-        Started as v2.1
-        v3.1 adds a functionionality to set the width of the menu to be the same as the
-        button.
+        Custom button dimensions:
+            >>> button = FlamePushButtonMenu(
+            ...     'Select', options, menu_width=300, menu_max_width=500)
+
+    Note:
+        The menu width automatically matches the button width when shown.
     """
 
     def __init__(
@@ -760,6 +765,30 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
             menu_max_width: int = 2000,
             menu_action: Optional[Callable[[], None]] = None
     ) -> None:
+        """Initialize the FlamePushButtonMenu instance.
+
+        Validates all parameters, stores instance variables, and initializes
+        the button and menu widgets.
+
+        Args:
+            button_name: Text displayed on the button.
+            menu_options: List of menu option strings. Each string will
+                appear as a menu item. Can be empty (menu will have no
+                items).
+            menu_width: Minimum width of the button in pixels. Defaults to
+                240.
+            menu_max_width: Maximum width of the button in pixels. Defaults
+                to 2000. Must be >= menu_width.
+            menu_action: Optional callback function to execute when a menu
+                item is selected. If provided, will be called after updating
+                the button text to the selected option.
+
+        Raises:
+            TypeError: If menu_options is not a list or contains
+                non-string elements.
+            ValueError: If menu_width or menu_max_width are non-positive, or
+                menu_max_width < menu_width.
+        """
         super().__init__()
 
         # Validate parameters
@@ -834,7 +863,16 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
             menu_action()
 
     def _menu_match_width(self) -> None:
-        """Match menu width to the parent push button width."""
+        """Match menu width to the parent push button width.
+        
+        Called automatically when the menu is about to be shown. Ensures
+        the menu width matches the current button width for a consistent
+        visual appearance.
+        
+        Note:
+            This method is connected to the menu's aboutToShow signal
+            during initialization.
+        """
         self.pushbutton_menu.setMinimumWidth(self.size().width())
 
     def populate_menu(self, menu_options: list[str]) -> None:
