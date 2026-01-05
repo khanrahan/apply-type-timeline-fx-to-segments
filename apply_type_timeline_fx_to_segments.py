@@ -837,11 +837,22 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
         """Match menu width to the parent push button width."""
         self.pushbutton_menu.setMinimumWidth(self.size().width())
 
-    def populate_menu(self, options: list[str]) -> None:
-        """Empty the menu then reassemble the options."""
+    def populate_menu(self, menu_options: list[str]) -> None:
+        """Empty the menu then reassemble the options.
+
+        Args:
+            menu_options: List of menu option strings. Must be a list
+                containing only strings.
+
+        Raises:
+            TypeError: If menu_options is not a list or contains
+                non-string elements.
+        """
+        self._check_menu_options(menu_options)
+        self.menu_options = menu_options
         self.pushbutton_menu.clear()
 
-        for option in options:
+        for option in menu_options:
             self.pushbutton_menu.addAction(
                 option, partial(self._menu_change, option, self.menu_action))
 
