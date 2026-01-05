@@ -757,6 +757,9 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
         The menu width automatically matches the button width when shown.
     """
 
+    # Type hints for instance attributes
+    menu: QtWidgets.QMenu
+
     def __init__(
             self,
             button_name: str,
