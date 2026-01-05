@@ -691,7 +691,8 @@ class FlamePushButton(QtWidgets.QPushButton):
                     stop: .94 rgb(44, 54, 68));
                 border-left: 1px solid rgb(58, 58, 58);
                 border-right: 1px solid rgb(44, 54, 68);
-                padding-left: 5px; font: 14px 'Discreet'}
+                padding-left: 5px; 
+                font: 14px 'Discreet'}
             QPushButton:checked {
                 color: rgb(217, 217, 217);
                 background-color: qlineargradient(
@@ -711,7 +712,8 @@ class FlamePushButton(QtWidgets.QPushButton):
                 border-right: 1px solid rgb(50, 101, 173);
                 padding-left: 5px;
                 font: italic}
-            QPushButton:hover {border: 1px solid rgb(90, 90, 90)}'
+            QPushButton:hover {
+                border: 1px solid rgb(90, 90, 90)}
             QPushButton:disabled {
                 color: #6a6a6a;
                 background-color: qlineargradient(
