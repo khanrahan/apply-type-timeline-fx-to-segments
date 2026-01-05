@@ -851,10 +851,10 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
             menu_options: List of menu option strings to populate the
                 menu with.
         """
-        self.pushbutton_menu = QtWidgets.QMenu(self)
-        self.pushbutton_menu.setFocusPolicy(QtCore.Qt.NoFocus)
-        self.pushbutton_menu.aboutToShow.connect(self._menu_match_width)
-        self.pushbutton_menu.setStyleSheet("""
+        self.menu = QtWidgets.QMenu(self)
+        self.menu.setFocusPolicy(QtCore.Qt.NoFocus)
+        self.menu.aboutToShow.connect(self._menu_match_width)
+        self.menu.setStyleSheet("""
             QMenu {
                 color: rgb(154, 154, 154);
                 background-color: rgb(45, 55, 68);
@@ -864,7 +864,7 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
                 color: rgb(217, 217, 217);
                 background-color: rgb(58, 69, 81)}""")
         self.populate_menu(menu_options)
-        self.setMenu(self.pushbutton_menu)
+        self.setMenu(self.menu)
 
     def _menu_change(
             self,
@@ -897,7 +897,7 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
             This method is connected to the menu's aboutToShow signal
             during initialization.
         """
-        self.pushbutton_menu.setMinimumWidth(self.size().width())
+        self.menu.setMinimumWidth(self.size().width())
 
     def populate_menu(self, menu_options: list[str]) -> None:
         """Empty the menu then reassemble the options.
@@ -916,14 +916,14 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
         self.menu_options = menu_options
 
         try:
-            self.pushbutton_menu.clear()
+            self.menu.clear()
         except (AttributeError, RuntimeError) as error:
             raise RuntimeError(
                 'Cannot clear menu: menu widget is invalid or deleted') from error
 
         for option in menu_options:
             try:
-                self.pushbutton_menu.addAction(
+                self.menu.addAction(
                     option, partial(self._menu_change, option, self.menu_action))
             except (AttributeError, RuntimeError) as error:
                 raise RuntimeError(
@@ -2466,7 +2466,7 @@ class MainWindow(QtWidgets.QWidget):
         """
         return [
             action.text() for action in
-            self._buttons['preset'].pushbutton_menu.actions()
+            self._buttons['preset'].menu.actions()
         ]
 
     @presets.setter
