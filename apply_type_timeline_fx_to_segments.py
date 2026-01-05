@@ -1042,7 +1042,26 @@ class FlameTokenPushButton(QtWidgets.QPushButton):
                      'failed due to runtime error') from error
 
     def populate_menu(self, token_dict: dict[str, str]) -> None:
-        """Create the dropdown menu of tokens."""
+        """Populate the dropdown menu with tokens from token_dict.
+
+        Creates a new menu widget and adds menu actions for each token in
+        token_dict. Each action, when triggered, inserts the corresponding
+        token_value into token_dest at the current cursor position.
+
+        If self.sort is True, tokens are sorted case-insensitively first,
+        then by case (lowercase precedes uppercase). If False, tokens
+        maintain the dictionary's insertion order (Python 3.7+).
+
+        Args:
+            token_dict: Dictionary mapping token display names to token
+                values. Keys are the names shown in the menu, values are
+                the tokens inserted into the LineEdit. Format: {'Display
+                Name': '<Token>'}. Can be empty (menu will have no items).
+
+        Note:
+            This method replaces any existing menu. The token_dict is
+            stored in self.token_dict and used for future token lookups.
+        """
         self.token_dict = token_dict
         self.token_menu = QtWidgets.QMenu(self)
         self.token_menu.setFocusPolicy(QtCore.Qt.NoFocus)
