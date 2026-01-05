@@ -796,7 +796,6 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
         self._check_menu_dimensions(menu_width, menu_max_width)
 
         # Store instance variables
-        self.button_name = button_name
         self.menu_options = menu_options
         self.menu_action = menu_action
 
