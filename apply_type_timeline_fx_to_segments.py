@@ -762,17 +762,20 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
     ) -> None:
         super().__init__()
 
+        # Validate parameters
         self._check_menu_options(menu_options)
         self._check_menu_dimensions(menu_width, menu_max_width)
 
+        # Store instance variables
         self.button_name = button_name
         self.menu_options = menu_options
         self.menu_action = menu_action
 
+        # Initialize button UI components
         self.setText(button_name)
         self.setMinimumHeight(28)
         self.setMinimumWidth(menu_width)
-        self.setMaximumWidth(menu_max_width)  # is max necessary?
+        self.setMaximumWidth(menu_max_width)
         self.setFocusPolicy(QtCore.Qt.NoFocus)
         self.setStyleSheet("""
             QPushButton {
@@ -794,7 +797,7 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
                 background-color: rgb(71, 71, 71);
                 border: 10px solid rgb(71, 71, 71)}""")
 
-        # Menu
+        # Initialize menu widget
         self.pushbutton_menu = QtWidgets.QMenu(self)
         self.pushbutton_menu.setFocusPolicy(QtCore.Qt.NoFocus)
         self.pushbutton_menu.aboutToShow.connect(self._menu_match_width)
@@ -807,7 +810,6 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
             QMenu::item:selected {
                 color: rgb(217, 217, 217);
                 background-color: rgb(58, 69, 81)}""")
-
         self.populate_menu(menu_options)
         self.setMenu(self.pushbutton_menu)
 
