@@ -806,7 +806,8 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
             QMenu {
                 color: rgb(154, 154, 154);
                 background-color: rgb(45, 55, 68);
-                border: none; font: 14px 'Discreet'}
+                border: none;
+                font: 14px 'Discreet'}
             QMenu::item:selected {
                 color: rgb(217, 217, 217);
                 background-color: rgb(58, 69, 81)}""")
