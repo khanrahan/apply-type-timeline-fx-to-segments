@@ -811,12 +811,21 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
         self.populate_menu(menu_options)
         self.setMenu(self.pushbutton_menu)
 
-    def create_menu(
+    def _menu_change(
             self,
             option: str,
             menu_action: Optional[Callable[[], None]]
     ) -> None:
-        """Create menu."""
+        """Handle menu item selection.
+
+        Updates the button text to the selected option and calls the
+        optional menu_action callback if provided.
+
+        Args:
+            option: The selected menu option text.
+            menu_action: Optional callback function to execute when
+                option is selected.
+        """
         self.setText(option)
 
         if menu_action:
@@ -832,7 +841,7 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
 
         for option in options:
             self.pushbutton_menu.addAction(
-                option, partial(self.create_menu, option, self.menu_action))
+                option, partial(self._menu_change, option, self.menu_action))
 
     def _check_menu_options(self, menu_options: list[str]) -> None:
         """Validate menu_options parameter.
