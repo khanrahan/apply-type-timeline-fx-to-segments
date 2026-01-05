@@ -1057,11 +1057,18 @@ class FlameTokenPushButton(QtWidgets.QPushButton):
                 values. Keys are the names shown in the menu, values are
                 the tokens inserted into the LineEdit. Format: {'Display
                 Name': '<Token>'}. Can be empty (menu will have no items).
+                Must have string keys and values if non-empty.
+
+        Raises:
+            TypeError: If token_dict keys or values are not strings.
 
         Note:
             This method replaces any existing menu. The token_dict is
             stored in self.token_dict and used for future token lookups.
+            A parameter is used instead of self.token_dict to allow
+            updating the menu with a new dictionary (e.g., from a setter).
         """
+        self._check_token_dict(token_dict)
         self.token_dict = token_dict
         self.token_menu = QtWidgets.QMenu(self)
         self.token_menu.setFocusPolicy(QtCore.Qt.NoFocus)
