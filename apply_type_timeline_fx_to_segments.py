@@ -662,6 +662,10 @@ class FlamePushButton(QtWidgets.QPushButton):
     ) -> None:
         super().__init__()
 
+        # Validate parameters
+        self._check_name(name)
+        self._check_callback(callback)
+
         self.setText(name)
         self.setCheckable(True)
         self.setChecked(checked)
@@ -722,6 +726,37 @@ class FlamePushButton(QtWidgets.QPushButton):
                 color: rgb(170, 170, 170);
                 background-color: rgb(71, 71, 71);
                 border: 10px solid rgb(71, 71, 71)}""")
+
+    def _check_name(self, name: str) -> None:
+        """Validate name parameter.
+
+        Args:
+            name: Button text to validate.
+
+        Raises:
+            TypeError: If name is not a string.
+            ValueError: If name is empty.
+        """
+        if not isinstance(name, str):
+            raise TypeError(
+                f'name must be a string, got {type(name).__name__}')
+        if not name:
+            raise ValueError('name cannot be empty')
+
+    def _check_callback(self, callback: Callable[[], None]) -> None:
+        """Validate callback parameter.
+
+        Args:
+            callback: Callback function to validate.
+
+        Raises:
+            TypeError: If callback is None or not callable.
+        """
+        if callback is None:
+            raise TypeError('callback cannot be None')
+        if not callable(callback):
+            raise TypeError(
+                f'callback must be callable, got {type(callback).__name__}')
 
 
 class FlamePushButtonMenu(QtWidgets.QPushButton):
