@@ -658,7 +658,7 @@ class FlamePushButton(QtWidgets.QPushButton):
             self,
             name: str,
             checked: bool,
-            connect: Callable[[], None],
+            callback: Callable[[], None],
             *args: Any,
             **kwargs: Any
     ) -> None:
@@ -667,7 +667,7 @@ class FlamePushButton(QtWidgets.QPushButton):
         self.setText(name)
         self.setCheckable(True)
         self.setChecked(checked)
-        self.clicked.connect(connect)
+        self.clicked.connect(callback)
         self.setFocusPolicy(QtCore.Qt.NoFocus)
         self.setMinimumSize(150, 28)
         self.setMaximumSize(150, 28)
