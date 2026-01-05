@@ -800,7 +800,22 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
         self.menu_options = menu_options
         self.menu_action = menu_action
 
-        # Initialize button UI components
+        # Initialize widgets
+        self._init_button(button_name, menu_width, menu_max_width)
+        self._init_menu(menu_options)
+
+    def _init_button(
+            self, button_name: str, menu_width: int, menu_max_width: int) -> None:
+        """Initialize the button widget.
+
+        Sets button text, dimensions, focus policy, and applies
+        Flame-themed styling.
+
+        Args:
+            button_name: Text to display on the button.
+            menu_width: Minimum width of the button in pixels.
+            menu_max_width: Maximum width of the button in pixels.
+        """
         self.setText(button_name)
         self.setMinimumHeight(28)
         self.setMinimumWidth(menu_width)
@@ -826,7 +841,17 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
                 background-color: rgb(71, 71, 71);
                 border: 10px solid rgb(71, 71, 71)}""")
 
-        # Initialize menu widget
+    def _init_menu(self, menu_options: list[str]) -> None:
+        """Initialize the menu widget.
+
+        Creates the menu widget, applies Flame-themed styling, connects
+        the width matching signal, populates menu items, and attaches the
+        menu to the button.
+
+        Args:
+            menu_options: List of menu option strings to populate the
+                menu with.
+        """
         self.pushbutton_menu = QtWidgets.QMenu(self)
         self.pushbutton_menu.setFocusPolicy(QtCore.Qt.NoFocus)
         self.pushbutton_menu.aboutToShow.connect(self._menu_match_width)
@@ -864,11 +889,11 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
 
     def _menu_match_width(self) -> None:
         """Match menu width to the parent push button width.
-        
+
         Called automatically when the menu is about to be shown. Ensures
         the menu width matches the current button width for a consistent
         visual appearance.
-        
+
         Note:
             This method is connected to the menu's aboutToShow signal
             during initialization.
