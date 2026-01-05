@@ -732,7 +732,7 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
     button_name: text displayed on button [str]
     menu_options: list of options show when button is pressed [list]
     menu_width: (optional) width of widget. default is 150. [int]
-    max_menu_width: (optional) set maximum width of widget. default is 2000. [int]
+    menu_max_width: (optional) set maximum width of widget. default is 2000. [int]
     menu_action: (optional) execute when button is changed. [function]
 
     Usage:
@@ -757,13 +757,13 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
             button_name: str,
             menu_options: list[str],
             menu_width: int = 240,
-            max_menu_width: int = 2000,
+            menu_max_width: int = 2000,
             menu_action: Optional[Callable[[], None]] = None
     ) -> None:
         super().__init__()
 
         self._check_menu_options(menu_options)
-        self._check_menu_dimensions(menu_width, max_menu_width)
+        self._check_menu_dimensions(menu_width, menu_max_width)
 
         self.button_name = button_name
         self.menu_options = menu_options
@@ -772,7 +772,7 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
         self.setText(button_name)
         self.setMinimumHeight(28)
         self.setMinimumWidth(menu_width)
-        self.setMaximumWidth(max_menu_width)  # is max necessary?
+        self.setMaximumWidth(menu_max_width)  # is max necessary?
         self.setFocusPolicy(QtCore.Qt.NoFocus)
         self.setStyleSheet("""
             QPushButton {
@@ -863,12 +863,12 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
                     f'{type(option).__name__}')
 
     def _check_menu_dimensions(
-            self, menu_width: int, max_menu_width: int) -> None:
+            self, menu_width: int, menu_max_width: int) -> None:
         """Validate menu dimension parameters.
 
         Args:
             menu_width: Minimum menu width to validate.
-            max_menu_width: Maximum menu width to validate.
+            menu_max_width: Maximum menu width to validate.
 
         Raises:
             ValueError: If dimensions are invalid (non-positive or
@@ -877,12 +877,12 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
         if menu_width <= 0:
             raise ValueError(
                 f'menu_width must be positive, got {menu_width}')
-        if max_menu_width <= 0:
+        if menu_max_width <= 0:
             raise ValueError(
-                f'max_menu_width must be positive, got {max_menu_width}')
-        if max_menu_width < menu_width:
+                f'menu_max_width must be positive, got {menu_max_width}')
+        if menu_max_width < menu_width:
             raise ValueError(
-                f'max_menu_width ({max_menu_width}) must be >= '
+                f'menu_max_width ({menu_max_width}) must be >= '
                 f'menu_width ({menu_width})')
 
 
