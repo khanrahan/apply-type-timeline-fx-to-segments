@@ -514,7 +514,7 @@ class FlameProgressWindow(QtWidgets.QDialog):
         if not isinstance(text, str):
             raise TypeError('FlameProgressWindow: text must be a string')
         if not isinstance(enable_cancel_button, bool):
-            raise TypeError('FlameProgressWindow: enable_done_button must be a boolean')
+            raise TypeError('FlameProgressWindow: enable_cancel_button must be a boolean')
         if window_bar_color not in ['blue', 'red', 'green', 'yellow', 'gray', 'teal']:
             raise ValueError('FlameWindow: Window Bar Color must be one of: '
                              'blue, red, green, yellow, gray, teal.')
