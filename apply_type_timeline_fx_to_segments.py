@@ -708,7 +708,11 @@ class FlameProgressWindow(QtWidgets.QDialog):
 
         Args:
             text: Text string to display in the message area.
+
+        Raises:
+            TypeError: If text is not a string.
         """
+        self._check_text(text)
         self.message_text_edit.setText(text)
 
     def set_progress_value(self, value: int) -> None:
@@ -720,7 +724,21 @@ class FlameProgressWindow(QtWidgets.QDialog):
         Args:
             value: Progress value to set. Should be between 0 and the
                 maximum value (num_to_do).
+
+        Raises:
+            TypeError: If value is not an integer.
+            ValueError: If value is negative or exceeds the maximum value.
         """
+        if not isinstance(value, int):
+            raise TypeError(
+                f'value must be an integer, got {type(value).__name__}')
+        max_value = self.progress_bar.maximum()
+        if value < 0:
+            raise ValueError(
+                f'value must be non-negative, got {value}')
+        if value > max_value:
+            raise ValueError(
+                f'value ({value}) exceeds maximum ({max_value})')
         self.progress_bar.setValue(value)
 
     def enable_cancel_button(self, value: bool) -> None:
@@ -730,7 +748,13 @@ class FlameProgressWindow(QtWidgets.QDialog):
 
         Args:
             value: True to enable the button, False to disable it.
+
+        Raises:
+            TypeError: If value is not a bool.
         """
+        if not isinstance(value, bool):
+            raise TypeError(
+                f'value must be a bool, got {type(value).__name__}')
         self.cancel_button.setEnabled(value)
 
     def cancel(self) -> None:
