@@ -246,10 +246,8 @@ class FlameLineEditFileBrowse(QtWidgets.QLineEdit):
             self,
             filter_type: str,
             file_path: str = '',
-            *args: Any,
-            **kwargs: Any
     ) -> None:
-        super().__init__(*args, **kwargs)
+        super().__init__()
 
         # Validate parameters
         # TODO: Add validation methods when implementing improvement #7
