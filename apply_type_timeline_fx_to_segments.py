@@ -524,6 +524,27 @@ class FlameProgressWindow(QtWidgets.QDialog):
         self.window_bar_color = window_bar_color
 
         # Initialize window properties
+        self._init_window_properties(parent)
+
+        # Initialize widgets
+        self._init_widgets(window_title, text, num_to_do, enable_cancel_button)
+
+        # Initialize layout
+        self._init_layout()
+
+        # Show window
+        self.show()
+
+    def _init_window_properties(
+            self, parent: Optional[QtWidgets.QWidget]) -> None:
+        """Initialize window properties.
+
+        Sets window attributes, flags, size, stylesheet, positioning, and
+        parent widget.
+
+        Args:
+            parent: Optional parent widget for the progress window.
+        """
         # Mac needs this to close the window
         self.setAttribute(QtCore.Qt.WA_DeleteOnClose)
         self.setWindowFlags(
@@ -536,7 +557,25 @@ class FlameProgressWindow(QtWidgets.QDialog):
                   (resolution.height() / 2) - (self.frameSize().height() / 2))
         self.setParent(parent)
 
-        # Initialize UI components
+    def _init_widgets(
+            self,
+            window_title: str,
+            text: str,
+            num_to_do: int,
+            enable_cancel_button: bool
+    ) -> None:
+        """Initialize UI widgets.
+
+        Creates and configures all UI widgets including the grid layout,
+        main label, message text edit, progress bar, and cancel button.
+
+        Args:
+            window_title: Text to display in the main label.
+            text: Initial text to display in the message text edit.
+            num_to_do: Maximum value for the progress bar.
+            enable_cancel_button: Whether to enable and show the cancel
+                button.
+        """
         self.grid = QtWidgets.QGridLayout()
 
         self.main_label = FlameLabel(window_title, label_width=500)
@@ -579,7 +618,12 @@ class FlameProgressWindow(QtWidgets.QDialog):
         self.cancel_button.setEnabled(enable_cancel_button)
         self.cancel_button.setVisible(enable_cancel_button)
 
-        # Initialize layout
+    def _init_layout(self) -> None:
+        """Initialize layout.
+
+        Adds all widgets to the grid layout and sets the layout on the
+        window.
+        """
         self.grid.addWidget(self.main_label, 0, 0)
         self.grid.setRowMinimumHeight(1, 30)
         self.grid.addWidget(self.message_text_edit, 2, 0, 1, 4)
@@ -588,9 +632,6 @@ class FlameProgressWindow(QtWidgets.QDialog):
         self.grid.addWidget(self.cancel_button, 10, 6)
         self.grid.setRowMinimumHeight(11, 30)
         self.setLayout(self.grid)
-
-        # Show window
-        self.show()
 
     def set_text(self, text: str) -> None:
         self.message_text_edit.setText(text)
