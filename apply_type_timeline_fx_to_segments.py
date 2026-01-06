@@ -500,7 +500,7 @@ class FlameProgressWindow(QtWidgets.QDialog):
     grid: QtWidgets.QGridLayout
     main_label: FlameLabel
     message_text_edit: QtWidgets.QTextEdit
-    oldPosition: QtCore.QPoint
+    _old_position: QtCore.QPoint
     progress_bar: QtWidgets.QProgressBar
     window_bar_color: str
 
@@ -810,7 +810,7 @@ class FlameProgressWindow(QtWidgets.QDialog):
         Args:
             event: Mouse event information from Qt.
         """
-        self.oldPosition = event.globalPos()
+        self._old_position = event.globalPos()
 
     def mouseMoveEvent(self, event: QtGui.QMouseEvent) -> None:
         """Handle mouse move events for window dragging.
@@ -825,12 +825,12 @@ class FlameProgressWindow(QtWidgets.QDialog):
         Note:
             Silently handles AttributeError and RuntimeError exceptions
             that may occur if the window is being destroyed or if
-            oldPosition is not set.
+            _old_position is not set.
         """
         try:
-            delta = QtCore.QPoint(event.globalPos() - self.oldPosition)
+            delta = QtCore.QPoint(event.globalPos() - self._old_position)
             self.move(self.x() + delta.x(), self.y() + delta.y())
-            self.oldPosition = event.globalPos()
+            self._old_position = event.globalPos()
         except (AttributeError, RuntimeError):
             pass
 
