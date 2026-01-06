@@ -496,10 +496,7 @@ class FlameProgressWindow(QtWidgets.QDialog):
 
         super().__init__()
 
-        self.cancelled = False
-
-        # Check argument types
-
+        # Validate parameters
         if not isinstance(window_title, str):
             raise TypeError('FlameProgressWindow: window_title must be a string')
         if not isinstance(num_to_do, int):
@@ -512,31 +509,31 @@ class FlameProgressWindow(QtWidgets.QDialog):
             raise ValueError('FlameWindow: Window Bar Color must be one of: '
                              'blue, red, green, yellow, gray, teal.')
 
+        # Store instance variables
+        self.cancelled = False
         self.window_bar_color = window_bar_color
 
-        # Build window
-
+        # Initialize window properties
         # Mac needs this to close the window
         self.setAttribute(QtCore.Qt.WA_DeleteOnClose)
-
         self.setWindowFlags(
                 QtCore.Qt.FramelessWindowHint | QtCore.Qt.WindowStaysOnTopHint)
         self.setMinimumSize(QtCore.QSize(500, 330))
         self.setMaximumSize(QtCore.QSize(500, 330))
         self.setStyleSheet('background-color: rgb(36, 36, 36)')
-
         resolution = QtGui.QGuiApplication.primaryScreen().availableGeometry()
         self.move((resolution.width() / 2) - (self.frameSize().width() / 2),
                   (resolution.height() / 2) - (self.frameSize().height() / 2))
-
         self.setParent(parent)
 
+        # Initialize UI components
         self.grid = QtWidgets.QGridLayout()
 
         self.main_label = FlameLabel(window_title, label_width=500)
         self.main_label.setStyleSheet("""
             color: rgb(154, 154, 154);
             font: 18px 'Discreet'""")
+
         self.message_text_edit = QtWidgets.QTextEdit('')
         self.message_text_edit.setDisabled(True)
         self.message_text_edit.setStyleSheet("""
@@ -550,8 +547,6 @@ class FlameProgressWindow(QtWidgets.QDialog):
                 padding-right: 20px;
                 font: 12px 'Discreet'}""")
         self.message_text_edit.setText(text)
-
-        # Progress bar
 
         self.progress_bar = QtWidgets.QProgressBar()
         self.progress_bar.setMaximum(num_to_do)
@@ -574,8 +569,7 @@ class FlameProgressWindow(QtWidgets.QDialog):
         self.cancel_button.setEnabled(enable_cancel_button)
         self.cancel_button.setVisible(enable_cancel_button)
 
-        # Layout
-
+        # Initialize layout
         self.grid.addWidget(self.main_label, 0, 0)
         self.grid.setRowMinimumHeight(1, 30)
         self.grid.addWidget(self.message_text_edit, 2, 0, 1, 4)
@@ -583,8 +577,9 @@ class FlameProgressWindow(QtWidgets.QDialog):
         self.grid.setRowMinimumHeight(9, 30)
         self.grid.addWidget(self.cancel_button, 10, 6)
         self.grid.setRowMinimumHeight(11, 30)
-
         self.setLayout(self.grid)
+
+        # Show window
         self.show()
 
     def set_text(self, text: str) -> None:
@@ -667,7 +662,6 @@ class FlamePushButton(QtWidgets.QPushButton):
             >>> button = FlamePushButton(
             ...     'Toggle', False, on_click, button_width=200,
             ...     button_max_width=300)
-
     """
 
     # Type hints for instance attributes
