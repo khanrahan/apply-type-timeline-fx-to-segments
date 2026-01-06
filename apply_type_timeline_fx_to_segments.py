@@ -513,7 +513,34 @@ class FlameProgressWindow(QtWidgets.QDialog):
             enable_cancel_button: bool = True,
             parent: Optional[QtWidgets.QWidget] = None
     ) -> None:
+        """Initialize the FlameProgressWindow instance.
 
+        Validates all parameters, stores instance variables, and initializes
+        the window properties, UI widgets, and layout. The window is
+        automatically centered on the primary screen and shown.
+
+        Args:
+            window_title: Text displayed in the top left of the window. Must
+                be a non-empty string.
+            num_to_do: Total number of operations for the progress bar. Must
+                be a positive integer. This sets the maximum value for the
+                progress bar.
+            text: Initial message text to display in the window body. Defaults
+                to an empty string.
+            window_bar_color: Color name for the window's side bar and title
+                line gradient. Must be one of: 'blue', 'red', 'green',
+                'yellow', 'gray', 'teal'. Defaults to 'blue'.
+            enable_cancel_button: Whether to enable and show the cancel
+                button. Defaults to True.
+            parent: Optional parent widget for the progress window. If
+                provided, the window will be a child of this widget.
+
+        Raises:
+            TypeError: If window_title, text, or enable_cancel_button are not
+                of the correct type, or if num_to_do is not an integer.
+            ValueError: If window_title is empty, num_to_do is not positive,
+                or window_bar_color is not one of the allowed values.
+        """
         super().__init__()
 
         # Validate parameters
@@ -537,6 +564,7 @@ class FlameProgressWindow(QtWidgets.QDialog):
         self._init_layout()
 
         # Show window
+        self._center_window()
         self.show()
 
     def _check_window_title(self, window_title: str) -> None:
@@ -617,8 +645,7 @@ class FlameProgressWindow(QtWidgets.QDialog):
             self, parent: Optional[QtWidgets.QWidget]) -> None:
         """Initialize window properties.
 
-        Sets window attributes, flags, size, stylesheet, positioning, and
-        parent widget.
+        Sets window attributes, flags, size, stylesheet, and parent widget.
 
         Args:
             parent: Optional parent widget for the progress window.
@@ -630,10 +657,23 @@ class FlameProgressWindow(QtWidgets.QDialog):
         self.setMinimumSize(QtCore.QSize(500, 330))
         self.setMaximumSize(QtCore.QSize(500, 330))
         self.setStyleSheet('background-color: rgb(36, 36, 36)')
+        self.setParent(parent)
+
+    def _center_window(self) -> None:
+        """Center the window on the primary screen.
+
+        Calculates the center position of the primary screen and moves the
+        window to that position.
+
+        Note:
+            Important to note this is centering the window BEFORE it is shown.
+            frameSize is based on setMinimumSize until the window is shown with
+            show(), THEN it will reflect actual size.  Therefore, its important
+            to have your setMinimumSize be very close to final size.
+        """
         resolution = QtGui.QGuiApplication.primaryScreen().availableGeometry()
         self.move((resolution.width() / 2) - (self.frameSize().width() / 2),
                   (resolution.height() / 2) - (self.frameSize().height() / 2))
-        self.setParent(parent)
 
     def _init_widgets(
             self,
