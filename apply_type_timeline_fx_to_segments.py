@@ -507,18 +507,11 @@ class FlameProgressWindow(QtWidgets.QDialog):
         super().__init__()
 
         # Validate parameters
-        if not isinstance(window_title, str):
-            raise TypeError('FlameProgressWindow: window_title must be a string')
-        if not isinstance(num_to_do, int):
-            raise TypeError('FlameProgressWindow: num_to_do must be an integer')
-        if not isinstance(text, str):
-            raise TypeError('FlameProgressWindow: text must be a string')
-        if not isinstance(enable_cancel_button, bool):
-            raise TypeError('FlameProgressWindow: enable_cancel_button must be a '
-                            'boolean')
-        if window_bar_color not in ['blue', 'red', 'green', 'yellow', 'gray', 'teal']:
-            raise ValueError('FlameWindow: Window Bar Color must be one of: '
-                             'blue, red, green, yellow, gray, teal.')
+        self._check_window_title(window_title)
+        self._check_num_to_do(num_to_do)
+        self._check_text(text)
+        self._check_window_bar_color(window_bar_color)
+        self._check_enable_cancel_button(enable_cancel_button)
 
         # Store instance variables
         self.cancelled = False
@@ -535,6 +528,80 @@ class FlameProgressWindow(QtWidgets.QDialog):
 
         # Show window
         self.show()
+
+    def _check_window_title(self, window_title: str) -> None:
+        """Validate window_title parameter.
+
+        Args:
+            window_title: Window title to validate.
+
+        Raises:
+            TypeError: If window_title is not a string.
+            ValueError: If window_title is empty.
+        """
+        if not isinstance(window_title, str):
+            raise TypeError(
+                f'window_title must be a string, got {type(window_title).__name__}')
+        if not window_title:
+            raise ValueError('window_title cannot be empty')
+
+    def _check_num_to_do(self, num_to_do: int) -> None:
+        """Validate num_to_do parameter.
+
+        Args:
+            num_to_do: Number of operations to validate.
+
+        Raises:
+            TypeError: If num_to_do is not an integer.
+            ValueError: If num_to_do is not positive.
+        """
+        if not isinstance(num_to_do, int):
+            raise TypeError(
+                f'num_to_do must be an integer, got {type(num_to_do).__name__}')
+        if num_to_do <= 0:
+            raise ValueError(
+                f'num_to_do must be positive, got {num_to_do}')
+
+    def _check_text(self, text: str) -> None:
+        """Validate text parameter.
+
+        Args:
+            text: Text string to validate.
+
+        Raises:
+            TypeError: If text is not a string.
+        """
+        if not isinstance(text, str):
+            raise TypeError(
+                f'text must be a string, got {type(text).__name__}')
+
+    def _check_window_bar_color(self, window_bar_color: str) -> None:
+        """Validate window_bar_color parameter.
+
+        Args:
+            window_bar_color: Color name to validate.
+
+        Raises:
+            ValueError: If window_bar_color is not one of the allowed values.
+        """
+        if window_bar_color not in ['blue', 'red', 'green', 'yellow', 'gray', 'teal']:
+            raise ValueError(
+                f'window_bar_color must be one of: blue, red, green, yellow, '
+                f'gray, teal. Got {window_bar_color}')
+
+    def _check_enable_cancel_button(self, enable_cancel_button: bool) -> None:
+        """Validate enable_cancel_button parameter.
+
+        Args:
+            enable_cancel_button: Boolean value to validate.
+
+        Raises:
+            TypeError: If enable_cancel_button is not a bool.
+        """
+        if not isinstance(enable_cancel_button, bool):
+            raise TypeError(
+                f'enable_cancel_button must be a bool, got '
+                f'{type(enable_cancel_button).__name__}')
 
     def _init_window_properties(
             self, parent: Optional[QtWidgets.QWidget]) -> None:
