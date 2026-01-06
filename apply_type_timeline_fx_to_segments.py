@@ -230,11 +230,9 @@ class FlameLineEditFileBrowse(QtWidgets.QLineEdit):
 
     To use:
 
-        FlameLineEditFileBrowse('Python (*.py)', window, file_path='/opt/Autodesk')
+        FlameLineEditFileBrowse('Python (*.py)', file_path='/opt/Autodesk')
 
     Args:
-        parent:
-            Widget to parent to this widget.
         filter_type:
             Type of file browser will filter_type for. If set to 'dir', browser will
             select directory
@@ -247,7 +245,6 @@ class FlameLineEditFileBrowse(QtWidgets.QLineEdit):
     def __init__(
             self,
             filter_type: str,
-            parent: Optional[QtWidgets.QWidget],
             file_path: str = '',
             *args: Any,
             **kwargs: Any
@@ -265,9 +262,6 @@ class FlameLineEditFileBrowse(QtWidgets.QLineEdit):
         self.setMinimumHeight(28)
         self.setReadOnly(True)
         self.setFocusPolicy(QtCore.Qt.NoFocus)
-
-        # Set parent
-        self.setParent(parent)
 
         # Connect signals
         self.clicked.connect(self.file_browse)
@@ -2697,7 +2691,7 @@ class MainWindow(QtWidgets.QWidget):
 
     def _init_line_edits(self) -> None:
         """Initialize all line edit widgets used in the window."""
-        self._line_edits['path'] = FlameLineEditFileBrowse('dir', self)
+        self._line_edits['path'] = FlameLineEditFileBrowse('dir')
         self._line_edits['path'].textChanged.connect(self.signal_path.emit)
 
         self._line_edits['pattern'] = FlameLineEdit('')
