@@ -254,13 +254,25 @@ class FlameLineEditFileBrowse(QtWidgets.QLineEdit):
     ) -> None:
         super().__init__(*args, **kwargs)
 
+        # Validate parameters
+        # TODO: Add validation methods when implementing improvement #7
+
+        # Store instance variables
         self.filter_type = filter_type
+
+        # Initialize widget properties
         self.setText(file_path)
-        self.setParent(parent)
         self.setMinimumHeight(28)
         self.setReadOnly(True)
         self.setFocusPolicy(QtCore.Qt.NoFocus)
+
+        # Set parent
+        self.setParent(parent)
+
+        # Connect signals
         self.clicked.connect(self.file_browse)
+
+        # Apply stylesheet
         self.setStyleSheet("""
             QLineEdit {
                 color: #898989;
