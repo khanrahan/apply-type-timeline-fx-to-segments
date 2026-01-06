@@ -250,7 +250,8 @@ class FlameLineEditFileBrowse(QtWidgets.QLineEdit):
         super().__init__()
 
         # Validate parameters
-        # TODO: Add validation methods when implementing improvement #7
+        self._check_filter_type(filter_type)
+        self._check_file_path(file_path)
 
         # Store instance variables
         self.filter_type = filter_type
@@ -273,6 +274,35 @@ class FlameLineEditFileBrowse(QtWidgets.QLineEdit):
             QLineEdit:disabled {
                 color: rgb(106, 106, 106);
                 background-color: rgb(55, 55, 55)}""")
+
+    def _check_filter_type(self, filter_type: str) -> None:
+        """Validate filter_type parameter.
+
+        Args:
+            filter_type: File filter type string to validate.
+
+        Raises:
+            TypeError: If filter_type is not a string.
+            ValueError: If filter_type is empty.
+        """
+        if not isinstance(filter_type, str):
+            raise TypeError(
+                f'filter_type must be a string, got {type(filter_type).__name__}')
+        if not filter_type:
+            raise ValueError('filter_type cannot be empty')
+
+    def _check_file_path(self, file_path: str) -> None:
+        """Validate file_path parameter.
+
+        Args:
+            file_path: File path string to validate.
+
+        Raises:
+            TypeError: If file_path is not a string.
+        """
+        if not isinstance(file_path, str):
+            raise TypeError(
+                f'file_path must be a string, got {type(file_path).__name__}')
 
     def mousePressEvent(self, event: QtGui.QMouseEvent) -> None:
         """Handle mouse press event on QLineEdit.
