@@ -311,25 +311,32 @@ class FlameLineEditFileBrowse(QtWidgets.QLineEdit):
             super().mousePressEvent(event)
 
     def file_browse(self) -> None:
-        file_browser = QtWidgets.QFileDialog()
-        dirpath = os.path.dirname(self.text())
-        file_browser.setDirectory(
-            dirpath if os.path.exists(dirpath)
-            else flame.projects.current_project.setups_folder
-        )
-
-        # If filter_type set to dir, open Directory Browser, if anything else, open File
-        # Browser
+        file_browser = self._create_file_dialog()
+        
         if self.filter_type == 'dir':
             file_browser.setFileMode(QtWidgets.QFileDialog.Directory)
-            if file_browser.exec_():
-                self.setText(file_browser.selectedFiles()[0])
         else:
-            # Change to ExistingFiles to capture many files
             file_browser.setFileMode(QtWidgets.QFileDialog.ExistingFile)
             file_browser.setNameFilter(self.filter_type)
-            if file_browser.exec_():
-                self.setText(file_browser.selectedFiles()[0])
+        
+        if file_browser.exec_():
+            self.setText(file_browser.selectedFiles()[0])
+
+    def _create_file_dialog(self) -> QtWidgets.QFileDialog:
+        """Create and configure a file dialog with the appropriate directory.
+        
+        Returns:
+            A configured QFileDialog instance with the directory set to the
+            current text's parent directory (if it exists) or the Flame setups
+            folder.
+        """
+        file_browser = QtWidgets.QFileDialog()
+        directory_path = os.path.dirname(self.text())
+        file_browser.setDirectory(
+            directory_path if os.path.exists(directory_path)
+            else flame.projects.current_project.setups_folder
+        )
+        return file_browser
 
 
 class FlameMessageWindow(QtWidgets.QDialog):
