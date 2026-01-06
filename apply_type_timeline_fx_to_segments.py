@@ -494,6 +494,16 @@ class FlameProgressWindow(QtWidgets.QDialog):
         'teal': QtGui.QColor(14, 110, 106)
     }
 
+    # Type hints for instance attributes
+    cancel_button: FlameButton
+    cancelled: bool
+    grid: QtWidgets.QGridLayout
+    main_label: FlameLabel
+    message_text_edit: QtWidgets.QTextEdit
+    oldPosition: QtCore.QPoint
+    progress_bar: QtWidgets.QProgressBar
+    window_bar_color: str
+
     def __init__(
             self,
             window_title: str,
