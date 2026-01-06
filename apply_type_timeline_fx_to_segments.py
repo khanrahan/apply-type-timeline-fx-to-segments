@@ -666,6 +666,28 @@ class FlamePushButton(QtWidgets.QPushButton):
             button_width: int = 150,
             button_max_width: int = 150
     ) -> None:
+        """Initialize the FlamePushButton instance.
+
+        Validates all parameters, stores instance variables, and initializes
+        the button UI components with Flame-themed styling.
+
+        Args:
+            name: Text displayed on the button.
+            checked: Initial checked state of the button. If True, the button
+                will appear in its checked state (highlighted).
+            callback: Function to call when the button is clicked. Must be
+                callable and not None.
+            button_width: Minimum width of the button in pixels. Defaults to
+                150.
+            button_max_width: Maximum width of the button in pixels. Defaults
+                to 150. Must be >= button_width.
+
+        Raises:
+            TypeError: If name is not a string, checked is not a bool, or
+                callback is None or not callable.
+            ValueError: If name is empty, or button_width or button_max_width
+                are non-positive, or button_max_width < button_width.
+        """
         super().__init__()
 
         # Validate parameters
