@@ -484,6 +484,16 @@ class FlameProgressWindow(QtWidgets.QDialog):
             self.progress_window.enable_done_button(True)
     """
 
+    # Color mapping for window bar colors
+    _BAR_COLORS = {
+        'blue': QtGui.QColor(0, 110, 176),
+        'red': QtGui.QColor(200, 29, 29),
+        'green': QtGui.QColor(0, 180, 13),
+        'yellow': QtGui.QColor(251, 181, 73),
+        'gray': QtGui.QColor(71, 71, 71),
+        'teal': QtGui.QColor(14, 110, 106)
+    }
+
     def __init__(
             self,
             window_title: str,
@@ -598,18 +608,8 @@ class FlameProgressWindow(QtWidgets.QDialog):
     def paintEvent(self, event: QtGui.QPaintEvent) -> None:
 
         painter = QtGui.QPainter(self)
-        if self.window_bar_color == 'blue':
-            bar_color = QtGui.QColor(0, 110, 176)
-        elif self.window_bar_color == 'red':
-            bar_color = QtGui.QColor(200, 29, 29)
-        elif self.window_bar_color == 'green':
-            bar_color = QtGui.QColor(0, 180, 13)
-        elif self.window_bar_color == 'yellow':
-            bar_color = QtGui.QColor(251, 181, 73)
-        elif self.window_bar_color == 'gray':
-            bar_color = QtGui.QColor(71, 71, 71)
-        elif self.window_bar_color == 'teal':
-            bar_color = QtGui.QColor(14, 110, 106)
+        bar_color = self._BAR_COLORS.get(
+            self.window_bar_color, self._BAR_COLORS['blue'])
 
         # painter.setPen(QtGui.QPen(QtGui.QColor(71, 71, 71), .5, QtCore.Qt.SolidLine))
         # painter.drawLine(0, 40, 500, 40)
