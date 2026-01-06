@@ -659,20 +659,111 @@ class FlamePushButton(QtWidgets.QPushButton):
             name: str,
             checked: bool,
             callback: Callable[[], None],
+            button_width: int = 150,
+            button_max_width: int = 150
     ) -> None:
         super().__init__()
 
         # Validate parameters
         self._check_name(name)
         self._check_callback(callback)
+        self._check_button_dimensions(button_width, button_max_width)
 
+        # Store instance variables
+        self.button_width = button_width
+        self.button_max_width = button_max_width
+
+        # Initialize UI components
+        self._init_button(name, checked, callback, button_width, button_max_width)
+
+    def _check_name(self, name: str) -> None:
+        """Validate name parameter.
+
+        Args:
+            name: Button text to validate.
+
+        Raises:
+            TypeError: If name is not a string.
+            ValueError: If name is empty.
+        """
+        if not isinstance(name, str):
+            raise TypeError(
+                f'name must be a string, got {type(name).__name__}')
+        if not name:
+            raise ValueError('name cannot be empty')
+
+    def _check_callback(self, callback: Callable[[], None]) -> None:
+        """Validate callback parameter.
+
+        Args:
+            callback: Callback function to validate.
+
+        Raises:
+            TypeError: If callback is None or not callable.
+        """
+        if callback is None:
+            raise TypeError('callback cannot be None')
+        if not callable(callback):
+            raise TypeError(
+                f'callback must be callable, got {type(callback).__name__}')
+
+    def _check_button_dimensions(
+            self, button_width: int, button_max_width: int) -> None:
+        """Validate button dimension parameters.
+
+        Args:
+            button_width: Minimum button width to validate.
+            button_max_width: Maximum button width to validate.
+
+        Raises:
+            ValueError: If dimensions are invalid (non-positive or
+                max_width < width).
+        """
+        if button_width <= 0:
+            raise ValueError(
+                f'button_width must be positive, got {button_width}')
+        if button_max_width <= 0:
+            raise ValueError(
+                f'button_max_width must be positive, got {button_max_width}')
+        if button_max_width < button_width:
+            raise ValueError(
+                f'button_max_width ({button_max_width}) must be >= '
+                f'button_width ({button_width})')
+
+    def _init_button(
+            self,
+            name: str,
+            checked: bool,
+            callback: Callable[[], None],
+            button_width: int,
+            button_max_width: int
+    ) -> None:
+        """Initialize button UI components.
+
+        Sets button properties, connects signals, sets dimensions, and
+        applies Flame-themed styling.
+
+        Args:
+            name: Text to display on the button.
+            checked: Initial checked state of the button.
+            callback: Function to call when button is clicked.
+            button_width: Minimum width of the button in pixels.
+            button_max_width: Maximum width of the button in pixels.
+        """
+        # Set button properties
         self.setText(name)
         self.setCheckable(True)
         self.setChecked(checked)
-        self.clicked.connect(callback)
         self.setFocusPolicy(QtCore.Qt.NoFocus)
-        self.setMinimumSize(150, 28)
-        self.setMaximumSize(150, 28)
+
+        # Connect signals
+        self.clicked.connect(callback)
+
+        # Set button dimensions
+        self.setMinimumSize(QtCore.QSize(button_width, 28))
+        self.setMaximumSize(QtCore.QSize(button_max_width, 28))
+
+        # Apply stylesheet
         self.setStyleSheet("""
             QPushButton {
                 color: rgb(154, 154, 154);
@@ -726,37 +817,6 @@ class FlamePushButton(QtWidgets.QPushButton):
                 color: rgb(170, 170, 170);
                 background-color: rgb(71, 71, 71);
                 border: 10px solid rgb(71, 71, 71)}""")
-
-    def _check_name(self, name: str) -> None:
-        """Validate name parameter.
-
-        Args:
-            name: Button text to validate.
-
-        Raises:
-            TypeError: If name is not a string.
-            ValueError: If name is empty.
-        """
-        if not isinstance(name, str):
-            raise TypeError(
-                f'name must be a string, got {type(name).__name__}')
-        if not name:
-            raise ValueError('name cannot be empty')
-
-    def _check_callback(self, callback: Callable[[], None]) -> None:
-        """Validate callback parameter.
-
-        Args:
-            callback: Callback function to validate.
-
-        Raises:
-            TypeError: If callback is None or not callable.
-        """
-        if callback is None:
-            raise TypeError('callback cannot be None')
-        if not callable(callback):
-            raise TypeError(
-                f'callback must be callable, got {type(callback).__name__}')
 
 
 class FlamePushButtonMenu(QtWidgets.QPushButton):
@@ -2366,7 +2426,6 @@ class MainWindow(QtWidgets.QWidget):
 
         self._buttons['find_segment'] = FlamePushButton(
             'Find Segment',
-            self,
             bool(self._line_edits['find'].text()),
             self.signal_find_btn.emit
         )
