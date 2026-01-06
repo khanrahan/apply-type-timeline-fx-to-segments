@@ -654,6 +654,10 @@ class FlamePushButton(QtWidgets.QPushButton):
     recent iteration on pyflame.com.
     """
 
+    # Type hints for instance attributes
+    button_width: int
+    button_max_width: int
+
     def __init__(
             self,
             name: str,
