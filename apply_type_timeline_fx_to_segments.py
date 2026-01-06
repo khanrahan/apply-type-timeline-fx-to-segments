@@ -267,12 +267,12 @@ class FlameLineEditFileBrowse(QtWidgets.QLineEdit):
         # Apply stylesheet
         self.setStyleSheet("""
             QLineEdit {
-                color: #898989;
-                background-color: #373e47;
+                color: rgb(137, 137, 137);
+                background-color: rgb(55, 62, 71);
                 font: 14px 'Discreet'}
             QLineEdit:disabled {
-                color: #6a6a6a;
-                background-color: #373737}""")
+                color: rgb(106, 106, 106);
+                background-color: rgb(55, 55, 55)}""")
 
     def mousePressEvent(self, event: QtGui.QMouseEvent) -> None:
         """Handle mouse press event on QLineEdit.
@@ -292,39 +292,39 @@ class FlameLineEditFileBrowse(QtWidgets.QLineEdit):
         if event.button() == QtCore.Qt.LeftButton:
             self.setStyleSheet("""
                 QLineEdit {
-                    color: #bbbbbb;
-                    background-color: #474e58;
+                    color: rgb(187, 187, 187);
+                    background-color: rgb(71, 78, 88);
                     font: 14px 'Discreet'}
                 QLineEdit:disabled {
-                    color: #6a6a6a;
-                    background-color: #373737}""")
+                    color: rgb(106, 106, 106);
+                    background-color: rgb(55, 55, 55)}""")
             self.clicked.emit()
             self.setStyleSheet("""
                 QLineEdit {
-                    color: #898989;
-                    background-color: #373e47;
+                    color: rgb(137, 137, 137);
+                    background-color: rgb(55, 62, 71);
                     font: 14px 'Discreet'}
                 QLineEdit:disabled {
-                    color: #6a6a6a;
-                    background-color: #373737}""")
+                    color: rgb(106, 106, 106);
+                    background-color: rgb(55, 55, 55)}""")
         else:
             super().mousePressEvent(event)
 
     def file_browse(self) -> None:
         file_browser = self._create_file_dialog()
-        
+
         if self.filter_type == 'dir':
             file_browser.setFileMode(QtWidgets.QFileDialog.Directory)
         else:
             file_browser.setFileMode(QtWidgets.QFileDialog.ExistingFile)
             file_browser.setNameFilter(self.filter_type)
-        
+
         if file_browser.exec_():
             self.setText(file_browser.selectedFiles()[0])
 
     def _create_file_dialog(self) -> QtWidgets.QFileDialog:
         """Create and configure a file dialog with the appropriate directory.
-        
+
         Returns:
             A configured QFileDialog instance with the directory set to the
             current text's parent directory (if it exists) or the Flame setups
