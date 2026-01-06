@@ -666,6 +666,7 @@ class FlamePushButton(QtWidgets.QPushButton):
 
         # Validate parameters
         self._check_name(name)
+        self._check_checked(checked)
         self._check_callback(callback)
         self._check_button_dimensions(button_width, button_max_width)
 
@@ -691,6 +692,19 @@ class FlamePushButton(QtWidgets.QPushButton):
                 f'name must be a string, got {type(name).__name__}')
         if not name:
             raise ValueError('name cannot be empty')
+
+    def _check_checked(self, checked: bool) -> None:
+        """Validate checked parameter.
+
+        Args:
+            checked: Initial checked state to validate.
+
+        Raises:
+            TypeError: If checked is not a bool.
+        """
+        if not isinstance(checked, bool):
+            raise TypeError(
+                f'checked must be a bool, got {type(checked).__name__}')
 
     def _check_callback(self, callback: Callable[[], None]) -> None:
         """Validate callback parameter.
