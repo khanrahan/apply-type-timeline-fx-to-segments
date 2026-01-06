@@ -648,10 +648,26 @@ class FlameProgressWindow(QtWidgets.QDialog):
 
 
 class FlamePushButton(QtWidgets.QPushButton):
-    """Custom Qt Flame Push Button Widget
+    """Custom Flame Push Button Widget.
 
-    This is the original Push Button Widget with just the StyleSheet from the most
-    recent iteration on pyflame.com.
+    A custom push button widget with Flame-style theming that can be toggled
+    between checked and unchecked states. When clicked, the button executes a
+    callback function.
+
+    Examples:
+        Basic usage:
+            >>> def on_click():
+            ...     print('Button clicked')
+            >>> button = FlamePushButton('Click Me', False, on_click)
+
+        With checked state:
+            >>> button = FlamePushButton('Toggle', True, on_click)
+
+        Custom button dimensions:
+            >>> button = FlamePushButton(
+            ...     'Toggle', False, on_click, button_width=200,
+            ...     button_max_width=300)
+
     """
 
     # Type hints for instance attributes
