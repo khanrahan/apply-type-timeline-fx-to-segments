@@ -689,9 +689,6 @@ class FlameProgressWindow(QtWidgets.QDialog):
         bar_color = self._BAR_COLORS.get(
             self.window_bar_color, self._BAR_COLORS['blue'])
 
-        # painter.setPen(QtGui.QPen(QtGui.QColor(71, 71, 71), .5, QtCore.Qt.SolidLine))
-        # painter.drawLine(0, 40, 500, 40)
-
         # Draw line below title that goes from side bar color to grey
         gradient = QtGui.QLinearGradient(0, 0, 500, 40)
         gradient.setColorAt(1, QtGui.QColor(71, 71, 71))
