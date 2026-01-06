@@ -276,7 +276,21 @@ class FlameLineEditFileBrowse(QtWidgets.QLineEdit):
                 color: #6a6a6a;
                 background-color: #373737}""")
 
-    def mousePressEvent(self, event):
+    def mousePressEvent(self, event: QtGui.QMouseEvent) -> None:
+        """Handle mouse press event on QLineEdit.
+
+        Visually change the widget when the user clicks on it, before the
+        clicked signal is emitted.
+
+        Args:
+            event: The mouse press event.
+
+        Notes:
+            Events occur before signals are emitted, so we need to set the
+            stylesheet before emitting the clicked signal.  This is why this
+            could not be accomplished in the stylesheet using a pseudo-class
+            like ::focus.
+        """
         if event.button() == QtCore.Qt.LeftButton:
             self.setStyleSheet("""
                 QLineEdit {
