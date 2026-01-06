@@ -676,7 +676,7 @@ class FlameProgressWindow(QtWidgets.QDialog):
             delta = QtCore.QPoint(event.globalPos() - self.oldPosition)
             self.move(self.x() + delta.x(), self.y() + delta.y())
             self.oldPosition = event.globalPos()
-        except:
+        except (AttributeError, RuntimeError):
             pass
 
 
