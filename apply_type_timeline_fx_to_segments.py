@@ -589,10 +589,7 @@ class FlameProgressWindow(QtWidgets.QDialog):
         self.progress_bar.setValue(value)
 
     def enable_cancel_button(self, value: bool) -> None:
-        if value:
-            self.cancel_button.setEnabled(True)
-        else:
-            self.cancel_button.setEnabled(False)
+        self.cancel_button.setEnabled(value)
 
     def cancel(self) -> None:
         self.cancelled = True
