@@ -457,31 +457,36 @@ class FlameMessageWindow(QtWidgets.QDialog):
 
 
 class FlameProgressWindow(QtWidgets.QDialog):
-    """Custom Qt Flame Progress Window
+    """Custom Flame Progress Window Widget.
 
-    FlameProgressWindow(window_title, num_to_do[, text=None, enable_done_button=False,
-                        parent=None])
-
-    window_title: text shown in top left of window ie. Rendering... [str]
-    num_to_do: total number of operations to do [int]
-    text: message to show in window [str]
-    enable_cancel_button: enable cancel button, default is False [bool]
+    A custom dialog window with Flame-style theming that displays a progress
+    bar and optional message text. The window can be used to show progress
+    for long-running operations and allows users to cancel the operation
+    via a cancel button.
 
     Examples:
-        To create window:
+        Basic usage:
+            >>> progress = FlameProgressWindow('Rendering...', 10)
 
-            self.progress_window = FlameProgressWindow(
-                'Rendering...', 10,
-                text='Rendering: Batch 1 of 5',
-                enable_done_button=True)
+        With message text:
+            >>> progress = FlameProgressWindow(
+            ...     'Rendering...', 10,
+            ...     text='Rendering: Batch 1 of 5')
 
-        To update progress bar:
+        With custom bar color:
+            >>> progress = FlameProgressWindow(
+            ...     'Processing...', 20,
+            ...     window_bar_color='green')
 
-            self.progress_window.set_progress_value(number_of_things_done)
+        Update progress:
+            >>> progress.set_progress_value(5)
 
-        To enable or disable done button - True or False:
+        Enable/disable cancel button:
+            >>> progress.enable_cancel_button(False)
 
-            self.progress_window.enable_done_button(True)
+    Note:
+        The window is frameless and can be dragged by clicking and dragging
+        anywhere on the window.
     """
 
     # Color mapping for window bar colors
@@ -500,7 +505,7 @@ class FlameProgressWindow(QtWidgets.QDialog):
     grid: QtWidgets.QGridLayout
     main_label: FlameLabel
     message_text_edit: QtWidgets.QTextEdit
-    _old_position: QtCore.QPoint
+    _start_position: QtCore.QPoint
     progress_bar: QtWidgets.QProgressBar
     window_bar_color: str
 
@@ -850,7 +855,7 @@ class FlameProgressWindow(QtWidgets.QDialog):
         Args:
             event: Mouse event information from Qt.
         """
-        self._old_position = event.globalPos()
+        self._start_position = event.globalPos()
 
     def mouseMoveEvent(self, event: QtGui.QMouseEvent) -> None:
         """Handle mouse move events for window dragging.
@@ -865,12 +870,12 @@ class FlameProgressWindow(QtWidgets.QDialog):
         Note:
             Silently handles AttributeError and RuntimeError exceptions
             that may occur if the window is being destroyed or if
-            _old_position is not set.
+            _start_position is not set.
         """
         try:
-            delta = QtCore.QPoint(event.globalPos() - self._old_position)
+            delta = QtCore.QPoint(event.globalPos() - self._start_position)
             self.move(self.x() + delta.x(), self.y() + delta.y())
-            self._old_position = event.globalPos()
+            self._start_position = event.globalPos()
         except (AttributeError, RuntimeError):
             pass
 
