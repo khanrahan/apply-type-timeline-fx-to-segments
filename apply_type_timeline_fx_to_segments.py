@@ -634,20 +634,56 @@ class FlameProgressWindow(QtWidgets.QDialog):
         self.setLayout(self.grid)
 
     def set_text(self, text: str) -> None:
+        """Set the message text displayed in the window.
+
+        Updates the text shown in the message text edit widget.
+
+        Args:
+            text: Text string to display in the message area.
+        """
         self.message_text_edit.setText(text)
 
     def set_progress_value(self, value: int) -> None:
+        """Set the progress bar value.
+
+        Updates the progress bar to show the specified value. The value
+        should be between 0 and the maximum value set during initialization.
+
+        Args:
+            value: Progress value to set. Should be between 0 and the
+                maximum value (num_to_do).
+        """
         self.progress_bar.setValue(value)
 
     def enable_cancel_button(self, value: bool) -> None:
+        """Enable or disable the cancel button.
+
+        Sets whether the cancel button is enabled and can be clicked.
+
+        Args:
+            value: True to enable the button, False to disable it.
+        """
         self.cancel_button.setEnabled(value)
 
     def cancel(self) -> None:
+        """Cancel the progress operation and close the window.
+
+        Sets the cancelled flag to True and closes the progress window.
+        This method is called when the cancel button is clicked.
+        """
         self.cancelled = True
         self.close()
 
     def paintEvent(self, event: QtGui.QPaintEvent) -> None:
+        """Handle paint events for custom window drawing.
 
+        Draws the colored side bar and gradient line below the title based
+        on the window_bar_color setting. This method is called automatically
+        by Qt when the window needs to be repainted.
+
+        Args:
+            event: Paint event information from Qt.
+        """
         painter = QtGui.QPainter(self)
         bar_color = self._BAR_COLORS.get(
             self.window_bar_color, self._BAR_COLORS['blue'])
@@ -656,7 +692,6 @@ class FlameProgressWindow(QtWidgets.QDialog):
         # painter.drawLine(0, 40, 500, 40)
 
         # Draw line below title that goes from side bar color to grey
-
         gradient = QtGui.QLinearGradient(0, 0, 500, 40)
         gradient.setColorAt(1, QtGui.QColor(71, 71, 71))
         gradient.setColorAt(0, bar_color)
@@ -664,14 +699,35 @@ class FlameProgressWindow(QtWidgets.QDialog):
         painter.drawLine(0, 40, 500, 40)
 
         # Draw bar on left side of window
-
         painter.setPen(QtGui.QPen(bar_color, 6, QtCore.Qt.SolidLine))
         painter.drawLine(0, 0, 0, 330)
 
     def mousePressEvent(self, event: QtGui.QMouseEvent) -> None:
+        """Handle mouse press events for window dragging.
+
+        Stores the initial mouse position when the mouse button is pressed.
+        This is used to enable dragging the frameless window.
+
+        Args:
+            event: Mouse event information from Qt.
+        """
         self.oldPosition = event.globalPos()
 
     def mouseMoveEvent(self, event: QtGui.QMouseEvent) -> None:
+        """Handle mouse move events for window dragging.
+
+        Moves the window when the mouse is dragged while pressed. This
+        enables dragging the frameless window by clicking and dragging
+        anywhere on the window.
+
+        Args:
+            event: Mouse event information from Qt.
+
+        Note:
+            Silently handles AttributeError and RuntimeError exceptions
+            that may occur if the window is being destroyed or if
+            oldPosition is not set.
+        """
         try:
             delta = QtCore.QPoint(event.globalPos() - self.oldPosition)
             self.move(self.x() + delta.x(), self.y() + delta.y())
