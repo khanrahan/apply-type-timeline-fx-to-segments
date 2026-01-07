@@ -240,6 +240,25 @@ class FlameLineEditFileBrowse(QtWidgets.QLineEdit):
             Path browser will open to. Default is Autodesk Flame setups path.
     """
 
+    # Stylesheet constants
+    _NORMAL_STYLESHEET = """
+        QLineEdit {
+            color: rgb(137, 137, 137);
+            background-color: rgb(55, 62, 71);
+            font: 14px 'Discreet'}
+        QLineEdit:disabled {
+            color: rgb(106, 106, 106);
+            background-color: rgb(55, 55, 55)}"""
+
+    _PRESSED_STYLESHEET = """
+        QLineEdit {
+            color: rgb(187, 187, 187);
+            background-color: rgb(71, 78, 88);
+            font: 14px 'Discreet'}
+        QLineEdit:disabled {
+            color: rgb(106, 106, 106);
+            background-color: rgb(55, 55, 55)}"""
+
     clicked = QtCore.Signal()
 
     def __init__(
@@ -266,14 +285,7 @@ class FlameLineEditFileBrowse(QtWidgets.QLineEdit):
         self.clicked.connect(self.file_browse)
 
         # Apply stylesheet
-        self.setStyleSheet("""
-            QLineEdit {
-                color: rgb(137, 137, 137);
-                background-color: rgb(55, 62, 71);
-                font: 14px 'Discreet'}
-            QLineEdit:disabled {
-                color: rgb(106, 106, 106);
-                background-color: rgb(55, 55, 55)}""")
+        self.setStyleSheet(self._NORMAL_STYLESHEET)
 
     def _check_filter_type(self, filter_type: str) -> None:
         """Validate filter_type parameter.
@@ -320,23 +332,9 @@ class FlameLineEditFileBrowse(QtWidgets.QLineEdit):
             like ::focus.
         """
         if event.button() == QtCore.Qt.LeftButton:
-            self.setStyleSheet("""
-                QLineEdit {
-                    color: rgb(187, 187, 187);
-                    background-color: rgb(71, 78, 88);
-                    font: 14px 'Discreet'}
-                QLineEdit:disabled {
-                    color: rgb(106, 106, 106);
-                    background-color: rgb(55, 55, 55)}""")
+            self.setStyleSheet(self._PRESSED_STYLESHEET)
             self.clicked.emit()
-            self.setStyleSheet("""
-                QLineEdit {
-                    color: rgb(137, 137, 137);
-                    background-color: rgb(55, 62, 71);
-                    font: 14px 'Discreet'}
-                QLineEdit:disabled {
-                    color: rgb(106, 106, 106);
-                    background-color: rgb(55, 55, 55)}""")
+            self.setStyleSheet(self._NORMAL_STYLESHEET)
         else:
             super().mousePressEvent(event)
 
