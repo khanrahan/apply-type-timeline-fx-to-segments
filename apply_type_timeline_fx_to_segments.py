@@ -341,13 +341,14 @@ class FlameLineEditFileBrowse(QtWidgets.QLineEdit):
             super().mousePressEvent(event)
 
     def file_browse(self) -> None:
-        file_browser = self._create_file_dialog()
+        """Open file browser dialog and update widget text with selected path.
 
-        if self.filter_type == 'dir':
-            file_browser.setFileMode(QtWidgets.QFileDialog.Directory)
-        else:
-            file_browser.setFileMode(QtWidgets.QFileDialog.ExistingFile)
-            file_browser.setNameFilter(self.filter_type)
+        Opens a file or directory browser dialog based on filter_type. If a
+        file or directory is selected, updates the widget's text with the
+        selected path.
+        """
+        file_browser = self._create_file_dialog()
+        self._configure_file_dialog(file_browser)
 
         if file_browser.exec_():
             self.setText(file_browser.selectedFiles()[0])
@@ -367,6 +368,22 @@ class FlameLineEditFileBrowse(QtWidgets.QLineEdit):
             else flame.projects.current_project.setups_folder
         )
         return file_browser
+
+    def _configure_file_dialog(
+            self, file_browser: QtWidgets.QFileDialog) -> None:
+        """Configure file dialog mode and filters based on filter_type.
+
+        Sets the file dialog to directory mode if filter_type is 'dir',
+        otherwise sets it to file mode with the appropriate name filter.
+
+        Args:
+            file_browser: The QFileDialog instance to configure.
+        """
+        if self.filter_type == 'dir':
+            file_browser.setFileMode(QtWidgets.QFileDialog.Directory)
+        else:
+            file_browser.setFileMode(QtWidgets.QFileDialog.ExistingFile)
+            file_browser.setNameFilter(self.filter_type)
 
 
 class FlameMessageWindow(QtWidgets.QDialog):
