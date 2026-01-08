@@ -560,14 +560,30 @@ class FlameMessageWindow(QtWidgets.QDialog):
         return self.confirmed
 
     def cancel(self) -> None:
+        """Cancel the dialog.
+
+        Closes the dialog window and sets the confirmed flag to False.
+        """
         self.close()
         self.confirmed = False
 
     def confirm(self) -> None:
+        """Confirm the dialog.
+
+        Closes the dialog window and sets the confirmed flag to True.
+        """
         self.close()
         self.confirmed = True
 
     def paintEvent(self, event: QtGui.QPaintEvent) -> None:
+        """Handle paint events for custom window drawing.
+
+        Draws the colored side bar and horizontal line below the title based
+        on the message_type setting.
+
+        Args:
+            event: Paint event information from Qt.
+        """
         painter = QtGui.QPainter(self)
 
         if self.message_type == 'confirm':
@@ -586,9 +602,30 @@ class FlameMessageWindow(QtWidgets.QDialog):
         painter.drawLine(0, 40, 500, 40)
 
     def mousePressEvent(self, event: QtGui.QMouseEvent) -> None:
+        """Handle mouse press event.
+
+        Stores the initial mouse position when the mouse button is pressed.
+        This is used to enable dragging the frameless window.
+
+        Args:
+            event: Mouse event information from Qt.
+        """
         self.oldPosition = event.globalPos()
 
     def mouseMoveEvent(self, event: QtGui.QMouseEvent) -> None:
+        """Handle mouse move event.
+
+        Moves the window when the mouse is dragged while pressed. This
+        enables dragging the frameless window by clicking and dragging
+        anywhere on the window.
+
+        Args:
+            event: Mouse event information from Qt.
+
+        Note:
+            Silently handles exceptions that may occur if the window is being
+            destroyed or if oldPosition is not set.
+        """
         try:
             delta = QtCore.QPoint(event.globalPos() - self.oldPosition)
             self.move(self.x() + delta.x(), self.y() + delta.y())
