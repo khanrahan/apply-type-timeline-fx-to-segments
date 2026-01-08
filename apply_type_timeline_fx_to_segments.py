@@ -494,28 +494,31 @@ class FlameMessageWindow(QtWidgets.QDialog):
                 padding-right: 20px;
                 font: 12px 'Discreet'}""")
 
+        # Create buttons based on message type
         if message_type in ('confirm', 'warning'):
             self.confirm_button = FlameButton(
                 'Confirm', self.confirm, button_color='blue', button_width=110)
             self.cancel_button = FlameButton('Cancel', self.cancel, button_width=110)
-
-            self.grid.addWidget(self.main_label, 0, 0)
-            self.grid.setRowMinimumHeight(1, 30)
-            self.grid.addWidget(self.message_text_edit, 2, 0, 4, 8)
-            self.grid.setRowMinimumHeight(9, 30)
-            self.grid.addWidget(self.cancel_button, 10, 5)
-            self.grid.addWidget(self.confirm_button, 10, 6)
-            self.grid.setRowMinimumHeight(11, 30)
+            self.ok_button = None
         else:
             self.ok_button = FlameButton(
                 'Ok', self.confirm, button_color='blue', button_width=110)
+            self.confirm_button = None
+            self.cancel_button = None
 
-            self.grid.addWidget(self.main_label, 0, 0)
-            self.grid.setRowMinimumHeight(1, 30)
-            self.grid.addWidget(self.message_text_edit, 2, 0, 4, 8)
-            self.grid.setRowMinimumHeight(9, 30)
+        # Set up layout
+        self.grid.addWidget(self.main_label, 0, 0)
+        self.grid.setRowMinimumHeight(1, 30)
+        self.grid.addWidget(self.message_text_edit, 2, 0, 4, 8)
+        self.grid.setRowMinimumHeight(9, 30)
+
+        if message_type in ('confirm', 'warning'):
+            self.grid.addWidget(self.cancel_button, 10, 5)
+            self.grid.addWidget(self.confirm_button, 10, 6)
+        else:
             self.grid.addWidget(self.ok_button, 10, 6)
-            self.grid.setRowMinimumHeight(11, 30)
+
+        self.grid.setRowMinimumHeight(11, 30)
 
         # Why stripping these?
         message = message.replace('<br>', '')
