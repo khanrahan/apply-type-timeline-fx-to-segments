@@ -461,6 +461,7 @@ class FlameMessageWindow(QtWidgets.QDialog):
         super().__init__()
 
         self.message_type = message_type
+        self.confirmed = False
 
         self.setWindowFlags(
             QtCore.Qt.FramelessWindowHint | QtCore.Qt.WindowStaysOnTopHint)
