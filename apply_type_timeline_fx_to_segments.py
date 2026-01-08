@@ -468,36 +468,20 @@ class FlameMessageWindow(QtWidgets.QDialog):
     ) -> None:
         super().__init__()
 
+        # Store instance variables
         self.message_type = message_type
         self.confirmed = False
 
-        self.setWindowFlags(
-            QtCore.Qt.FramelessWindowHint | QtCore.Qt.WindowStaysOnTopHint)
-        self.setMinimumSize(QtCore.QSize(500, 330))
-        self.setMaximumSize(QtCore.QSize(500, 330))
-        self.setStyleSheet("""
-            background-color: rgb(36, 36, 36)""")
-
-        self.setParent(parent)
+        # Initialize window properties
+        self._init_window_properties(parent)
 
         # Initialize widgets
         self._init_widgets(message_title, message_type, message)
 
-        # Set up layout
-        self.grid.addWidget(self.main_label, 0, 0)
-        self.grid.setRowMinimumHeight(1, 30)
-        self.grid.addWidget(self.message_text_edit, 2, 0, 4, 8)
-        self.grid.setRowMinimumHeight(9, 30)
+        # Initialize layout
+        self._init_layout(message_type)
 
-        if message_type in ('confirm', 'warning'):
-            self.grid.addWidget(self.cancel_button, 10, 5)
-            self.grid.addWidget(self.confirm_button, 10, 6)
-        else:
-            self.grid.addWidget(self.ok_button, 10, 6)
-
-        self.grid.setRowMinimumHeight(11, 30)
-
-        self.setLayout(self.grid)
+        # Show window
         self._center_window()
         self.show()
         self.exec_()
@@ -547,6 +531,48 @@ class FlameMessageWindow(QtWidgets.QDialog):
                 'Ok', self.confirm, button_color='blue', button_width=110)
             self.confirm_button = None
             self.cancel_button = None
+
+    def _init_window_properties(
+            self, parent: Optional[QtWidgets.QWidget]) -> None:
+        """Initialize window properties.
+
+        Sets window attributes, flags, size, stylesheet, and parent widget.
+
+        Args:
+            parent: Optional parent widget.
+        """
+        self.setWindowFlags(
+            QtCore.Qt.FramelessWindowHint | QtCore.Qt.WindowStaysOnTopHint)
+        self.setMinimumSize(QtCore.QSize(500, 330))
+        self.setMaximumSize(QtCore.QSize(500, 330))
+        self.setStyleSheet("""
+            background-color: rgb(36, 36, 36)""")
+        self.setParent(parent)
+
+    def _init_layout(self, message_type: str) -> None:
+        """Initialize layout.
+
+        Adds all widgets to the grid layout and sets the layout on the
+        window.
+
+        Args:
+            message_type: Type of message window ('confirm', 'warning',
+                'message', or 'error'). Determines which buttons are added
+                to the layout.
+        """
+        self.grid.addWidget(self.main_label, 0, 0)
+        self.grid.setRowMinimumHeight(1, 30)
+        self.grid.addWidget(self.message_text_edit, 2, 0, 4, 8)
+        self.grid.setRowMinimumHeight(9, 30)
+
+        if message_type in ('confirm', 'warning'):
+            self.grid.addWidget(self.cancel_button, 10, 5)
+            self.grid.addWidget(self.confirm_button, 10, 6)
+        else:
+            self.grid.addWidget(self.ok_button, 10, 6)
+
+        self.grid.setRowMinimumHeight(11, 30)
+        self.setLayout(self.grid)
 
     def _center_window(self) -> None:
         """Center the window on the primary screen.
