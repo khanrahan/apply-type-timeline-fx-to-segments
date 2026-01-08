@@ -602,7 +602,7 @@ class FlameMessageWindow(QtWidgets.QDialog):
         painter.drawLine(0, 40, 500, 40)
 
     def mousePressEvent(self, event: QtGui.QMouseEvent) -> None:
-        """Handle mouse press event.
+        """Handle mouse press events.
 
         Stores the initial mouse position when the mouse button is pressed.
         This is used to enable dragging the frameless window.
@@ -610,7 +610,7 @@ class FlameMessageWindow(QtWidgets.QDialog):
         Args:
             event: Mouse event information from Qt.
         """
-        self.oldPosition = event.globalPos()
+        self._start_position = event.globalPos()
 
     def mouseMoveEvent(self, event: QtGui.QMouseEvent) -> None:
         """Handle mouse move event.
@@ -625,12 +625,12 @@ class FlameMessageWindow(QtWidgets.QDialog):
         Note:
             Silently handles AttributeError and RuntimeError exceptions
             that may occur if the window is being destroyed or if
-            oldPosition is not set.
+            _start_position is not set.
         """
         try:
-            delta = QtCore.QPoint(event.globalPos() - self.oldPosition)
+            delta = QtCore.QPoint(event.globalPos() - self._start_position)
             self.move(self.x() + delta.x(), self.y() + delta.y())
-            self.oldPosition = event.globalPos()
+            self._start_position = event.globalPos()
         except (AttributeError, RuntimeError):
             pass
 
