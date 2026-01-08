@@ -469,10 +469,6 @@ class FlameMessageWindow(QtWidgets.QDialog):
         self.setMaximumSize(QtCore.QSize(500, 330))
         self.setStyleSheet('background-color: rgb(36, 36, 36)')
 
-        resolution = QtGui.QGuiApplication.primaryScreen().availableGeometry()
-        self.move((resolution.width() / 2) - (self.frameSize().width() / 2),
-                  (resolution.height() / 2) - (self.frameSize().height() / 2))
-
         self.setParent(parent)
 
         # Initialize widgets
@@ -498,6 +494,7 @@ class FlameMessageWindow(QtWidgets.QDialog):
         message = message.replace('<dd>', '')
 
         self.setLayout(self.grid)
+        self._center_window()
         self.show()
         self.exec_()
 
@@ -546,6 +543,22 @@ class FlameMessageWindow(QtWidgets.QDialog):
                 'Ok', self.confirm, button_color='blue', button_width=110)
             self.confirm_button = None
             self.cancel_button = None
+
+    def _center_window(self) -> None:
+        """Center the window on the primary screen.
+
+        Calculates the center position of the primary screen and moves the
+        window to that position.
+
+        Note:
+            Important to note this is centering the window BEFORE it is shown.
+            frameSize is based on setMinimumSize until the window is shown with
+            show(), THEN it will reflect actual size.  Therefore, its important
+            to have your setMinimumSize be very close to final size.
+        """
+        resolution = QtGui.QGuiApplication.primaryScreen().availableGeometry()
+        self.move((resolution.width() / 2) - (self.frameSize().width() / 2),
+                  (resolution.height() / 2) - (self.frameSize().height() / 2))
 
     def __bool__(self) -> bool:
         return self.confirmed
