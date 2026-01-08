@@ -585,11 +585,10 @@ class FlameMessageWindow(QtWidgets.QDialog):
         painter.setPen(QtGui.QPen(QtGui.QColor(71, 71, 71), .5, QtCore.Qt.SolidLine))
         painter.drawLine(0, 40, 500, 40)
 
-    def mousePressEvent(self, event):
+    def mousePressEvent(self, event: QtGui.QMouseEvent) -> None:
         self.oldPosition = event.globalPos()
 
-    def mouseMoveEvent(self, event):
-
+    def mouseMoveEvent(self, event: QtGui.QMouseEvent) -> None:
         try:
             delta = QtCore.QPoint(event.globalPos() - self.oldPosition)
             self.move(self.x() + delta.x(), self.y() + delta.y())
