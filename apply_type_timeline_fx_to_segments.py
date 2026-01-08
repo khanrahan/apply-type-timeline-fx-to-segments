@@ -459,6 +459,17 @@ class FlameMessageWindow(QtWidgets.QDialog):
         'warning': QtGui.QColor(200, 29, 29)      # Red
     }
 
+    # Type hints for instance attributes
+    _start_position: QtCore.QPoint
+    cancel_button: Optional[FlameButton]
+    confirm_button: Optional[FlameButton]
+    confirmed: bool
+    grid: QtWidgets.QGridLayout
+    main_label: FlameLabel
+    message_text_edit: QtWidgets.QTextEdit
+    message_type: str
+    ok_button: Optional[FlameButton]
+
     def __init__(
             self,
             message_title: str,
