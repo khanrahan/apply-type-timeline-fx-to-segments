@@ -468,6 +468,11 @@ class FlameMessageWindow(QtWidgets.QDialog):
     ) -> None:
         super().__init__()
 
+        # Validate parameters
+        self._check_message_title(message_title)
+        self._check_message_type(message_type)
+        self._check_message(message)
+
         # Store instance variables
         self.message_type = message_type
         self.confirmed = False
@@ -573,6 +578,53 @@ class FlameMessageWindow(QtWidgets.QDialog):
 
         self.grid.setRowMinimumHeight(11, 30)
         self.setLayout(self.grid)
+
+    def _check_message_title(self, message_title: str) -> None:
+        """Validate message_title parameter.
+
+        Args:
+            message_title: Window title to validate.
+
+        Raises:
+            TypeError: If message_title is not a string.
+            ValueError: If message_title is empty.
+        """
+        if not isinstance(message_title, str):
+            raise TypeError(
+                f'message_title must be a string, got {type(message_title).__name__}')
+        if not message_title:
+            raise ValueError('message_title cannot be empty')
+
+    def _check_message_type(self, message_type: str) -> None:
+        """Validate message_type parameter.
+
+        Args:
+            message_type: Message type to validate.
+
+        Raises:
+            TypeError: If message_type is not a string.
+            ValueError: If message_type is not one of the allowed values.
+        """
+        if not isinstance(message_type, str):
+            raise TypeError(
+                f'message_type must be a string, got {type(message_type).__name__}')
+        if message_type not in ('confirm', 'message', 'error', 'warning'):
+            raise ValueError(
+                f'message_type must be one of: confirm, message, error, warning. '
+                f'Got {message_type}')
+
+    def _check_message(self, message: str) -> None:
+        """Validate message parameter.
+
+        Args:
+            message: Message text to validate.
+
+        Raises:
+            TypeError: If message is not a string.
+        """
+        if not isinstance(message, str):
+            raise TypeError(
+                f'message must be a string, got {type(message).__name__}')
 
     def _center_window(self) -> None:
         """Center the window on the primary screen.
