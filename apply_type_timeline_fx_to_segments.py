@@ -489,11 +489,6 @@ class FlameMessageWindow(QtWidgets.QDialog):
 
         self.grid.setRowMinimumHeight(11, 30)
 
-        # Why stripping these?
-        message = message.replace('<br>', '')
-        message = message.replace('<center>', '')
-        message = message.replace('<dd>', '')
-
         self.setLayout(self.grid)
         self._center_window()
         self.show()
