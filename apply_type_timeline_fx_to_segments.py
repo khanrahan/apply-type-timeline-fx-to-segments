@@ -467,7 +467,8 @@ class FlameMessageWindow(QtWidgets.QDialog):
             QtCore.Qt.FramelessWindowHint | QtCore.Qt.WindowStaysOnTopHint)
         self.setMinimumSize(QtCore.QSize(500, 330))
         self.setMaximumSize(QtCore.QSize(500, 330))
-        self.setStyleSheet('background-color: rgb(36, 36, 36)')
+        self.setStyleSheet("""
+            background-color: rgb(36, 36, 36)""")
 
         self.setParent(parent)
 
