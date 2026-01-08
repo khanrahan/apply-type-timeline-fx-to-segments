@@ -349,7 +349,9 @@ class FlameLineEditFileBrowse(QtWidgets.QLineEdit):
         self._configure_file_dialog(file_browser)
 
         if file_browser.exec_():
-            self.setText(file_browser.selectedFiles()[0])
+            selected_files = file_browser.selectedFiles()
+            if selected_files:
+                self.setText(selected_files[0])
 
     def _create_file_dialog(self) -> QtWidgets.QFileDialog:
         """Create and configure a file dialog with the appropriate directory.
@@ -376,7 +378,14 @@ class FlameLineEditFileBrowse(QtWidgets.QLineEdit):
 
         Args:
             file_browser: The QFileDialog instance to configure.
+
+        Raises:
+            TypeError: If file_browser is not a QFileDialog instance.
         """
+        if not isinstance(file_browser, QtWidgets.QFileDialog):
+            raise TypeError(
+                f'file_browser must be a QFileDialog instance, '
+                f'got {type(file_browser).__name__}')
         if self.filter_type == 'dir':
             file_browser.setFileMode(QtWidgets.QFileDialog.Directory)
         else:
