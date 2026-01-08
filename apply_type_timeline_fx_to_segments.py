@@ -475,6 +475,46 @@ class FlameMessageWindow(QtWidgets.QDialog):
 
         self.setParent(parent)
 
+        # Initialize widgets
+        self._init_widgets(message_title, message_type, message)
+
+        # Set up layout
+        self.grid.addWidget(self.main_label, 0, 0)
+        self.grid.setRowMinimumHeight(1, 30)
+        self.grid.addWidget(self.message_text_edit, 2, 0, 4, 8)
+        self.grid.setRowMinimumHeight(9, 30)
+
+        if message_type in ('confirm', 'warning'):
+            self.grid.addWidget(self.cancel_button, 10, 5)
+            self.grid.addWidget(self.confirm_button, 10, 6)
+        else:
+            self.grid.addWidget(self.ok_button, 10, 6)
+
+        self.grid.setRowMinimumHeight(11, 30)
+
+        # Why stripping these?
+        message = message.replace('<br>', '')
+        message = message.replace('<center>', '')
+        message = message.replace('<dd>', '')
+
+        self.setLayout(self.grid)
+        self.show()
+        self.exec_()
+
+    def _init_widgets(
+            self,
+            message_title: str,
+            message_type: str,
+            message: str
+    ) -> None:
+        """Initialize UI widgets.
+
+        Args:
+            message_title: Text to display in the main label.
+            message_type: Type of message window ('confirm', 'warning',
+                'message', or 'error').
+            message: Text to display in the message text edit.
+        """
         self.grid = QtWidgets.QGridLayout()
 
         self.main_label = FlameLabel(message_title, 'normal', label_width=500)
@@ -506,29 +546,6 @@ class FlameMessageWindow(QtWidgets.QDialog):
                 'Ok', self.confirm, button_color='blue', button_width=110)
             self.confirm_button = None
             self.cancel_button = None
-
-        # Set up layout
-        self.grid.addWidget(self.main_label, 0, 0)
-        self.grid.setRowMinimumHeight(1, 30)
-        self.grid.addWidget(self.message_text_edit, 2, 0, 4, 8)
-        self.grid.setRowMinimumHeight(9, 30)
-
-        if message_type in ('confirm', 'warning'):
-            self.grid.addWidget(self.cancel_button, 10, 5)
-            self.grid.addWidget(self.confirm_button, 10, 6)
-        else:
-            self.grid.addWidget(self.ok_button, 10, 6)
-
-        self.grid.setRowMinimumHeight(11, 30)
-
-        # Why stripping these?
-        message = message.replace('<br>', '')
-        message = message.replace('<center>', '')
-        message = message.replace('<dd>', '')
-
-        self.setLayout(self.grid)
-        self.show()
-        self.exec_()
 
     def __bool__(self) -> bool:
         return self.confirmed
