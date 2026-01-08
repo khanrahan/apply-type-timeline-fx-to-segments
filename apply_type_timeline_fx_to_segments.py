@@ -226,18 +226,27 @@ class FlameLineEdit(QtWidgets.QLineEdit):
 
 
 class FlameLineEditFileBrowse(QtWidgets.QLineEdit):
-    """Custom Qt Flame Clickable Line Edit Widget with File Browser
+    """Custom Flame Clickable Line Edit Widget with File Browser.
 
-    To use:
+    A custom line edit widget with Flame-style theming that displays a file
+    or directory path and opens a file browser dialog when clicked. The widget
+    is read-only and provides visual feedback when pressed. When a file or
+    directory is selected from the browser, the widget's text is updated with
+    the selected path.
 
-        FlameLineEditFileBrowse('Python (*.py)', file_path='/opt/Autodesk')
+    Examples:
+        Basic usage with file filter:
+            >>> line_edit = FlameLineEditFileBrowse('Python (*.py)')
 
-    Args:
-        filter_type:
-            Type of file browser will filter_type for. If set to 'dir', browser will
-            select directory
-        file_path:
-            Path browser will open to. Default is Autodesk Flame setups path.
+        With initial file path:
+            >>> line_edit = FlameLineEditFileBrowse(
+            ...     'Python (*.py)', file_path='/opt/Autodesk')
+
+        Directory browser:
+            >>> line_edit = FlameLineEditFileBrowse('dir')
+
+        All files filter:
+            >>> line_edit = FlameLineEditFileBrowse('All Files (*)')
     """
 
     # Stylesheet constants
@@ -269,6 +278,27 @@ class FlameLineEditFileBrowse(QtWidgets.QLineEdit):
             filter_type: str,
             file_path: str = '',
     ) -> None:
+        """Initialize the FlameLineEditFileBrowse instance.
+
+        Validates all parameters, stores instance variables, and initializes
+        the widget properties with Flame-themed styling. The widget is
+        configured as read-only and clickable, opening a file browser dialog
+        when clicked.
+
+        Args:
+            filter_type: File filter type string for the file browser dialog.
+                If set to 'dir', the browser will select directories instead
+                of files. For file selection, use a filter string like
+                'Python (*.py)' or 'All Files (*)'. Must be a non-empty string.
+            file_path: Initial file or directory path to display in the widget.
+                Defaults to an empty string. If provided, the widget will
+                display this path and the file browser will open to the parent
+                directory of this path (if it exists).
+
+        Raises:
+            TypeError: If filter_type or file_path are not strings.
+            ValueError: If filter_type is empty.
+        """
         super().__init__()
 
         # Validate parameters
