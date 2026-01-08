@@ -259,6 +259,9 @@ class FlameLineEditFileBrowse(QtWidgets.QLineEdit):
             color: rgb(106, 106, 106);
             background-color: rgb(55, 55, 55)}"""
 
+    # Type hints for instance attributes
+    filter_type: str
+
     clicked = QtCore.Signal()
 
     def __init__(
