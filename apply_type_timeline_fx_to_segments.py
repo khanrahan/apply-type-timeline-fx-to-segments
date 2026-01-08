@@ -451,6 +451,14 @@ class FlameMessageWindow(QtWidgets.QDialog):
                 do something
     """
 
+    # Color mapping for message type side bar colors
+    _SIDE_BAR_COLORS = {
+        'confirm': QtGui.QColor(71, 71, 71),      # Grey
+        'message': QtGui.QColor(0, 110, 176),     # Blue
+        'error': QtGui.QColor(200, 172, 30),      # Yellow/Gold
+        'warning': QtGui.QColor(200, 29, 29)      # Red
+    }
+
     def __init__(
             self,
             message_title: str,
@@ -586,14 +594,8 @@ class FlameMessageWindow(QtWidgets.QDialog):
         """
         painter = QtGui.QPainter(self)
 
-        if self.message_type == 'confirm':
-            line_color = QtGui.QColor(71, 71, 71)
-        elif self.message_type == 'message':
-            line_color = QtGui.QColor(0, 110, 176)
-        elif self.message_type == 'error':
-            line_color = QtGui.QColor(200, 172, 30)
-        elif self.message_type == 'warning':
-            line_color = QtGui.QColor(200, 29, 29)
+        line_color = self._SIDE_BAR_COLORS.get(
+            self.message_type, self._SIDE_BAR_COLORS['confirm'])
 
         painter.setPen(QtGui.QPen(line_color, 6, QtCore.Qt.SolidLine))
         painter.drawLine(0, 0, 0, 330)
