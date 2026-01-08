@@ -623,14 +623,15 @@ class FlameMessageWindow(QtWidgets.QDialog):
             event: Mouse event information from Qt.
 
         Note:
-            Silently handles exceptions that may occur if the window is being
-            destroyed or if oldPosition is not set.
+            Silently handles AttributeError and RuntimeError exceptions
+            that may occur if the window is being destroyed or if
+            oldPosition is not set.
         """
         try:
             delta = QtCore.QPoint(event.globalPos() - self.oldPosition)
             self.move(self.x() + delta.x(), self.y() + delta.y())
             self.oldPosition = event.globalPos()
-        except:
+        except (AttributeError, RuntimeError):
             pass
 
 
