@@ -951,7 +951,7 @@ class FlameMessageWindow(QtWidgets.QDialog):
             'confirm': FlameMessageWindow._GREY,
             'error': FlameMessageWindow._YELLOW_GOLD,
             'message': FlameMessageWindow._BLUE,
-            'warning': FlameMessageWindow._RED
+            'warning': FlameMessageWindow._RED,
         }
 
         # Store instance variables
@@ -1235,15 +1235,13 @@ class FlameProgressWindow(QtWidgets.QDialog):
         anywhere on the window.
     """
 
-    # Color mapping for window bar colors
-    _BAR_COLORS = {
-        'blue': QtGui.QColor(0, 110, 176),
-        'red': QtGui.QColor(200, 29, 29),
-        'green': QtGui.QColor(0, 180, 13),
-        'yellow': QtGui.QColor(251, 181, 73),
-        'gray': QtGui.QColor(71, 71, 71),
-        'teal': QtGui.QColor(14, 110, 106)
-    }
+    # Window bar color constants
+    _BLUE = QtGui.QColor(0, 110, 176)
+    _GRAY = QtGui.QColor(71, 71, 71)
+    _GREEN = QtGui.QColor(0, 180, 13)
+    _RED = QtGui.QColor(200, 29, 29)
+    _TEAL = QtGui.QColor(14, 110, 106)
+    _YELLOW = QtGui.QColor(251, 181, 73)
 
     # Type hints for instance attributes
     cancel_button: FlameButton
@@ -1300,6 +1298,16 @@ class FlameProgressWindow(QtWidgets.QDialog):
         self._check_text(text)
         self._check_window_bar_color(window_bar_color)
         self._check_enable_cancel_button(enable_cancel_button)
+
+        # Window bar color mapping for window bar colors
+        self._bar_colors = {
+            'blue': FlameProgressWindow._BLUE,
+            'gray': FlameProgressWindow._GRAY,
+            'green': FlameProgressWindow._GREEN,
+            'red': FlameProgressWindow._RED,
+            'teal': FlameProgressWindow._TEAL,
+            'yellow': FlameProgressWindow._YELLOW,
+        }
 
         # Store instance variables
         self.cancelled = False
@@ -1578,8 +1586,8 @@ class FlameProgressWindow(QtWidgets.QDialog):
             event: Paint event information from Qt.
         """
         painter = QtGui.QPainter(self)
-        bar_color = self._BAR_COLORS.get(
-            self.window_bar_color, self._BAR_COLORS['blue'])
+        bar_color = self._bar_colors.get(
+            self.window_bar_color, self._bar_colors['blue'])
 
         # Draw line below title that goes from side bar color to grey
         gradient = QtGui.QLinearGradient(0, 0, 500, 40)
