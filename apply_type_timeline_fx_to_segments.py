@@ -218,8 +218,60 @@ class FlameLineEdit(QtWidgets.QLineEdit):
             background-color: rgb(71, 71, 71);
             border: none}"""
 
+    def _check_text(self, text: str) -> None:
+        """Validate text parameter.
+
+        Args:
+            text: Text string to validate.
+
+        Raises:
+            TypeError: If text is not a string.
+        """
+        if not isinstance(text, str):
+            raise TypeError(
+                f'text must be a string, got {type(text).__name__}')
+
+    def _check_width(self, width: int) -> None:
+        """Validate width parameter.
+
+        Args:
+            width: Widget width to validate.
+
+        Raises:
+            TypeError: If width is not an integer.
+            ValueError: If width is not positive.
+        """
+        if not isinstance(width, int):
+            raise TypeError(
+                f'width must be an integer, got {type(width).__name__}')
+        if width <= 0:
+            raise ValueError(
+                f'width must be positive, got {width}')
+
+    def _check_max_width(self, max_width: int) -> None:
+        """Validate max_width parameter.
+
+        Args:
+            max_width: Maximum widget width to validate.
+
+        Raises:
+            TypeError: If max_width is not an integer.
+            ValueError: If max_width is not positive.
+        """
+        if not isinstance(max_width, int):
+            raise TypeError(
+                f'max_width must be an integer, got {type(max_width).__name__}')
+        if max_width <= 0:
+            raise ValueError(
+                f'max_width must be positive, got {max_width}')
+
     def __init__(self, text: str, width: int = 150, max_width: int = 2000) -> None:
         super().__init__()
+
+        # Validate parameters
+        self._check_text(text)
+        self._check_width(width)
+        self._check_max_width(max_width)
 
         # Dimensions
         self.setMinimumHeight(28)
