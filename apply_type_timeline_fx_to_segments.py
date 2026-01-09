@@ -174,14 +174,21 @@ class FlameLabel(QtWidgets.QLabel):
     ) -> None:
         super().__init__()
 
-        self.setText(label_name)
+        # Dimensions
         self.setMinimumSize(label_width, 28)
         self.setMaximumHeight(28)
+
+        # Focus policy
         self.setFocusPolicy(QtCore.Qt.NoFocus)
 
-        # Set label stylesheet based on label_type
+        # Text
+        self.setText(label_name)
+
+        # Alignment (only for underline type)
         if label_type == 'underline':
             self.setAlignment(QtCore.Qt.AlignCenter)
+
+        # Stylesheet
         self.setStyleSheet(
             self._STYLESHEETS.get(label_type, self._STYLESHEETS['normal']))
 
