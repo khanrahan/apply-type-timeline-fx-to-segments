@@ -58,17 +58,31 @@ XML = 'apply_type_timeline_fx_to_segments.xml'
 
 
 class FlameButton(QtWidgets.QPushButton):
-    """Custom Qt Flame Button Widget v2.1
+    """Custom Flame Button Widget.
 
-    button_name: button text [str]
-    connect: execute when clicked [function]
-    button_color: (optional) normal, blue [str]
-    button_width: (optional) default is 150 [int]
-    button_max_width: (optional) default is 150 [int]
+    A custom push button widget with Flame-style theming that executes a
+    callback function when clicked. The widget supports two color styles:
+    normal (grey background) and blue (blue background). The widget is
+    non-focusable and maintains a consistent height across all instances.
 
-    Usage:
-        button = FlameButton(
-            'Button Name', do_something__when_pressed, button_color='blue')
+    Examples:
+        Basic usage:
+            >>> def do_something():
+            ...     print('Button clicked')
+            >>> button = FlameButton('Click Me', do_something)
+
+        With blue color:
+            >>> button = FlameButton(
+            ...     'Click Me', do_something, button_color='blue')
+
+        With custom width:
+            >>> button = FlameButton(
+            ...     'Click Me', do_something, button_width=200)
+
+        With custom width and max width:
+            >>> button = FlameButton(
+            ...     'Click Me', do_something,
+            ...     button_width=200, button_max_width=400)
     """
 
     _BUTTON_COLORS = ('normal', 'blue')
@@ -126,6 +140,39 @@ class FlameButton(QtWidgets.QPushButton):
             button_width: Optional[int] = None,
             button_max_width: Optional[int] = None
     ) -> None:
+        """Initialize the FlameButton instance.
+
+        Validates all parameters, applies default values if not provided, and
+        initializes the widget properties with Flame-themed styling. The widget
+        is configured as a non-focusable push button that executes a callback
+        function when clicked.
+
+        Args:
+            button_name: Text to display on the button. Must be a non-empty
+                string.
+            connect: Callback function to execute when the button is clicked.
+                Must be callable and cannot be None. The function should take
+                no arguments.
+            button_color: Style color for the button. Must be one of: 'normal'
+                or 'blue'. Defaults to 'normal'. The 'normal' style uses a grey
+                background, while 'blue' uses a blue background with slightly
+                different font size.
+            button_width: Minimum width of the button in pixels. If None,
+                defaults to 150. Must be a positive integer.
+            button_max_width: Maximum width of the button in pixels. If None,
+                defaults to 150. Must be a positive integer and must be >=
+                button_width.
+
+        Raises:
+            TypeError: If button_name is not a string, if connect is None or
+                not callable, if button_color is not a string, or if
+                button_width or button_max_width are not integers (when
+                provided).
+            ValueError: If button_name is empty, if button_color is not one of
+                the allowed values, if button_width or button_max_width are not
+                positive (when provided), or if button_width >
+                button_max_width.
+        """
         super().__init__()
 
         # Use default values if not provided
