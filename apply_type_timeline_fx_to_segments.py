@@ -128,18 +128,19 @@ class FlameButton(QtWidgets.QPushButton):
     ) -> None:
         super().__init__()
 
-        # Validate parameters
-        self._check_button_name(button_name)
-        self._check_connect(connect)
-        self._check_button_color(button_color)
-
         # Use default values if not provided
         if button_width is None:
             button_width = FlameButton._DEFAULT_WIDTH
         if button_max_width is None:
             button_max_width = FlameButton._DEFAULT_MAX_WIDTH
+
+        # Validate parameters
+        self._check_button_name(button_name)
+        self._check_button_color(button_color)
         self._check_button_width(button_width)
         self._check_button_max_width(button_max_width)
+        self._check_button_width_constraints(button_width, button_max_width)
+        self._check_connect(connect)
 
         # Stylesheet mapping for button colors
         self._stylesheets = {
@@ -211,7 +212,7 @@ class FlameButton(QtWidgets.QPushButton):
         if button_color not in FlameButton._BUTTON_COLORS:
             raise ValueError(
                 f'button_color must be one of: '
-                f'{", ".join(FlameButton._BUTTON_COLORS)}.'
+                f'{", ".join(FlameButton._BUTTON_COLORS)}. '
                 f'Got {button_color}')
 
     def _check_button_width(self, button_width: int) -> None:
@@ -243,11 +244,27 @@ class FlameButton(QtWidgets.QPushButton):
         """
         if not isinstance(button_max_width, int):
             raise TypeError(
-                f'button_max_width must be an integer, got '
-                f'{type(button_max_width).__name__}')
+                f'button_max_width must be an integer, '
+                f'got {type(button_max_width).__name__}')
         if button_max_width <= 0:
             raise ValueError(
                 f'button_max_width must be positive, got {button_max_width}')
+
+    def _check_button_width_constraints(
+            self, button_width: int, button_max_width: int) -> None:
+        """Validate button width constraint relationship.
+
+        Args:
+            button_width: Button width to validate.
+            button_max_width: Button maximum width to validate.
+
+        Raises:
+            ValueError: If button_width > button_max_width.
+        """
+        if button_width > button_max_width:
+            raise ValueError(
+                f'button_width ({button_width}) must be <= button_max_width '
+                f'({button_max_width})')
 
 
 class FlameLabel(QtWidgets.QLabel):
