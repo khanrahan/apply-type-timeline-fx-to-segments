@@ -427,28 +427,40 @@ class FlameLineEditFileBrowse(QtWidgets.QLineEdit):
 
 
 class FlameMessageWindow(QtWidgets.QDialog):
-    """Custom Qt Flame Message Window v2.1
+    """Custom Flame Message Window Widget.
 
-    message_title: text shown in top left of window ie. Confirm Operation [str]
-    message_type: confirm, message, error, warning [str] confirm and warning return True
-                  or False values
-    message: text displayed in body of window [str]
-    parent: optional - parent window [object]
+    A custom dialog window with Flame-style theming that displays a message
+    to the user. The window can be used to show informational messages, errors,
+    warnings, or confirmation dialogs. The window type determines which buttons
+    are shown and the color of the side bar. The window is frameless and can
+    be dragged by clicking and dragging anywhere on the window.
 
-    Message Window Types:
-        confirm: confirm and cancel button / grey left bar - returns True or False
-        message: ok button / blue left bar
-        error: ok button / yellow left bar
-        warning: confirm and cancel button / red left bar - returns True of False
+    Examples:
+        Error message:
+            >>> FlameMessageWindow('Error', 'error', 'An error occurred')
 
-    Usage:
-        FlameMessageWindow('Error', 'error', 'some important message')
+        Confirmation dialog:
+            >>> if FlameMessageWindow(
+            ...     'Confirm Operation', 'confirm',
+            ...     'Are you sure you want to proceed?'):
+            ...     print('User confirmed')
 
-        or
+        Warning dialog:
+            >>> if FlameMessageWindow(
+            ...     'Warning', 'warning',
+            ...     'This operation cannot be undone'):
+            ...     proceed_with_operation()
 
-        if FlameMessageWindow(
-            'Confirm Operation', 'confirm', 'some important message', window):
-                do something
+        Informational message:
+            >>> FlameMessageWindow(
+            ...     'Information', 'message',
+            ...     'Operation completed successfully')
+
+    Note:
+        The window is modal and blocks interaction with other windows until
+        closed. When used in a boolean context, 'confirm' and 'warning' types
+        return True if the user clicked Confirm, False if Cancel. 'message'
+        and 'error' types always return True.
     """
 
     # Color mapping for message type side bar colors
@@ -477,6 +489,34 @@ class FlameMessageWindow(QtWidgets.QDialog):
             message: str,
             parent: Optional[QtWidgets.QWidget] = None
     ) -> None:
+        """Initialize the FlameMessageWindow instance.
+
+        Validates all parameters, stores instance variables, and initializes
+        the window properties, UI widgets, and layout. The window is
+        automatically centered on the primary screen, shown, and executed as
+        a modal dialog.
+
+        Args:
+            message_title: Text displayed in the top left of the window. Must
+                be a non-empty string.
+            message_type: Type of message window. Must be one of: 'confirm',
+                'message', 'error', or 'warning'. Determines which buttons
+                are shown and the color of the side bar. 'confirm' and
+                'warning' types show Confirm/Cancel buttons and return True
+                or False when used in a boolean context. 'message' and 'error'
+                types show an Ok button.
+            message: Text to display in the message body of the window. Can
+                be an empty string. HTML tags like '<br>', '<center>', and
+                '<dd>' are automatically stripped.
+            parent: Optional parent widget for the message window. If
+                provided, the window will be a child of this widget.
+
+        Raises:
+            TypeError: If message_title, message_type, or message are not
+                strings.
+            ValueError: If message_title is empty, or message_type is not
+                one of the allowed values.
+        """
         super().__init__()
 
         # Validate parameters
@@ -654,6 +694,14 @@ class FlameMessageWindow(QtWidgets.QDialog):
                   (resolution.height() / 2) - (self.frameSize().height() / 2))
 
     def __bool__(self) -> bool:
+        """Return the confirmation state of the dialog.
+
+        Returns True if the user confirmed the dialog (clicked Confirm or Ok),
+        False if cancelled (clicked Cancel or closed the dialog).
+
+        Returns:
+            True if confirmed, False if cancelled.
+        """
         return self.confirmed
 
     def cancel(self) -> None:
