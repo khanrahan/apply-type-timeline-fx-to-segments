@@ -141,7 +141,9 @@ class FlameLabel(QtWidgets.QLabel):
         label = FlameLabel('Label Name', 'normal', 300)
     """
 
-    # Stylesheet mapping for label types
+    _DEFAULT_WIDTH = 150
+    _LABEL_TYPES = ('normal', 'underline', 'background')
+    _MINIMUM_HEIGHT = 28
     _STYLESHEETS = {
         'normal': """
             QLabel {
@@ -170,13 +172,17 @@ class FlameLabel(QtWidgets.QLabel):
             self,
             label_name: str,
             label_type: str = 'normal',
-            label_width: int = 150
+            label_width: Optional[int] = None
     ) -> None:
         super().__init__()
 
+        # Use default value if not provided
+        if label_width is None:
+            label_width = FlameLabel._DEFAULT_WIDTH
+
         # Dimensions
-        self.setMinimumSize(label_width, 28)
-        self.setMaximumHeight(28)
+        self.setMinimumSize(label_width, self._MINIMUM_HEIGHT)
+        self.setMaximumHeight(self._MINIMUM_HEIGHT)
 
         # Focus policy
         self.setFocusPolicy(QtCore.Qt.NoFocus)
