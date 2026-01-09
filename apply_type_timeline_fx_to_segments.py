@@ -128,11 +128,18 @@ class FlameButton(QtWidgets.QPushButton):
     ) -> None:
         super().__init__()
 
+        # Validate parameters
+        self._check_button_name(button_name)
+        self._check_connect(connect)
+        self._check_button_color(button_color)
+
         # Use default values if not provided
         if button_width is None:
             button_width = FlameButton._DEFAULT_WIDTH
         if button_max_width is None:
             button_max_width = FlameButton._DEFAULT_MAX_WIDTH
+        self._check_button_width(button_width)
+        self._check_button_max_width(button_max_width)
 
         # Stylesheet mapping for button colors
         self._stylesheets = {
@@ -156,6 +163,91 @@ class FlameButton(QtWidgets.QPushButton):
         # Stylesheet
         self.setStyleSheet(
             self._stylesheets.get(button_color, self._stylesheets['normal']))
+
+    def _check_button_name(self, button_name: str) -> None:
+        """Validate button_name parameter.
+
+        Args:
+            button_name: Button text to validate.
+
+        Raises:
+            TypeError: If button_name is not a string.
+            ValueError: If button_name is empty.
+        """
+        if not isinstance(button_name, str):
+            raise TypeError(
+                f'button_name must be a string, got {type(button_name).__name__}')
+        if not button_name:
+            raise ValueError('button_name cannot be empty')
+
+    def _check_connect(self, connect: Callable[[], None]) -> None:
+        """Validate connect parameter.
+
+        Args:
+            connect: Callback function to validate.
+
+        Raises:
+            TypeError: If connect is None or not callable.
+        """
+        if connect is None:
+            raise TypeError('connect cannot be None')
+        if not callable(connect):
+            raise TypeError(
+                f'connect must be callable, got {type(connect).__name__}')
+
+    def _check_button_color(self, button_color: str) -> None:
+        """Validate button_color parameter.
+
+        Args:
+            button_color: Button color to validate.
+
+        Raises:
+            TypeError: If button_color is not a string.
+            ValueError: If button_color is not one of the allowed values.
+        """
+        if not isinstance(button_color, str):
+            raise TypeError(
+                f'button_color must be a string, got {type(button_color).__name__}')
+        if button_color not in FlameButton._BUTTON_COLORS:
+            raise ValueError(
+                f'button_color must be one of: '
+                f'{", ".join(FlameButton._BUTTON_COLORS)}.'
+                f'Got {button_color}')
+
+    def _check_button_width(self, button_width: int) -> None:
+        """Validate button_width parameter.
+
+        Args:
+            button_width: Button width to validate.
+
+        Raises:
+            TypeError: If button_width is not an integer.
+            ValueError: If button_width is not positive.
+        """
+        if not isinstance(button_width, int):
+            raise TypeError(
+                f'button_width must be an integer, got {type(button_width).__name__}')
+        if button_width <= 0:
+            raise ValueError(
+                f'button_width must be positive, got {button_width}')
+
+    def _check_button_max_width(self, button_max_width: int) -> None:
+        """Validate button_max_width parameter.
+
+        Args:
+            button_max_width: Button maximum width to validate.
+
+        Raises:
+            TypeError: If button_max_width is not an integer.
+            ValueError: If button_max_width is not positive.
+        """
+        if not isinstance(button_max_width, int):
+            raise TypeError(
+                f'button_max_width must be an integer, got '
+                f'{type(button_max_width).__name__}')
+        if button_max_width <= 0:
+            raise ValueError(
+                f'button_max_width must be positive, got {button_max_width}')
 
 
 class FlameLabel(QtWidgets.QLabel):
