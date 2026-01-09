@@ -130,17 +130,27 @@ class FlameButton(QtWidgets.QPushButton):
 
 
 class FlameLabel(QtWidgets.QLabel):
-    """Custom Qt Flame Label Widget v2.1
+    """Custom Flame Label Widget.
 
-    label_name:  text displayed [str]
-    label_type:  (optional) select from different styles:
-                 normal, underline, background. default is normal [str]
-    label_width: (optional) default is 150 [int]
+    A custom label widget with Flame-style theming that displays text with
+    customizable styling. The widget supports three style types: normal,
+    underline (centered text with bottom border), and background (with
+    background color and padding). The widget is non-focusable and maintains
+    a consistent height across all instances.
 
-    Usage:
-        label = FlameLabel('Label Name', 'normal', 300)
+    Examples:
+        Basic usage:
+            >>> label = FlameLabel('Label Name')
+
+        With underline style:
+            >>> label = FlameLabel('Section Title', 'underline')
+
+        With background style and custom width:
+            >>> label = FlameLabel('Header', 'background', 300)
+
+        Custom width only:
+            >>> label = FlameLabel('Label Text', label_width=250)
     """
-
     _DEFAULT_WIDTH = 150
     _LABEL_TYPES = ('normal', 'underline', 'background')
     _MINIMUM_HEIGHT = 28
@@ -176,6 +186,28 @@ class FlameLabel(QtWidgets.QLabel):
             label_type: str = 'normal',
             label_width: Optional[int] = None
     ) -> None:
+        """Initialize the FlameLabel instance.
+
+        Validates all parameters, applies default values if not provided, and
+        initializes the widget properties with Flame-themed styling.
+
+        Args:
+            label_name: Text to display in the label. Must be a non-empty
+                string.
+            label_type: Style type for the label. Must be one of: 'normal',
+                'underline', or 'background'. Defaults to 'normal'. The
+                'underline' type centers the text and adds a bottom border.
+                The 'background' type adds a background color and left padding.
+            label_width: Minimum width of the label in pixels. If None,
+                defaults to 150. Must be a positive integer.
+
+        Raises:
+            TypeError: If label_name is not a string, if label_type is not a
+                string, or if label_width is not an integer (when provided).
+            ValueError: If label_name is empty, if label_type is not one of the
+                allowed values, or if label_width is not positive (when
+                provided).
+        """
         super().__init__()
 
         # Validate parameters
