@@ -199,11 +199,18 @@ class FlameLineEdit(QtWidgets.QLineEdit):
     def __init__(self, text: str, width: int = 150, max_width: int = 2000) -> None:
         super().__init__()
 
-        self.setText(text)
+        # Dimensions
         self.setMinimumHeight(28)
         self.setMinimumWidth(width)
         self.setMaximumWidth(max_width)
+
+        # Focus policy
         self.setFocusPolicy(QtCore.Qt.ClickFocus)
+
+        # Text
+        self.setText(text)
+
+        # Stylesheet
         self.setStyleSheet("""
             QLineEdit {
                 color: rgb(154, 154, 154);
