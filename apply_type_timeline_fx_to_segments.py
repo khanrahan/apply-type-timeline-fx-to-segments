@@ -196,6 +196,9 @@ class FlameLineEdit(QtWidgets.QLineEdit):
         line_edit = FlameLineEdit('Some text here')
     """
 
+    _DEFAULT_MAX_WIDTH = 2000
+    _DEFAULT_WIDTH = 150
+    _MINIMUM_HEIGHT = 28
     _STYLESHEET = """
         QLineEdit {
             color: rgb(154, 154, 154);
@@ -226,10 +229,13 @@ class FlameLineEdit(QtWidgets.QLineEdit):
 
         Raises:
             TypeError: If text is not a string.
+            ValueError: If text is empty.
         """
         if not isinstance(text, str):
             raise TypeError(
                 f'text must be a string, got {type(text).__name__}')
+        if not text:
+            raise ValueError('text cannot be empty')
 
     def _check_width(self, width: int) -> None:
         """Validate width parameter.
@@ -265,8 +271,19 @@ class FlameLineEdit(QtWidgets.QLineEdit):
             raise ValueError(
                 f'max_width must be positive, got {max_width}')
 
-    def __init__(self, text: str, width: int = 150, max_width: int = 2000) -> None:
+    def __init__(
+            self,
+            text: str,
+            width: Optional[int] = None,
+            max_width: Optional[int] = None
+    ) -> None:
         super().__init__()
+
+        # Use default values if not provided
+        if width is None:
+            width = FlameLineEdit._DEFAULT_WIDTH
+        if max_width is None:
+            max_width = FlameLineEdit._DEFAULT_MAX_WIDTH
 
         # Validate parameters
         self._check_text(text)
@@ -274,7 +291,7 @@ class FlameLineEdit(QtWidgets.QLineEdit):
         self._check_max_width(max_width)
 
         # Dimensions
-        self.setMinimumHeight(28)
+        self.setMinimumHeight(self._MINIMUM_HEIGHT)
         self.setMinimumWidth(width)
         self.setMaximumWidth(max_width)
 
