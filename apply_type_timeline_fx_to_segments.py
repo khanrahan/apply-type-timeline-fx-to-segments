@@ -178,16 +178,21 @@ class FlameLabel(QtWidgets.QLabel):
     ) -> None:
         super().__init__()
 
+        # Validate parameters
+        self._check_label_name(label_name)
+        self._check_label_type(label_type)
+
+        # Use default value if not provided
+        if label_width is None:
+            label_width = FlameLabel._DEFAULT_WIDTH
+        self._check_label_width(label_width)
+
         # Stylesheet mapping for label types
         self._stylesheets = {
             'normal': FlameLabel._STYLESHEET_NORMAL,
             'underline': FlameLabel._STYLESHEET_UNDERLINE,
             'background': FlameLabel._STYLESHEET_BACKGROUND
         }
-
-        # Use default value if not provided
-        if label_width is None:
-            label_width = FlameLabel._DEFAULT_WIDTH
 
         # Dimensions
         self.setMinimumSize(label_width, self._MINIMUM_HEIGHT)
@@ -205,7 +210,58 @@ class FlameLabel(QtWidgets.QLabel):
 
         # Stylesheet
         self.setStyleSheet(
-            self._STYLESHEETS.get(label_type, self._STYLESHEETS['normal']))
+            self._stylesheets.get(label_type, self._stylesheets['normal']))
+
+    def _check_label_name(self, label_name: str) -> None:
+        """Validate label_name parameter.
+
+        Args:
+            label_name: Label text to validate.
+
+        Raises:
+            TypeError: If label_name is not a string.
+            ValueError: If label_name is empty.
+        """
+        if not isinstance(label_name, str):
+            raise TypeError(
+                f'label_name must be a string, got {type(label_name).__name__}')
+        if not label_name:
+            raise ValueError('label_name cannot be empty')
+
+    def _check_label_type(self, label_type: str) -> None:
+        """Validate label_type parameter.
+
+        Args:
+            label_type: Label type to validate.
+
+        Raises:
+            TypeError: If label_type is not a string.
+            ValueError: If label_type is not one of the allowed values.
+        """
+        if not isinstance(label_type, str):
+            raise TypeError(
+                f'label_type must be a string, got {type(label_type).__name__}')
+        if label_type not in FlameLabel._LABEL_TYPES:
+            raise ValueError(
+                f'label_type must be one of: {", ".join(FlameLabel._LABEL_TYPES)}. '
+                f'Got {label_type}')
+
+    def _check_label_width(self, label_width: int) -> None:
+        """Validate label_width parameter.
+
+        Args:
+            label_width: Label width to validate.
+
+        Raises:
+            TypeError: If label_width is not an integer.
+            ValueError: If label_width is not positive.
+        """
+        if not isinstance(label_width, int):
+            raise TypeError(
+                f'label_width must be an integer, got {type(label_width).__name__}')
+        if label_width <= 0:
+            raise ValueError(
+                f'label_width must be positive, got {label_width}')
 
 
 class FlameLineEdit(QtWidgets.QLineEdit):
