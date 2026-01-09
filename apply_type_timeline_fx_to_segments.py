@@ -696,11 +696,9 @@ class FlameMessageWindow(QtWidgets.QDialog):
     def __bool__(self) -> bool:
         """Return the confirmation state of the dialog.
 
-        Returns True if the user confirmed the dialog (clicked Confirm or Ok),
-        False if cancelled (clicked Cancel or closed the dialog).
-
         Returns:
-            True if confirmed, False if cancelled.
+            Returns True if the user confirmed the dialog (clicked Confirm or
+            Ok), False if cancelled (clicked Cancel or closed the dialog).
         """
         return self.confirmed
 
