@@ -271,6 +271,20 @@ class FlameLineEdit(QtWidgets.QLineEdit):
             raise ValueError(
                 f'max_width must be positive, got {max_width}')
 
+    def _check_width_constraints(self, width: int, max_width: int) -> None:
+        """Validate width constraint relationship.
+
+        Args:
+            width: Widget width to validate.
+            max_width: Maximum widget width to validate.
+
+        Raises:
+            ValueError: If width > max_width.
+        """
+        if width > max_width:
+            raise ValueError(
+                f'width ({width}) must be <= max_width ({max_width})')
+
     def __init__(
             self,
             text: str,
@@ -289,6 +303,7 @@ class FlameLineEdit(QtWidgets.QLineEdit):
         self._check_text(text)
         self._check_width(width)
         self._check_max_width(max_width)
+        self._check_width_constraints(width, max_width)
 
         # Dimensions
         self.setMinimumHeight(self._MINIMUM_HEIGHT)
