@@ -2660,11 +2660,23 @@ class Preset:
     <preset name="preset name"></preset>
     """
 
-    def __init__(self, **kwargs: Any) -> None:
-        """Initilize the object.
+    def __init__(self, *, name: str, **kwargs: Any) -> None:
+        """Initialize the object.
 
-        Will store all keyword arguments that are fed in.
+        Args:
+            name: Name of the preset. Must be a non-empty string.
+            **kwargs: Additional preset attributes to store.
+
+        Raises:
+            TypeError: If name is not a string.
+            ValueError: If name is empty.
         """
+        if not isinstance(name, str):
+            raise TypeError(
+                f'name must be a string, got {type(name).__name__}')
+        if not name:
+            raise ValueError('name cannot be empty')
+        self.name = name
         for key, value in kwargs.items():
             setattr(self, key, value)
 
@@ -2972,9 +2984,11 @@ class SettingsStore:
         """
         results = {}
         for preset_element in self._presets:
-            preset = Preset()
-            preset.element = preset_element
-            results[preset.name] = preset
+            preset_name = preset_element.get(self.PRESET_TAG_NAME, '')
+            if preset_name:
+                preset = Preset(name=preset_name)
+                preset.element = preset_element
+                results[preset.name] = preset
         return results
 
 
