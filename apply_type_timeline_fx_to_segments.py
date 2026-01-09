@@ -71,6 +71,11 @@ class FlameButton(QtWidgets.QPushButton):
             'Button Name', do_something__when_pressed, button_color='blue')
     """
 
+    _BUTTON_COLORS = ('normal', 'blue')
+    _DEFAULT_HEIGHT = 28
+    _DEFAULT_WIDTH = 150
+    _DEFAULT_MAX_WIDTH = 150
+
     # Stylesheet constants
     _STYLESHEET_NORMAL = """
         QPushButton {
@@ -118,10 +123,16 @@ class FlameButton(QtWidgets.QPushButton):
             button_name: str,
             connect: Callable[[], None],
             button_color: str = 'normal',
-            button_width: int = 150,
-            button_max_width: int = 150
+            button_width: Optional[int] = None,
+            button_max_width: Optional[int] = None
     ) -> None:
         super().__init__()
+
+        # Use default values if not provided
+        if button_width is None:
+            button_width = FlameButton._DEFAULT_WIDTH
+        if button_max_width is None:
+            button_max_width = FlameButton._DEFAULT_MAX_WIDTH
 
         # Stylesheet mapping for button colors
         self._stylesheets = {
@@ -130,8 +141,8 @@ class FlameButton(QtWidgets.QPushButton):
         }
 
         self.setText(button_name)
-        self.setMinimumSize(QtCore.QSize(button_width, 28))
-        self.setMaximumSize(QtCore.QSize(button_max_width, 28))
+        self.setMinimumSize(QtCore.QSize(button_width, self._DEFAULT_HEIGHT))
+        self.setMaximumSize(QtCore.QSize(button_max_width, self._DEFAULT_HEIGHT))
         self.setFocusPolicy(QtCore.Qt.NoFocus)
         self.clicked.connect(connect)
         self.setStyleSheet(
