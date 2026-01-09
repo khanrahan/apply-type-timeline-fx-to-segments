@@ -140,11 +140,20 @@ class FlameButton(QtWidgets.QPushButton):
             'blue': FlameButton._STYLESHEET_BLUE
         }
 
-        self.setText(button_name)
+        # Dimensions
         self.setMinimumSize(QtCore.QSize(button_width, self._DEFAULT_HEIGHT))
         self.setMaximumSize(QtCore.QSize(button_max_width, self._DEFAULT_HEIGHT))
+
+        # Focus policy
         self.setFocusPolicy(QtCore.Qt.NoFocus)
+
+        # Text
+        self.setText(button_name)
+
+        # Signal connection
         self.clicked.connect(connect)
+
+        # Stylesheet
         self.setStyleSheet(
             self._stylesheets.get(button_color, self._stylesheets['normal']))
 
