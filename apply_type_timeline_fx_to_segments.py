@@ -71,6 +71,48 @@ class FlameButton(QtWidgets.QPushButton):
             'Button Name', do_something__when_pressed, button_color='blue')
     """
 
+    # Stylesheet constants
+    _STYLESHEET_NORMAL = """
+        QPushButton {
+            color: rgb(154, 154, 154);
+            background-color: rgb(58, 58, 58);
+            border: none;
+            font: 14px 'Discreet'}
+        QPushButton:hover {
+            border: 1px solid rgb(90, 90, 90)}
+        QPushButton:pressed {
+            color: rgb(159, 159, 159);
+            background-color: rgb(66, 66, 66);
+            border: 1px solid rgb(90, 90, 90)}
+        QPushButton:disabled {
+            color: rgb(116, 116, 116);
+            background-color: rgb(58, 58, 58);
+            border: none}
+        QToolTip {
+            color: rgb(170, 170, 170);
+            background-color: rgb(71, 71, 71);
+            border: 10px solid rgb(71, 71, 71)}"""
+
+    _STYLESHEET_BLUE = """
+        QPushButton {
+            color: rgb(190, 190, 190);
+            background-color: rgb(0, 110, 175);
+            border: none;
+            font: 12px 'Discreet'}
+        QPushButton:hover {
+            border: 1px solid rgb(90, 90, 90)}
+        QPushButton:pressed {
+            color: rgb(159, 159, 159);
+            border: 1px solid rgb(90, 90, 90)}
+        QPushButton:disabled {
+            color: rgb(116, 116, 116);
+            background-color: rgb(58, 58, 58);
+            border: none}
+        QToolTip {
+            color: rgb(170, 170, 170);
+            background-color: rgb(71, 71, 71);
+            border: 10px solid rgb(71, 71, 71)}"""
+
     def __init__(
             self,
             button_name: str,
@@ -81,52 +123,19 @@ class FlameButton(QtWidgets.QPushButton):
     ) -> None:
         super().__init__()
 
+        # Stylesheet mapping for button colors
+        self._stylesheets = {
+            'normal': FlameButton._STYLESHEET_NORMAL,
+            'blue': FlameButton._STYLESHEET_BLUE
+        }
+
         self.setText(button_name)
         self.setMinimumSize(QtCore.QSize(button_width, 28))
         self.setMaximumSize(QtCore.QSize(button_max_width, 28))
         self.setFocusPolicy(QtCore.Qt.NoFocus)
         self.clicked.connect(connect)
-        if button_color == 'normal':
-            self.setStyleSheet("""
-                QPushButton {
-                    color: rgb(154, 154, 154);
-                    background-color: rgb(58, 58, 58);
-                    border: none;
-                    font: 14px 'Discreet'}
-                QPushButton:hover {
-                    border: 1px solid rgb(90, 90, 90)}
-                QPushButton:pressed {
-                    color: rgb(159, 159, 159);
-                    background-color: rgb(66, 66, 66);
-                    border: 1px solid rgb(90, 90, 90)}
-                QPushButton:disabled {
-                    color: rgb(116, 116, 116);
-                    background-color: rgb(58, 58, 58);
-                    border: none}
-                QToolTip {
-                    color: rgb(170, 170, 170);
-                    background-color: rgb(71, 71, 71);
-                    border: 10px solid rgb(71, 71, 71)}""")
-        elif button_color == 'blue':
-            self.setStyleSheet("""
-                QPushButton {
-                    color: rgb(190, 190, 190);
-                    background-color: rgb(0, 110, 175);
-                    border: none;
-                    font: 12px 'Discreet'}
-                QPushButton:hover {
-                    border: 1px solid rgb(90, 90, 90)}
-                QPushButton:pressed {
-                    color: rgb(159, 159, 159);
-                    border: 1px solid rgb(90, 90, 90)
-                QPushButton:disabled {
-                    color: rgb(116, 116, 116);
-                    background-color: rgb(58, 58, 58);
-                    border: none}
-                QToolTip {
-                    color: rgb(170, 170, 170);
-                    background-color: rgb(71, 71, 71);
-                    border: 10px solid rgb(71, 71, 71)}""")
+        self.setStyleSheet(
+            self._stylesheets.get(button_color, self._stylesheets['normal']))
 
 
 class FlameLabel(QtWidgets.QLabel):
