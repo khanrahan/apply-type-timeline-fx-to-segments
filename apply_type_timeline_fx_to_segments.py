@@ -219,17 +219,19 @@ class FlameLineEdit(QtWidgets.QLineEdit):
                 selection-background-color: rgb(184, 177, 167);
                 border: 1px solid rgb(55, 65, 75);
                 padding-left: 5px;
-                font: 14px 'Discreet'}
-            QLineEdit:focus {background-color: rgb(73, 86, 99)}
-            QLineEdit:hover {border: 1px solid rgb(90, 90, 90)}
+                font: 14px 'Discreet';}
+            QLineEdit:focus {
+                background-color: rgb(73, 86, 99)}
+            QLineEdit:hover {
+                border: 1px solid rgb(90, 90, 90)}
             QLineEdit:disabled {
                 color: rgb(106, 106, 106);
                 background-color: rgb(55, 55, 55);
-                border: 1px solid rgb(55, 55, 55)}
+                border: 1px solid rgb(55, 55, 55); }
             QToolTip {
                 color: rgb(170, 170, 170);
                 background-color: rgb(71, 71, 71);
-                border: none}""")
+                border: none; }""")
 
 
 class FlameLineEditFileBrowse(QtWidgets.QLineEdit):
