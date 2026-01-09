@@ -12,17 +12,17 @@ Update Date:
 
 Description:
 
-    Find specific segments in the selected sequences then apply Type TimelineFX and load
-    Type setups based on a token pattern.
+    Find specific segments in the selected sequences then apply Type TimelineFX
+    and load Type setups based on a token pattern.
 
     Put simply... its for loading Type setups in bulk!
 
 Menus:
 
-    Right-click selected items on the Desktop --> Apply... --> Type TimelineFX to
-        Segments
-    Right-click selected items in the Media Panel --> Apply... --> Type TimelineFX to
-        Segments
+    Right-click selected items on the Desktop --> Apply... --> Type TimelineFX
+        to Segments
+    Right-click selected items in the Media Panel --> Apply... --> Type
+        TimelineFX to Segments
 
 To Install:
 
@@ -887,13 +887,11 @@ class FlameMessageWindow(QtWidgets.QDialog):
         and 'error' types always return True.
     """
 
-    # Color mapping for message type side bar colors
-    _SIDE_BAR_COLORS = {
-        'confirm': QtGui.QColor(71, 71, 71),      # Grey
-        'message': QtGui.QColor(0, 110, 176),     # Blue
-        'error': QtGui.QColor(200, 172, 30),      # Yellow/Gold
-        'warning': QtGui.QColor(200, 29, 29)      # Red
-    }
+    # Side bar color constants
+    _BLUE = QtGui.QColor(0, 110, 176)
+    _GREY = QtGui.QColor(71, 71, 71)
+    _RED = QtGui.QColor(200, 29, 29)
+    _YELLOW_GOLD = QtGui.QColor(200, 172, 30)
 
     # Type hints for instance attributes
     _start_position: QtCore.QPoint
@@ -947,6 +945,14 @@ class FlameMessageWindow(QtWidgets.QDialog):
         self._check_message_title(message_title)
         self._check_message_type(message_type)
         self._check_message(message)
+
+        # Side bar color mapping for message types
+        self._side_bar_colors = {
+            'confirm': FlameMessageWindow._GREY,
+            'error': FlameMessageWindow._YELLOW_GOLD,
+            'message': FlameMessageWindow._BLUE,
+            'warning': FlameMessageWindow._RED
+        }
 
         # Store instance variables
         self.message_type = message_type
@@ -1153,8 +1159,8 @@ class FlameMessageWindow(QtWidgets.QDialog):
         """
         painter = QtGui.QPainter(self)
 
-        line_color = self._SIDE_BAR_COLORS.get(
-            self.message_type, self._SIDE_BAR_COLORS['confirm'])
+        line_color = self._side_bar_colors.get(
+            self.message_type, self._side_bar_colors['confirm'])
 
         painter.setPen(QtGui.QPen(line_color, 6, QtCore.Qt.SolidLine))
         painter.drawLine(0, 0, 0, 330)
