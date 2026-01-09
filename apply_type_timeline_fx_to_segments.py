@@ -144,29 +144,31 @@ class FlameLabel(QtWidgets.QLabel):
     _DEFAULT_WIDTH = 150
     _LABEL_TYPES = ('normal', 'underline', 'background')
     _MINIMUM_HEIGHT = 28
-    _STYLESHEETS = {
-        'normal': """
-            QLabel {
-                color: rgb(154, 154, 154);
-                font: 14px 'Discreet'}
-            QLabel:disabled {
-                color: rgb(106, 106, 106)}""",
-        'underline': """
-            QLabel {
-                color: rgb(154, 154, 154);
-                border-bottom: 1px inset rgb(40, 40, 40);
-                font: 14px 'Discreet'}
-            QLabel:disabled {
-                color: rgb(106, 106, 106)}""",
-        'background': """
-            QLabel {
-                color: rgb(154, 154, 154);
-                background-color: rgb(30, 30, 30);
-                padding-left: 5px;
-                font: 14px 'Discreet'}
-            QLabel:disabled {
-                color: rgb(106, 106, 106)}"""
-    }
+
+    # Stylesheet constants
+    _STYLESHEET_NORMAL = """
+        QLabel {
+            color: rgb(154, 154, 154);
+            font: 14px 'Discreet'}
+        QLabel:disabled {
+            color: rgb(106, 106, 106)}"""
+
+    _STYLESHEET_UNDERLINE = """
+        QLabel {
+            color: rgb(154, 154, 154);
+            border-bottom: 1px inset rgb(40, 40, 40);
+            font: 14px 'Discreet'}
+        QLabel:disabled {
+            color: rgb(106, 106, 106)}"""
+
+    _STYLESHEET_BACKGROUND = """
+        QLabel {
+            color: rgb(154, 154, 154);
+            background-color: rgb(30, 30, 30);
+            padding-left: 5px;
+            font: 14px 'Discreet'}
+        QLabel:disabled {
+            color: rgb(106, 106, 106)}"""
 
     def __init__(
             self,
@@ -175,6 +177,13 @@ class FlameLabel(QtWidgets.QLabel):
             label_width: Optional[int] = None
     ) -> None:
         super().__init__()
+
+        # Stylesheet mapping for label types
+        self._stylesheets = {
+            'normal': FlameLabel._STYLESHEET_NORMAL,
+            'underline': FlameLabel._STYLESHEET_UNDERLINE,
+            'background': FlameLabel._STYLESHEET_BACKGROUND
+        }
 
         # Use default value if not provided
         if label_width is None:
