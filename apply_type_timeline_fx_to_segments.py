@@ -184,16 +184,27 @@ class FlameLabel(QtWidgets.QLabel):
 
 
 class FlameLineEdit(QtWidgets.QLineEdit):
-    """Custom Qt Flame Line Edit Widget v2.1
+    """Custom Flame Line Edit Widget.
 
-    Main window should include this: window.setFocusPolicy(QtCore.Qt.StrongFocus)
+    A custom line edit widget with Flame-style theming that provides a
+    text input field with customizable width constraints. The widget supports
+    focus highlighting and hover effects, and is designed to integrate
+    seamlessly with Flame's UI styling.
 
-    text: text show [str]
-    width: (optional) width of widget. default is 150. [int]
-    max_width: (optional) maximum width of widget. default is 2000. [int]
+    Examples:
+        Basic usage:
+            >>> line_edit = FlameLineEdit('Some text here')
 
-    Usage:
-        line_edit = FlameLineEdit('Some text here')
+        With custom width:
+            >>> line_edit = FlameLineEdit('Enter value', width=300)
+
+        With custom width and max width:
+            >>> line_edit = FlameLineEdit(
+            ...     'Enter value', width=200, max_width=500)
+
+    Note:
+        The main window should include this for proper focus behavior:
+        window.setFocusPolicy(QtCore.Qt.StrongFocus)
     """
 
     _DEFAULT_MAX_WIDTH = 2000
@@ -291,6 +302,26 @@ class FlameLineEdit(QtWidgets.QLineEdit):
             width: Optional[int] = None,
             max_width: Optional[int] = None
     ) -> None:
+        """Initialize the FlameLineEdit instance.
+
+        Validates all parameters, applies default values if not provided, and
+        initializes the widget properties with Flame-themed styling. The widget
+        is configured as an editable line edit with click focus policy.
+
+        Args:
+            text: Initial text to display in the line edit widget. Must be a
+                non-empty string.
+            width: Minimum width of the widget in pixels. If None, defaults to
+                150. Must be a positive integer.
+            max_width: Maximum width of the widget in pixels. If None, defaults
+                to 2000. Must be a positive integer and must be >= width.
+
+        Raises:
+            TypeError: If text is not a string, or if width or max_width are
+                not integers (when provided).
+            ValueError: If text is empty, if width or max_width are not
+                positive (when provided), or if width > max_width.
+        """
         super().__init__()
 
         # Use default values if not provided
