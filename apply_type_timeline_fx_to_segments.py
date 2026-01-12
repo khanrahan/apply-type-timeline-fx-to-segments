@@ -538,13 +538,10 @@ class FlameLineEdit(QtWidgets.QLineEdit):
 
         Raises:
             TypeError: If text is not a string.
-            ValueError: If text is empty.
         """
         if not isinstance(text, str):
             raise TypeError(
                 f'text must be a string, got {type(text).__name__}')
-        if not text:
-            raise ValueError('text cannot be empty')
 
     def _check_width(self, width: int) -> None:
         """Validate width parameter.
@@ -607,8 +604,8 @@ class FlameLineEdit(QtWidgets.QLineEdit):
         is configured as an editable line edit with click focus policy.
 
         Args:
-            text: Initial text to display in the line edit widget. Must be a
-                non-empty string.
+            text: Initial text to display in the line edit widget. Can be an
+                empty string.
             width: Minimum width of the widget in pixels. If None, defaults to
                 150. Must be a positive integer.
             max_width: Maximum width of the widget in pixels. If None, defaults
@@ -617,8 +614,8 @@ class FlameLineEdit(QtWidgets.QLineEdit):
         Raises:
             TypeError: If text is not a string, or if width or max_width are
                 not integers (when provided).
-            ValueError: If text is empty, if width or max_width are not
-                positive (when provided), or if width > max_width.
+            ValueError: If width or max_width are not positive (when provided),
+                or if width > max_width.
         """
         super().__init__()
 
