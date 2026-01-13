@@ -1145,7 +1145,7 @@ class FlameMessageWindow(QtWidgets.QDialog):
         self.close()
         self.confirmed = True
 
-    def paintEvent(self, event: QtGui.QPaintEvent) -> None:  # noqa: N802 pylint: disable=invalid-name
+    def paintEvent(self, event: QtGui.QPaintEvent) -> None:  # noqa: N802 pylint: disable=invalid-name,unused-argument
         """Handle paint events for custom window drawing.
 
         Draws the colored side bar and horizontal line below the title based
@@ -1572,7 +1572,7 @@ class FlameProgressWindow(QtWidgets.QDialog):
         self.cancelled = True
         self.close()
 
-    def paintEvent(self, event: QtGui.QPaintEvent) -> None:  # noqa: N802 pylint: disable=invalid-name
+    def paintEvent(self, event: QtGui.QPaintEvent) -> None:  # noqa: N802 pylint: disable=invalid-name,unused-argument
         """Handle paint events for custom window drawing.
 
         Draws the colored side bar and gradient line below the title based
