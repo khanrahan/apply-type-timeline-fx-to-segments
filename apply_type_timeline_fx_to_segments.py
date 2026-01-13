@@ -847,7 +847,31 @@ class FlameLineEditFileBrowse(QtWidgets.QLineEdit):
             file_browser.setNameFilter(self.filter_type)
 
 
-class FlameMessageWindow(QtWidgets.QDialog):
+class WindowMixin:
+    """Mixin class providing window centering functionality.
+
+    Provides a shared method for centering windows on the primary screen,
+    used by multiple window/dialog widget classes.
+    """
+
+    def _center_window(self) -> None:
+        """Center the window on the primary screen.
+
+        Calculates the center position of the primary screen and moves the
+        window to that position.
+
+        Note:
+            Important to note this is centering the window BEFORE it is shown.
+            frameSize is based on setMinimumSize until the window is shown with
+            show(), THEN it will reflect actual size.  Therefore, its important
+            to have your setMinimumSize be very close to final size.
+        """
+        resolution = QtGui.QGuiApplication.primaryScreen().availableGeometry()
+        self.move((resolution.width() / 2) - (self.frameSize().width() / 2),
+                  (resolution.height() / 2) - (self.frameSize().height() / 2))
+
+
+class FlameMessageWindow(WindowMixin, QtWidgets.QDialog):
     """Custom Flame Message Window Widget.
 
     A custom dialog window with Flame-style theming that displays a message
@@ -1104,22 +1128,6 @@ class FlameMessageWindow(QtWidgets.QDialog):
             raise TypeError(
                 f'message must be a string, got {type(message).__name__}')
 
-    def _center_window(self) -> None:
-        """Center the window on the primary screen.
-
-        Calculates the center position of the primary screen and moves the
-        window to that position.
-
-        Note:
-            Important to note this is centering the window BEFORE it is shown.
-            frameSize is based on setMinimumSize until the window is shown with
-            show(), THEN it will reflect actual size.  Therefore, its important
-            to have your setMinimumSize be very close to final size.
-        """
-        resolution = QtGui.QGuiApplication.primaryScreen().availableGeometry()
-        self.move((resolution.width() / 2) - (self.frameSize().width() / 2),
-                  (resolution.height() / 2) - (self.frameSize().height() / 2))
-
     def __bool__(self) -> bool:
         """Return the confirmation state of the dialog.
 
@@ -1199,7 +1207,7 @@ class FlameMessageWindow(QtWidgets.QDialog):
             pass
 
 
-class FlameProgressWindow(QtWidgets.QDialog):
+class FlameProgressWindow(WindowMixin, QtWidgets.QDialog):
     """Custom Flame Progress Window Widget.
 
     A custom dialog window with Flame-style theming that displays a progress
@@ -1414,22 +1422,6 @@ class FlameProgressWindow(QtWidgets.QDialog):
         self.setMaximumSize(QtCore.QSize(500, 330))
         self.setStyleSheet('background-color: rgb(36, 36, 36)')
         self.setParent(parent)
-
-    def _center_window(self) -> None:
-        """Center the window on the primary screen.
-
-        Calculates the center position of the primary screen and moves the
-        window to that position.
-
-        Note:
-            Important to note this is centering the window BEFORE it is shown.
-            frameSize is based on setMinimumSize until the window is shown with
-            show(), THEN it will reflect actual size.  Therefore, its important
-            to have your setMinimumSize be very close to final size.
-        """
-        resolution = QtGui.QGuiApplication.primaryScreen().availableGeometry()
-        self.move((resolution.width() / 2) - (self.frameSize().width() / 2),
-                  (resolution.height() / 2) - (self.frameSize().height() / 2))
 
     def _init_widgets(
             self,
@@ -3371,7 +3363,7 @@ class SavePresetWindow(QtWidgets.QDialog):
         self._line_edits['preset_name'].setText(string)
 
 
-class MainWindow(QtWidgets.QWidget):
+class MainWindow(WindowMixin, QtWidgets.QWidget):
     """Main application window for FindSegmentApplyType.
 
     This class provides the primary interface for the application, including:
@@ -3561,19 +3553,6 @@ class MainWindow(QtWidgets.QWidget):
         self._init_layouts()
         self.setLayout(self._layouts['vbox'])
         self._center_window()
-
-    def _center_window(self) -> None:
-        """Center the window on screen.
-
-        Important to note this is centering the window BEFORE it is shown.
-        frameSize is based on setMinimumSize until the window is shown with
-        show(), THEN it will reflect actual size.  Therefore, its important to
-        have your setMinimumSize be very close to final size.
-        """
-        resolution = QtGui.QGuiApplication.primaryScreen().screenGeometry()
-        self.move(
-                (resolution.width() / 2) - (self.frameSize().width() / 2),
-                (resolution.height() / 2) - (self.frameSize().height() / 2))
 
     @property
     def preset(self) -> str:
