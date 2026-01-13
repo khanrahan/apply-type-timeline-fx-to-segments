@@ -57,6 +57,53 @@ PRESET_FOLDER = '~/.config/apply-type-timelinefx-to-segments'
 XML = 'apply_type_timeline_fx_to_segments.xml'
 
 
+class FlameColors:
+    """Centralized color constants for Flame UI styling.
+
+    Provides RGB color values as formatted strings for use in Qt stylesheets.
+    Colors are organized by usage category.
+    """
+
+    # Text colors
+    TEXT_PRIMARY = 'rgb(154, 154, 154)'  # Main text color
+    TEXT_SECONDARY = 'rgb(106, 106, 106)'  # Disabled/secondary text
+    TEXT_BRIGHT = 'rgb(190, 190, 190)'  # Bright text (blue buttons)
+    TEXT_HOVER = 'rgb(159, 159, 159)'  # Hover state text
+    TEXT_DISABLED = 'rgb(116, 116, 116)'  # Disabled text
+    TEXT_SELECTED = 'rgb(217, 217, 217)'  # Selected/checked text
+    TEXT_TOOLTIP = 'rgb(170, 170, 170)'  # Tooltip text
+    TEXT_ALTERNATE = 'rgb(137, 137, 137)'  # Alternate text color
+    TEXT_PRESSED = 'rgb(187, 187, 187)'  # Pressed state text
+    TEXT_TABLE_HEADER = 'rgb(177, 177, 177)'  # Table header text
+
+    # Background colors
+    BG_DARK = 'rgb(58, 58, 58)'  # Dark background
+    BG_DARKER = 'rgb(36, 36, 36)'  # Darker background
+    BG_DARKEST = 'rgb(33, 33, 33)'  # Darkest background
+    BG_MEDIUM = 'rgb(71, 71, 71)'  # Medium background
+    BG_PRESSED = 'rgb(66, 66, 66)'  # Pressed background
+    BG_DISABLED = 'rgb(55, 55, 55)'  # Disabled background
+    BG_BLUE = 'rgb(0, 110, 175)'  # Blue button background
+    BG_SELECTED = 'rgb(58, 69, 81)'  # Selected item background
+    BG_WIDGET = 'rgb(45, 55, 68)'  # Widget background
+    BG_WIDGET_LIGHT = 'rgb(55, 65, 75)'  # Light widget background
+    BG_LINEEDIT = 'rgb(55, 62, 71)'  # LineEdit background
+    BG_LINEEDIT_FOCUS = 'rgb(73, 86, 99)'  # LineEdit focus background
+    BG_LINEEDIT_PRESSED = 'rgb(71, 78, 88)'  # LineEdit pressed background
+    BG_LABEL = 'rgb(30, 30, 30)'  # Label background
+    BG_TABLE_HEADER = 'rgb(19, 21, 23)'  # Table header background
+
+    # Border colors
+    BORDER_HOVER = 'rgb(90, 90, 90)'  # Hover border
+    BORDER_LABEL = 'rgb(40, 40, 40)'  # Label border
+    BORDER_ACCENT = 'rgb(44, 54, 68)'  # Accent border
+    BORDER_CHECKED = 'rgb(50, 101, 173)'  # Checked border
+
+    # Selection colors
+    SELECTION_TEXT = 'rgb(38, 38, 38)'  # Selection text
+    SELECTION_BG = 'rgb(184, 177, 167)'  # Selection background
+
+
 class FlameButton(QtWidgets.QPushButton):
     """Custom Flame Button Widget.
 
@@ -91,46 +138,46 @@ class FlameButton(QtWidgets.QPushButton):
     _DEFAULT_MAX_WIDTH = 150
 
     # Stylesheet constants
-    _STYLESHEET_NORMAL = """
-        QPushButton {
-            color: rgb(154, 154, 154);
-            background-color: rgb(58, 58, 58);
+    _STYLESHEET_NORMAL = f"""
+        QPushButton {{
+            color: {FlameColors.TEXT_PRIMARY};
+            background-color: {FlameColors.BG_DARK};
             border: none;
-            font: 14px 'Discreet'}
-        QPushButton:hover {
-            border: 1px solid rgb(90, 90, 90)}
-        QPushButton:pressed {
-            color: rgb(159, 159, 159);
-            background-color: rgb(66, 66, 66);
-            border: 1px solid rgb(90, 90, 90)}
-        QPushButton:disabled {
-            color: rgb(116, 116, 116);
-            background-color: rgb(58, 58, 58);
-            border: none}
-        QToolTip {
-            color: rgb(170, 170, 170);
-            background-color: rgb(71, 71, 71);
-            border: 10px solid rgb(71, 71, 71)}"""
+            font: 14px 'Discreet'}}
+        QPushButton:hover {{
+            border: 1px solid {FlameColors.BORDER_HOVER}}}
+        QPushButton:pressed {{
+            color: {FlameColors.TEXT_HOVER};
+            background-color: {FlameColors.BG_PRESSED};
+            border: 1px solid {FlameColors.BORDER_HOVER}}}
+        QPushButton:disabled {{
+            color: {FlameColors.TEXT_DISABLED};
+            background-color: {FlameColors.BG_DARK};
+            border: none}}
+        QToolTip {{
+            color: {FlameColors.TEXT_TOOLTIP};
+            background-color: {FlameColors.BG_MEDIUM};
+            border: 10px solid {FlameColors.BG_MEDIUM}}}"""
 
-    _STYLESHEET_BLUE = """
-        QPushButton {
-            color: rgb(190, 190, 190);
-            background-color: rgb(0, 110, 175);
+    _STYLESHEET_BLUE = f"""
+        QPushButton {{
+            color: {FlameColors.TEXT_BRIGHT};
+            background-color: {FlameColors.BG_BLUE};
             border: none;
-            font: 12px 'Discreet'}
-        QPushButton:hover {
-            border: 1px solid rgb(90, 90, 90)}
-        QPushButton:pressed {
-            color: rgb(159, 159, 159);
-            border: 1px solid rgb(90, 90, 90)}
-        QPushButton:disabled {
-            color: rgb(116, 116, 116);
-            background-color: rgb(58, 58, 58);
-            border: none}
-        QToolTip {
-            color: rgb(170, 170, 170);
-            background-color: rgb(71, 71, 71);
-            border: 10px solid rgb(71, 71, 71)}"""
+            font: 12px 'Discreet'}}
+        QPushButton:hover {{
+            border: 1px solid {FlameColors.BORDER_HOVER}}}
+        QPushButton:pressed {{
+            color: {FlameColors.TEXT_HOVER};
+            border: 1px solid {FlameColors.BORDER_HOVER}}}
+        QPushButton:disabled {{
+            color: {FlameColors.TEXT_DISABLED};
+            background-color: {FlameColors.BG_DARK};
+            border: none}}
+        QToolTip {{
+            color: {FlameColors.TEXT_TOOLTIP};
+            background-color: {FlameColors.BG_MEDIUM};
+            border: 10px solid {FlameColors.BG_MEDIUM}}}"""
 
     def __init__(
             self,
@@ -341,29 +388,29 @@ class FlameLabel(QtWidgets.QLabel):
     _MINIMUM_HEIGHT = 28
 
     # Stylesheet constants
-    _STYLESHEET_NORMAL = """
-        QLabel {
-            color: rgb(154, 154, 154);
-            font: 14px 'Discreet'}
-        QLabel:disabled {
-            color: rgb(106, 106, 106)}"""
+    _STYLESHEET_NORMAL = f"""
+        QLabel {{
+            color: {FlameColors.TEXT_PRIMARY};
+            font: 14px 'Discreet'}}
+        QLabel:disabled {{
+            color: {FlameColors.TEXT_SECONDARY}}}"""
 
-    _STYLESHEET_UNDERLINE = """
-        QLabel {
-            color: rgb(154, 154, 154);
-            border-bottom: 1px inset rgb(40, 40, 40);
-            font: 14px 'Discreet'}
-        QLabel:disabled {
-            color: rgb(106, 106, 106)}"""
+    _STYLESHEET_UNDERLINE = f"""
+        QLabel {{
+            color: {FlameColors.TEXT_PRIMARY};
+            border-bottom: 1px inset {FlameColors.BORDER_LABEL};
+            font: 14px 'Discreet'}}
+        QLabel:disabled {{
+            color: {FlameColors.TEXT_SECONDARY}}}"""
 
-    _STYLESHEET_BACKGROUND = """
-        QLabel {
-            color: rgb(154, 154, 154);
-            background-color: rgb(30, 30, 30);
+    _STYLESHEET_BACKGROUND = f"""
+        QLabel {{
+            color: {FlameColors.TEXT_PRIMARY};
+            background-color: {FlameColors.BG_LABEL};
             padding-left: 5px;
-            font: 14px 'Discreet'}
-        QLabel:disabled {
-            color: rgb(106, 106, 106)}"""
+            font: 14px 'Discreet'}}
+        QLabel:disabled {{
+            color: {FlameColors.TEXT_SECONDARY}}}"""
 
     def __init__(
             self,
@@ -508,27 +555,27 @@ class FlameLineEdit(QtWidgets.QLineEdit):
     _DEFAULT_MAX_WIDTH = 2000
     _DEFAULT_WIDTH = 150
     _MINIMUM_HEIGHT = 28
-    _STYLESHEET = """
-        QLineEdit {
-            color: rgb(154, 154, 154);
-            background-color: rgb(55, 65, 75);
-            selection-color: rgb(38, 38, 38);
-            selection-background-color: rgb(184, 177, 167);
-            border: 1px solid rgb(55, 65, 75);
+    _STYLESHEET = f"""
+        QLineEdit {{
+            color: {FlameColors.TEXT_PRIMARY};
+            background-color: {FlameColors.BG_WIDGET_LIGHT};
+            selection-color: {FlameColors.SELECTION_TEXT};
+            selection-background-color: {FlameColors.SELECTION_BG};
+            border: 1px solid {FlameColors.BG_WIDGET_LIGHT};
             padding-left: 5px;
-            font: 14px 'Discreet'}
-        QLineEdit:focus {
-            background-color: rgb(73, 86, 99)}
-        QLineEdit:hover {
-            border: 1px solid rgb(90, 90, 90)}
-        QLineEdit:disabled {
-            color: rgb(106, 106, 106);
-            background-color: rgb(55, 55, 55);
-            border: 1px solid rgb(55, 55, 55)}
-        QToolTip {
-            color: rgb(170, 170, 170);
-            background-color: rgb(71, 71, 71);
-            border: none}"""
+            font: 14px 'Discreet'}}
+        QLineEdit:focus {{
+            background-color: {FlameColors.BG_LINEEDIT_FOCUS}}}
+        QLineEdit:hover {{
+            border: 1px solid {FlameColors.BORDER_HOVER}}}
+        QLineEdit:disabled {{
+            color: {FlameColors.TEXT_SECONDARY};
+            background-color: {FlameColors.BG_DISABLED};
+            border: 1px solid {FlameColors.BG_DISABLED}}}
+        QToolTip {{
+            color: {FlameColors.TEXT_TOOLTIP};
+            background-color: {FlameColors.BG_MEDIUM};
+            border: none}}"""
 
     def _check_text(self, text: str) -> None:
         """Validate text parameter.
@@ -671,23 +718,23 @@ class FlameLineEditFileBrowse(QtWidgets.QLineEdit):
     """
 
     # Stylesheet constants
-    _NORMAL_STYLESHEET = """
-        QLineEdit {
-            color: rgb(137, 137, 137);
-            background-color: rgb(55, 62, 71);
-            font: 14px 'Discreet'}
-        QLineEdit:disabled {
-            color: rgb(106, 106, 106);
-            background-color: rgb(55, 55, 55)}"""
+    _NORMAL_STYLESHEET = f"""
+        QLineEdit {{
+            color: {FlameColors.TEXT_ALTERNATE};
+            background-color: {FlameColors.BG_LINEEDIT};
+            font: 14px 'Discreet'}}
+        QLineEdit:disabled {{
+            color: {FlameColors.TEXT_SECONDARY};
+            background-color: {FlameColors.BG_DISABLED}}}"""
 
-    _PRESSED_STYLESHEET = """
-        QLineEdit {
-            color: rgb(187, 187, 187);
-            background-color: rgb(71, 78, 88);
-            font: 14px 'Discreet'}
-        QLineEdit:disabled {
-            color: rgb(106, 106, 106);
-            background-color: rgb(55, 55, 55)}"""
+    _PRESSED_STYLESHEET = f"""
+        QLineEdit {{
+            color: {FlameColors.TEXT_PRESSED};
+            background-color: {FlameColors.BG_LINEEDIT_PRESSED};
+            font: 14px 'Discreet'}}
+        QLineEdit:disabled {{
+            color: {FlameColors.TEXT_SECONDARY};
+            background-color: {FlameColors.BG_DISABLED}}}"""
 
     # Type hints for instance attributes
     filter_type: str
@@ -1010,22 +1057,22 @@ class FlameMessageWindow(WindowMixin, QtWidgets.QDialog):
         self.grid = QtWidgets.QGridLayout()
 
         self.main_label = FlameLabel(message_title, 'normal', label_width=500)
-        self.main_label.setStyleSheet("""
-            color: rgb(154, 154, 154);
+        self.main_label.setStyleSheet(f"""
+            color: {FlameColors.TEXT_PRIMARY};
             font: 18px 'Discreet'""")
 
         self.message_text_edit = QtWidgets.QTextEdit(message)
         self.message_text_edit.setDisabled(True)
-        self.message_text_edit.setStyleSheet("""
-            QTextEdit {
-                color: rgb(154, 154, 154);
-                background-color: rgb(36, 36, 36);
-                selection-color: rgb(190, 190, 190);
-                selection-background-color: rgb(36, 36, 36);
+        self.message_text_edit.setStyleSheet(f"""
+            QTextEdit {{
+                color: {FlameColors.TEXT_PRIMARY};
+                background-color: {FlameColors.BG_DARKER};
+                selection-color: {FlameColors.TEXT_BRIGHT};
+                selection-background-color: {FlameColors.BG_DARKER};
                 border: none;
                 padding-left: 20px;
                 padding-right: 20px;
-                font: 12px 'Discreet'}""")
+                font: 12px 'Discreet'}}""")
 
         # Create buttons based on message type
         if message_type in ('confirm', 'warning'):
@@ -1052,8 +1099,8 @@ class FlameMessageWindow(WindowMixin, QtWidgets.QDialog):
             QtCore.Qt.FramelessWindowHint | QtCore.Qt.WindowStaysOnTopHint)
         self.setMinimumSize(QtCore.QSize(500, 330))
         self.setMaximumSize(QtCore.QSize(500, 330))
-        self.setStyleSheet("""
-            background-color: rgb(36, 36, 36)""")
+        self.setStyleSheet(f"""
+            background-color: {FlameColors.BG_DARKER}""")
         self.setParent(parent)
 
     def _init_layout(self, message_type: str) -> None:
@@ -1420,7 +1467,7 @@ class FlameProgressWindow(WindowMixin, QtWidgets.QDialog):
                 QtCore.Qt.FramelessWindowHint | QtCore.Qt.WindowStaysOnTopHint)
         self.setMinimumSize(QtCore.QSize(500, 330))
         self.setMaximumSize(QtCore.QSize(500, 330))
-        self.setStyleSheet('background-color: rgb(36, 36, 36)')
+        self.setStyleSheet(f'background-color: {FlameColors.BG_DARKER}')
         self.setParent(parent)
 
     def _init_widgets(
@@ -1445,36 +1492,36 @@ class FlameProgressWindow(WindowMixin, QtWidgets.QDialog):
         self.grid = QtWidgets.QGridLayout()
 
         self.main_label = FlameLabel(window_title, label_width=500)
-        self.main_label.setStyleSheet("""
-            color: rgb(154, 154, 154);
+        self.main_label.setStyleSheet(f"""
+            color: {FlameColors.TEXT_PRIMARY};
             font: 18px 'Discreet'""")
 
         self.message_text_edit = QtWidgets.QTextEdit('')
         self.message_text_edit.setDisabled(True)
-        self.message_text_edit.setStyleSheet("""
-            QTextEdit {
-                color: rgb(154, 154, 154);
-                background-color: rgb(36, 36, 36);
-                selection-color: rgb(190, 190, 190);
-                selection-background-color: rgb(36, 36, 36);
+        self.message_text_edit.setStyleSheet(f"""
+            QTextEdit {{
+                color: {FlameColors.TEXT_PRIMARY};
+                background-color: {FlameColors.BG_DARKER};
+                selection-color: {FlameColors.TEXT_BRIGHT};
+                selection-background-color: {FlameColors.BG_DARKER};
                 border: none;
                 padding-left: 20px;
                 padding-right: 20px;
-                font: 12px 'Discreet'}""")
+                font: 12px 'Discreet'}}""")
         self.message_text_edit.setText(text)
 
         self.progress_bar = QtWidgets.QProgressBar()
         self.progress_bar.setMaximum(num_to_do)
         self.progress_bar.setMaximumHeight(5)
         self.progress_bar.setTextVisible(False)
-        self.progress_bar.setStyleSheet("""
-            QProgressBar {
-                color: rgb(154, 154, 154);
-                background-color: rgb(45, 45, 45);
+        self.progress_bar.setStyleSheet(f"""
+            QProgressBar {{
+                color: {FlameColors.TEXT_PRIMARY};
+                background-color: {FlameColors.BG_WIDGET};
                 font: 14px 'Discreet';
-                border: none}
-            QProgressBar:chunk {
-                background-color: rgb(0, 110, 176)}""")
+                border: none}}
+            QProgressBar:chunk {{
+                background-color: {FlameColors.BG_BLUE}}}""")
 
         self.cancel_button = FlameButton(
                 'Cancel',
@@ -1803,59 +1850,59 @@ class FlamePushButton(ButtonMixin, QtWidgets.QPushButton):
         self.setMaximumSize(QtCore.QSize(button_max_width, 28))
 
         # Apply stylesheet
-        self.setStyleSheet("""
-            QPushButton {
-                color: rgb(154, 154, 154);
+        self.setStyleSheet(f"""
+            QPushButton {{
+                color: {FlameColors.TEXT_PRIMARY};
                 background-color: qlineargradient(
                     x1: 0, y1: 0, x2: 1, y2: 0,
-                    stop: .93 rgb(58, 58, 58),
-                    stop: .94 rgb(44, 54, 68));
+                    stop: .93 {FlameColors.BG_DARK},
+                    stop: .94 {FlameColors.BORDER_ACCENT});
                 text-align: left;
                 border-top: qlineargradient(
                     x1: 0, y1: 0, x2: 1, y2: 0,
-                    stop: .93 rgb(58, 58, 58),
-                    stop: .94 rgb(44, 54, 68));
+                    stop: .93 {FlameColors.BG_DARK},
+                    stop: .94 {FlameColors.BORDER_ACCENT});
                 border-bottom: qlineargradient(
                     x1: 0, y1: 0, x2: 1, y2: 0,
-                    stop: .93 rgb(58, 58, 58),
-                    stop: .94 rgb(44, 54, 68));
-                border-left: 1px solid rgb(58, 58, 58);
-                border-right: 1px solid rgb(44, 54, 68);
+                    stop: .93 {FlameColors.BG_DARK},
+                    stop: .94 {FlameColors.BORDER_ACCENT});
+                border-left: 1px solid {FlameColors.BG_DARK};
+                border-right: 1px solid {FlameColors.BORDER_ACCENT};
                 padding-left: 5px;
-                font: 14px 'Discreet'}
-            QPushButton:checked {
-                color: rgb(217, 217, 217);
+                font: 14px 'Discreet'}}
+            QPushButton:checked {{
+                color: {FlameColors.TEXT_SELECTED};
                 background-color: qlineargradient(
                     x1: 0, y1: 0, x2: 1, y2: 0,
-                    stop: .93 rgb(71, 71, 71),
-                    stop: .94 rgb(50, 101, 173));
+                    stop: .93 {FlameColors.BG_MEDIUM},
+                    stop: .94 {FlameColors.BORDER_CHECKED});
                 text-align: left;
                 border-top: qlineargradient(
                     x1: 0, y1: 0, x2: 1, y2: 0,
-                    stop: .93 rgb(71, 71, 71),
-                    stop: .94 rgb(50, 101, 173));
+                    stop: .93 {FlameColors.BG_MEDIUM},
+                    stop: .94 {FlameColors.BORDER_CHECKED});
                 border-bottom: qlineargradient(
                     x1: 0, y1: 0, x2: 1, y2: 0,
-                    stop: .93 rgb(71, 71, 71),
-                    stop: .94 rgb(50, 101, 173));
-                border-left: 1px solid rgb(71, 71, 71);
-                border-right: 1px solid rgb(50, 101, 173);
+                    stop: .93 {FlameColors.BG_MEDIUM},
+                    stop: .94 {FlameColors.BORDER_CHECKED});
+                border-left: 1px solid {FlameColors.BG_MEDIUM};
+                border-right: 1px solid {FlameColors.BORDER_CHECKED};
                 padding-left: 5px;
-                font: italic}
-            QPushButton:hover {
-                border: 1px solid rgb(90, 90, 90)}
-            QPushButton:disabled {
-                color: #6a6a6a;
+                font: italic}}
+            QPushButton:hover {{
+                border: 1px solid {FlameColors.BORDER_HOVER}}}
+            QPushButton:disabled {{
+                color: {FlameColors.TEXT_SECONDARY};
                 background-color: qlineargradient(
                     x1: 0, y1: 0, x2: 1, y2: 0,
-                    stop: .93 rgb(58, 58, 58),
-                    stop: .94 rgb(50, 50, 50));
+                    stop: .93 {FlameColors.BG_DARK},
+                    stop: .94 {FlameColors.BG_DISABLED});
                 font: light;
-                border: none}
-            QToolTip {
-                color: rgb(170, 170, 170);
-                background-color: rgb(71, 71, 71);
-                border: 10px solid rgb(71, 71, 71)}""")
+                border: none}}
+            QToolTip {{
+                color: {FlameColors.TEXT_TOOLTIP};
+                background-color: {FlameColors.BG_MEDIUM};
+                border: 10px solid {FlameColors.BG_MEDIUM}}}""")
 
 
 class FlamePushButtonMenu(QtWidgets.QPushButton):
@@ -1955,25 +2002,25 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
         self.setMinimumWidth(menu_width)
         self.setMaximumWidth(menu_max_width)
         self.setFocusPolicy(QtCore.Qt.NoFocus)
-        self.setStyleSheet("""
-            QPushButton {
-                color: rgb(154, 154, 154);
-                background-color: rgb(45, 55, 68);
+        self.setStyleSheet(f"""
+            QPushButton {{
+                color: {FlameColors.TEXT_PRIMARY};
+                background-color: {FlameColors.BG_WIDGET};
                 border: none;
                 font: 14px 'Discreet';
                 padding-left: 9px;
-                text-align: left}
-            QPushButton:disabled {
-                color: rgb(116, 116, 116);
-                background-color: rgb(45, 55, 68);
-                border: none}
-            QPushButton:hover {
-                border: 1px solid rgb(90, 90, 90)}
-            QPushButton::menu-indicator {image: none}
-            QToolTip {
-                color: rgb(170, 170, 170);
-                background-color: rgb(71, 71, 71);
-                border: 10px solid rgb(71, 71, 71)}""")
+                text-align: left}}
+            QPushButton:disabled {{
+                color: {FlameColors.TEXT_DISABLED};
+                background-color: {FlameColors.BG_WIDGET};
+                border: none}}
+            QPushButton:hover {{
+                border: 1px solid {FlameColors.BORDER_HOVER}}}
+            QPushButton::menu-indicator {{image: none}}
+            QToolTip {{
+                color: {FlameColors.TEXT_TOOLTIP};
+                background-color: {FlameColors.BG_MEDIUM};
+                border: 10px solid {FlameColors.BG_MEDIUM}}}""")
 
     def _init_menu(self, menu_options: list[str]) -> None:
         """Initialize the menu widget.
@@ -1989,15 +2036,15 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
         self.menu = QtWidgets.QMenu(self)
         self.menu.setFocusPolicy(QtCore.Qt.NoFocus)
         self.menu.aboutToShow.connect(self._menu_match_width)
-        self.menu.setStyleSheet("""
-            QMenu {
-                color: rgb(154, 154, 154);
-                background-color: rgb(45, 55, 68);
+        self.menu.setStyleSheet(f"""
+            QMenu {{
+                color: {FlameColors.TEXT_PRIMARY};
+                background-color: {FlameColors.BG_WIDGET};
                 border: none;
-                font: 14px 'Discreet'}
-            QMenu::item:selected {
-                color: rgb(217, 217, 217);
-                background-color: rgb(58, 69, 81)}""")
+                font: 14px 'Discreet'}}
+            QMenu::item:selected {{
+                color: {FlameColors.TEXT_SELECTED};
+                background-color: {FlameColors.BG_SELECTED}}}""")
         self.populate_menu(menu_options)
         self.setMenu(self.menu)
 
@@ -2251,24 +2298,24 @@ class FlameTokenPushButton(ButtonMixin, QtWidgets.QPushButton):
         self.setMinimumWidth(self.button_width)
         self.setMaximumWidth(self.button_max_width)
         self.setFocusPolicy(QtCore.Qt.NoFocus)
-        self.setStyleSheet("""
-            QPushButton {
-                color: rgb(154, 154, 154);
-                background-color: rgb(45, 55, 68);
+        self.setStyleSheet(f"""
+            QPushButton {{
+                color: {FlameColors.TEXT_PRIMARY};
+                background-color: {FlameColors.BG_WIDGET};
                 border: none;
                 font: 14px "Discreet";
                 padding-left: 6px;
-                text-align: left}
-            QPushButton:hover {
-                border: 1px solid rgb(90, 90, 90)}
-            QPushButton:disabled {
-                color: rgb(106, 106, 106);
-                background-color: rgb(45, 55, 68);
-                border: none}
-            QToolTip {
-                color: rgb(170, 170, 170);
-                background-color: rgb(71, 71, 71);
-                border: 10px solid rgb(71, 71, 71)}""")
+                text-align: left}}
+            QPushButton:hover {{
+                border: 1px solid {FlameColors.BORDER_HOVER}}}
+            QPushButton:disabled {{
+                color: {FlameColors.TEXT_SECONDARY};
+                background-color: {FlameColors.BG_WIDGET};
+                border: none}}
+            QToolTip {{
+                color: {FlameColors.TEXT_TOOLTIP};
+                background-color: {FlameColors.BG_MEDIUM};
+                border: 10px solid {FlameColors.BG_MEDIUM}}}""")
 
     def _insert_token(self, token: str) -> None:
         """Insert token value into token_dest LineEdit.
@@ -2326,15 +2373,15 @@ class FlameTokenPushButton(ButtonMixin, QtWidgets.QPushButton):
         self.token_dict = token_dict
         self.token_menu = QtWidgets.QMenu(self)
         self.token_menu.setFocusPolicy(QtCore.Qt.NoFocus)
-        self.token_menu.setStyleSheet("""
-            QMenu {
-                color: rgb(154, 154, 154);
-                background-color: rgb(45, 55, 68);
+        self.token_menu.setStyleSheet(f"""
+            QMenu {{
+                color: {FlameColors.TEXT_PRIMARY};
+                background-color: {FlameColors.BG_WIDGET};
                 border: none;
-                font: 14px "Discreet"}
-            QMenu::item:selected {
-                color: rgb(217, 217, 217);
-                background-color: rgb(58, 69, 81)}""")
+                font: 14px "Discreet"}}
+            QMenu::item:selected {{
+                color: {FlameColors.TEXT_SELECTED};
+                background-color: {FlameColors.BG_SELECTED}}}""")
         self.setMenu(self.token_menu)
 
         if self.sort:
@@ -2465,22 +2512,22 @@ class FlameTableWidget(QtWidgets.QTableWidget):
 
     def _init_table_stylesheet(self) -> None:
         """Initialize all stylesheets for the table widget."""
-        self.setStyleSheet("""
-            QTableWidget {
-                background-color: rgb(33, 33, 33);
-                alternate-background-color: rgb(36, 36, 36);
-                color: rgb(190, 190, 190);
+        self.setStyleSheet(f"""
+            QTableWidget {{
+                background-color: {FlameColors.BG_DARKEST};
+                alternate-background-color: {FlameColors.BG_DARKER};
+                color: {FlameColors.TEXT_BRIGHT};
                 font: 14px 'Discreet';
-                gridline-color: rgb(33, 33, 33)}
-            QTableWidget::item {
+                gridline-color: {FlameColors.BG_DARKEST}}}
+            QTableWidget::item {{
                 border: 0px 10px 0px 0px;
-                padding: 0px 15px 0px 5px}
-            QTableWidget::item:selected {
-                color: #d9d9d9;
-                background-color: #474747}
-            QHeaderView::section {
+                padding: 0px 15px 0px 5px}}
+            QTableWidget::item:selected {{
+                color: {FlameColors.TEXT_SELECTED};
+                background-color: {FlameColors.BG_MEDIUM}}}
+            QHeaderView::section {{
                 color: black;
-                font: 14px 'Discreet'}""")
+                font: 14px 'Discreet'}}""")
 
     def _init_headers(self) -> None:
         """Initialize horizontal and vertical headers.
@@ -2489,12 +2536,12 @@ class FlameTableWidget(QtWidgets.QTableWidget):
         """
         self._header_horiz = self.horizontalHeader()
         self._header_horiz.setDefaultAlignment(QtCore.Qt.AlignLeft)
-        self._header_horiz.setStyleSheet("""
-            ::section {
+        self._header_horiz.setStyleSheet(f"""
+            ::section {{
                 border: 0px;
-                color: rgb(177, 177, 177);
-                background-color: rgb(19, 21, 23);
-                padding: 3px 3px 0px 8px}""")
+                color: {FlameColors.TEXT_TABLE_HEADER};
+                background-color: {FlameColors.BG_TABLE_HEADER};
+                padding: 3px 3px 0px 8px}}""")
 
         self._header_vert = self.verticalHeader()
         self._header_vert.setDefaultSectionSize(24)
