@@ -770,7 +770,7 @@ class FlameLineEditFileBrowse(QtWidgets.QLineEdit):
             raise TypeError(
                 f'file_path must be a string, got {type(file_path).__name__}')
 
-    def mousePressEvent(self, event: QtGui.QMouseEvent) -> None:
+    def mousePressEvent(self, event: QtGui.QMouseEvent) -> None:  # noqa: N802 pylint: disable=invalid-name
         """Handle mouse press event on QLineEdit.
 
         Visually change the widget when the user clicks on it, before the
@@ -1145,7 +1145,7 @@ class FlameMessageWindow(QtWidgets.QDialog):
         self.close()
         self.confirmed = True
 
-    def paintEvent(self, event: QtGui.QPaintEvent) -> None:
+    def paintEvent(self, event: QtGui.QPaintEvent) -> None:  # noqa: N802 pylint: disable=invalid-name
         """Handle paint events for custom window drawing.
 
         Draws the colored side bar and horizontal line below the title based
@@ -1165,7 +1165,7 @@ class FlameMessageWindow(QtWidgets.QDialog):
         painter.setPen(QtGui.QPen(QtGui.QColor(71, 71, 71), .5, QtCore.Qt.SolidLine))
         painter.drawLine(0, 40, 500, 40)
 
-    def mousePressEvent(self, event: QtGui.QMouseEvent) -> None:
+    def mousePressEvent(self, event: QtGui.QMouseEvent) -> None:  # noqa: N802 pylint: disable=invalid-name
         """Handle mouse press events.
 
         Stores the initial mouse position when the mouse button is pressed.
@@ -1176,7 +1176,7 @@ class FlameMessageWindow(QtWidgets.QDialog):
         """
         self._start_position = event.globalPos()
 
-    def mouseMoveEvent(self, event: QtGui.QMouseEvent) -> None:
+    def mouseMoveEvent(self, event: QtGui.QMouseEvent) -> None:  # noqa: N802 pylint: disable=invalid-name
         """Handle mouse move event.
 
         Moves the window when the mouse is dragged while pressed. This
@@ -1572,7 +1572,7 @@ class FlameProgressWindow(QtWidgets.QDialog):
         self.cancelled = True
         self.close()
 
-    def paintEvent(self, event: QtGui.QPaintEvent) -> None:
+    def paintEvent(self, event: QtGui.QPaintEvent) -> None:  # noqa: N802 pylint: disable=invalid-name
         """Handle paint events for custom window drawing.
 
         Draws the colored side bar and gradient line below the title based
@@ -1597,7 +1597,7 @@ class FlameProgressWindow(QtWidgets.QDialog):
         painter.setPen(QtGui.QPen(bar_color, 6, QtCore.Qt.SolidLine))
         painter.drawLine(0, 0, 0, 330)
 
-    def mousePressEvent(self, event: QtGui.QMouseEvent) -> None:
+    def mousePressEvent(self, event: QtGui.QMouseEvent) -> None:  # noqa: N802 pylint: disable=invalid-name
         """Handle mouse press events for window dragging.
 
         Stores the initial mouse position when the mouse button is pressed.
@@ -1608,7 +1608,7 @@ class FlameProgressWindow(QtWidgets.QDialog):
         """
         self._start_position = event.globalPos()
 
-    def mouseMoveEvent(self, event: QtGui.QMouseEvent) -> None:
+    def mouseMoveEvent(self, event: QtGui.QMouseEvent) -> None:  # noqa: N802 pylint: disable=invalid-name
         """Handle mouse move events for window dragging.
 
         Moves the window when the mouse is dragged while pressed. This
