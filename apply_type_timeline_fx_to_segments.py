@@ -4279,7 +4279,7 @@ class FindSegmentApplyType:
 
             try:
                 self._settings['store'].save()
-                self._message(f'{self._windows["save"].name} preset saved ' +
+                self._message(f'{self._windows["save"].name} preset saved '
                               f'to {self._settings["file"]}')
             except OSError:  # removed IOError based on linter rule UP024
                 FlameMessageWindow(
@@ -4298,13 +4298,13 @@ class FindSegmentApplyType:
         none).  Updates the UI to reflect the deletion.
         """
         if FlameMessageWindow(
-                'Confirm Operation', 'confirm', 'Are you sure want to'
-                + ' permanently delete this preset?' + '<br/>' + 'This operation'
-                + ' cannot be undone.'
+                'Confirm Operation', 'confirm',
+                'Are you sure you want to permanently delete this preset?<br/>'
+                'This operation cannot be undone.'
         ):
             self._settings['store'].delete(name=self._windows['main'].preset)
             self._message(
-                f'{self._windows["main"].preset} preset deleted from ' +
+                f'{self._windows["main"].preset} preset deleted from '
                 f'{self._settings["file"]}'
             )
             self._settings['store'].save()
