@@ -1631,7 +1631,38 @@ class FlameProgressWindow(QtWidgets.QDialog):
             pass
 
 
-class FlamePushButton(QtWidgets.QPushButton):
+class ButtonMixin:
+    """Mixin class providing button dimension validation.
+
+    Provides a shared method for validating button width and max width
+    parameters used by multiple button widget classes.
+    """
+
+    def _check_button_dimensions(
+            self, button_width: int, button_max_width: int) -> None:
+        """Validate button dimension parameters.
+
+        Args:
+            button_width: Minimum button width to validate.
+            button_max_width: Maximum button width to validate.
+
+        Raises:
+            ValueError: If dimensions are invalid (non-positive or
+                max_width < width).
+        """
+        if button_width <= 0:
+            raise ValueError(
+                f'button_width must be positive, got {button_width}')
+        if button_max_width <= 0:
+            raise ValueError(
+                f'button_max_width must be positive, got {button_max_width}')
+        if button_max_width < button_width:
+            raise ValueError(
+                f'button_max_width ({button_max_width}) must be >= '
+                f'button_width ({button_width})')
+
+
+class FlamePushButton(ButtonMixin, QtWidgets.QPushButton):
     """Custom Flame Push Button Widget.
 
     A custom push button widget with Flame-style theming that can be toggled
@@ -1745,29 +1776,6 @@ class FlamePushButton(QtWidgets.QPushButton):
         if not callable(callback):
             raise TypeError(
                 f'callback must be callable, got {type(callback).__name__}')
-
-    def _check_button_dimensions(
-            self, button_width: int, button_max_width: int) -> None:
-        """Validate button dimension parameters.
-
-        Args:
-            button_width: Minimum button width to validate.
-            button_max_width: Maximum button width to validate.
-
-        Raises:
-            ValueError: If dimensions are invalid (non-positive or
-                max_width < width).
-        """
-        if button_width <= 0:
-            raise ValueError(
-                f'button_width must be positive, got {button_width}')
-        if button_max_width <= 0:
-            raise ValueError(
-                f'button_max_width must be positive, got {button_max_width}')
-        if button_max_width < button_width:
-            raise ValueError(
-                f'button_max_width ({button_max_width}) must be >= '
-                f'button_width ({button_width})')
 
     def _init_button(
             self,
@@ -2108,7 +2116,7 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
                 f'menu_width ({menu_width})')
 
 
-class FlameTokenPushButton(QtWidgets.QPushButton):
+class FlameTokenPushButton(ButtonMixin, QtWidgets.QPushButton):
     """Custom Flame Token Push Button Widget.
 
     A custom push button widget with Flame-style theming that displays a
@@ -2228,29 +2236,6 @@ class FlameTokenPushButton(QtWidgets.QPushButton):
         """
         if token_dest is None:
             raise ValueError('token_dest cannot be None')
-
-    def _check_button_dimensions(
-            self, button_width: int, button_max_width: int) -> None:
-        """Validate button dimension parameters.
-
-        Args:
-            button_width: Minimum button width to validate.
-            button_max_width: Maximum button width to validate.
-
-        Raises:
-            ValueError: If dimensions are invalid (non-positive or
-                max_width < width).
-        """
-        if button_width <= 0:
-            raise ValueError(
-                f'button_width must be positive, got {button_width}')
-        if button_max_width <= 0:
-            raise ValueError(
-                f'button_max_width must be positive, got {button_max_width}')
-        if button_max_width < button_width:
-            raise ValueError(
-                f'button_max_width ({button_max_width}) must be >= '
-                f'button_width ({button_width})')
 
     def _get_token_names_sorted(self, item: tuple[str, str]) -> tuple[str, bool]:
         """Get sorted keys for token items.
