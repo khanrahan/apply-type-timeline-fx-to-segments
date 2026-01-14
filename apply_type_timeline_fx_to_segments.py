@@ -53,6 +53,7 @@ from apply_type_timeline_fx_to_segments_flame_line_edit import FlameLineEdit
 from apply_type_timeline_fx_to_segments_flame_line_edit_file_browse import (
     FlameLineEditFileBrowse,
 )
+from apply_type_timeline_fx_to_segments_window_mixin import WindowMixin
 
 TITLE = 'Apply Type TimelineFX to Segments'
 VERSION_INFO = (1, 0, 0)
@@ -63,30 +64,6 @@ MESSAGE_PREFIX = '[PYTHON]'
 DEFAULT_PATTERN = 'type/flame/<name>.type_node'
 PRESET_FOLDER = '~/.config/apply-type-timelinefx-to-segments'
 XML = 'apply_type_timeline_fx_to_segments.xml'
-
-
-class WindowMixin:
-    """Mixin class providing window centering functionality.
-
-    Provides a shared method for centering windows on the primary screen,
-    used by multiple window/dialog widget classes.
-    """
-
-    def _center_window(self) -> None:
-        """Center the window on the primary screen.
-
-        Calculates the center position of the primary screen and moves the
-        window to that position.
-
-        Note:
-            Important to note this is centering the window BEFORE it is shown.
-            frameSize is based on setMinimumSize until the window is shown with
-            show(), THEN it will reflect actual size.  Therefore, its important
-            to have your setMinimumSize be very close to final size.
-        """
-        resolution = QtGui.QGuiApplication.primaryScreen().availableGeometry()
-        self.move((resolution.width() / 2) - (self.frameSize().width() / 2),
-                  (resolution.height() / 2) - (self.frameSize().height() / 2))
 
 
 class FlameMessageWindow(WindowMixin, QtWidgets.QDialog):

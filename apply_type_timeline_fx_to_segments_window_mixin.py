@@ -1,0 +1,31 @@
+"""Window Mixin Module.
+
+This module provides the WindowMixin class for centering windows on the
+primary screen.
+"""
+
+from PySide6 import QtGui
+
+
+class WindowMixin:
+    """Mixin class providing window centering functionality.
+
+    Provides a shared method for centering windows on the primary screen,
+    used by multiple window/dialog widget classes.
+    """
+
+    def _center_window(self) -> None:
+        """Center the window on the primary screen.
+
+        Calculates the center position of the primary screen and moves the
+        window to that position.
+
+        Note:
+            Important to note this is centering the window BEFORE it is shown.
+            frameSize is based on setMinimumSize until the window is shown with
+            show(), THEN it will reflect actual size.  Therefore, its important
+            to have your setMinimumSize be very close to final size.
+        """
+        resolution = QtGui.QGuiApplication.primaryScreen().availableGeometry()
+        self.move((resolution.width() / 2) - (self.frameSize().width() / 2),
+                  (resolution.height() / 2) - (self.frameSize().height() / 2))
