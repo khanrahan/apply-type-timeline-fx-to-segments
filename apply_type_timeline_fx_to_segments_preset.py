@@ -4,9 +4,8 @@ This module provides the Preset class for representing preset configuration
 objects with XML serialization support.
 """
 
-from typing import Any
-
 import xml.etree.ElementTree as Etree
+from typing import Any
 
 
 class Preset:
