@@ -46,6 +46,7 @@ from typing import Any, Callable, NamedTuple, Optional, Union
 import flame
 from PySide6 import QtCore, QtGui, QtWidgets
 
+from apply_type_timeline_fx_to_segments_button_mixin import ButtonMixin
 from apply_type_timeline_fx_to_segments_flame_button import FlameButton
 from apply_type_timeline_fx_to_segments_flame_colors import FlameColors
 from apply_type_timeline_fx_to_segments_flame_label import FlameLabel
@@ -66,37 +67,6 @@ MESSAGE_PREFIX = '[PYTHON]'
 DEFAULT_PATTERN = 'type/flame/<name>.type_node'
 PRESET_FOLDER = '~/.config/apply-type-timelinefx-to-segments'
 XML = 'apply_type_timeline_fx_to_segments.xml'
-
-
-class ButtonMixin:
-    """Mixin class providing button dimension validation.
-
-    Provides a shared method for validating button width and max width
-    parameters used by multiple button widget classes.
-    """
-
-    def _check_button_dimensions(
-            self, button_width: int, button_max_width: int) -> None:
-        """Validate button dimension parameters.
-
-        Args:
-            button_width: Minimum button width to validate.
-            button_max_width: Maximum button width to validate.
-
-        Raises:
-            ValueError: If dimensions are invalid (non-positive or
-                max_width < width).
-        """
-        if button_width <= 0:
-            raise ValueError(
-                f'button_width must be positive, got {button_width}')
-        if button_max_width <= 0:
-            raise ValueError(
-                f'button_max_width must be positive, got {button_max_width}')
-        if button_max_width < button_width:
-            raise ValueError(
-                f'button_max_width ({button_max_width}) must be >= '
-                f'button_width ({button_width})')
 
 
 class FlamePushButton(ButtonMixin, QtWidgets.QPushButton):
