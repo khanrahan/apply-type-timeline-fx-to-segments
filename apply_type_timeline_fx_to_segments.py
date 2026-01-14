@@ -39,7 +39,7 @@ To Install:
 import datetime as dt
 import os
 import re
-from typing import Any, Callable, NamedTuple, Optional, Union
+from typing import Any, Callable, Optional, Union
 
 import flame
 from PySide6 import QtCore, QtGui, QtWidgets
@@ -61,6 +61,7 @@ from apply_type_timeline_fx_to_segments_flame_token_push_button import (
     FlameTokenPushButton,
 )
 from apply_type_timeline_fx_to_segments_settings_store import SettingsStore
+from apply_type_timeline_fx_to_segments_token import Token
 from apply_type_timeline_fx_to_segments_window_mixin import WindowMixin
 
 TITLE = 'Apply Type TimelineFX to Segments'
@@ -72,17 +73,6 @@ MESSAGE_PREFIX = '[PYTHON]'
 DEFAULT_PATTERN = 'type/flame/<name>.type_node'
 PRESET_FOLDER = '~/.config/apply-type-timelinefx-to-segments'
 XML = 'apply_type_timeline_fx_to_segments.xml'
-
-
-class Token(NamedTuple):
-    """Represents a token with its pattern and value.
-
-    Attributes:
-        pattern: The token pattern string (e.g., '<DD>', '<project>')
-        value: The actual value to substitute (e.g., '15', 'MyProject')
-    """
-    pattern: str
-    value: str
 
 
 class TokenStore:
