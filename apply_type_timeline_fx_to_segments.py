@@ -61,6 +61,7 @@ from apply_type_timeline_fx_to_segments_flame_table_widget import FlameTableWidg
 from apply_type_timeline_fx_to_segments_flame_token_push_button import (
     FlameTokenPushButton,
 )
+from apply_type_timeline_fx_to_segments_preset import Preset
 from apply_type_timeline_fx_to_segments_window_mixin import WindowMixin
 
 TITLE = 'Apply Type TimelineFX to Segments'
@@ -72,48 +73,6 @@ MESSAGE_PREFIX = '[PYTHON]'
 DEFAULT_PATTERN = 'type/flame/<name>.type_node'
 PRESET_FOLDER = '~/.config/apply-type-timelinefx-to-segments'
 XML = 'apply_type_timeline_fx_to_segments.xml'
-
-
-class Preset:
-    """An single Preset object.
-
-    The Element Tree element would appear as below:
-    <preset name="preset name"></preset>
-    """
-
-    def __init__(self, *, name: str, **kwargs: Any) -> None:
-        """Initialize the object.
-
-        Args:
-            name: Name of the preset. Must be a non-empty string.
-            **kwargs: Additional preset attributes to store.
-
-        Raises:
-            TypeError: If name is not a string.
-            ValueError: If name is empty.
-        """
-        if not isinstance(name, str):
-            raise TypeError(
-                f'name must be a string, got {type(name).__name__}')
-        if not name:
-            raise ValueError('name cannot be empty')
-        self.name = name
-        for key, value in kwargs.items():
-            setattr(self, key, value)
-
-    @property
-    def element(self) -> Etree.Element:
-        """Add preset Element object to the presets Element Tree."""
-        preset = Etree.Element(
-            'preset',
-            attrib=self.__dict__,
-        )
-        return preset
-
-    @element.setter
-    def element(self, element: Etree.Element) -> None:
-        for attribute, value in element.attrib.items():
-            setattr(self, attribute, value)
 
 
 class SettingsStore:
