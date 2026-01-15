@@ -4,7 +4,7 @@ This module provides the WindowMixin class for centering windows on the
 primary screen.
 """
 
-from PySide6 import QtGui
+from PySide6 import QtGui  # pylint: disable=import-error
 
 
 class WindowMixin:

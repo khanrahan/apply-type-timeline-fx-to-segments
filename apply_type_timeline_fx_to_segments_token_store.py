@@ -7,7 +7,7 @@ values for Flame API objects.
 import datetime as dt
 from typing import Any, Callable, Optional, Union
 
-import flame
+import flame  # pylint: disable=import-error
 
 from apply_type_timeline_fx_to_segments_token import Token
 

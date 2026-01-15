@@ -41,8 +41,8 @@ import os
 import re
 from typing import Any, Optional
 
-import flame
-from PySide6 import QtCore, QtGui, QtWidgets
+import flame  # pylint: disable=import-error
+from PySide6 import QtCore, QtGui, QtWidgets  # pylint: disable=import-error
 
 from apply_type_timeline_fx_to_segments_flame_message_window import FlameMessageWindow
 from apply_type_timeline_fx_to_segments_flame_progress_window import FlameProgressWindow

@@ -6,7 +6,7 @@ push buttons with callback functionality.
 
 from typing import Callable, Optional
 
-from PySide6 import QtCore, QtWidgets
+from PySide6 import QtCore, QtWidgets  # pylint: disable=import-error
 
 from apply_type_timeline_fx_to_segments_flame_colors import FlameColors
 

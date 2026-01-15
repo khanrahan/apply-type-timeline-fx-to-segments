@@ -6,8 +6,8 @@ Flame-themed line edit widgets with file browser functionality.
 
 import os
 
-import flame
-from PySide6 import QtCore, QtGui, QtWidgets
+import flame  # pylint: disable=import-error
+from PySide6 import QtCore, QtGui, QtWidgets  # pylint: disable=import-error
 
 from apply_type_timeline_fx_to_segments_flame_colors import FlameColors
 

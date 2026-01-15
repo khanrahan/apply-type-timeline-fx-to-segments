@@ -6,7 +6,7 @@ configurations with a name.
 
 from typing import Optional
 
-from PySide6 import QtGui, QtWidgets
+from PySide6 import QtGui, QtWidgets  # pylint: disable=import-error
 
 from apply_type_timeline_fx_to_segments_flame_button import FlameButton
 from apply_type_timeline_fx_to_segments_flame_label import FlameLabel
