@@ -159,16 +159,7 @@ class FlameMessageWindow(WindowMixin, QtWidgets.QDialog):
 
         self.message_text_edit = QtWidgets.QTextEdit(message)
         self.message_text_edit.setDisabled(True)
-        self.message_text_edit.setStyleSheet(f"""
-            QTextEdit {{
-                color: {FlameColors.TEXT_PRIMARY};
-                background-color: {FlameColors.BG_DARKER};
-                selection-color: {FlameColors.TEXT_BRIGHT};
-                selection-background-color: {FlameColors.BG_DARKER};
-                border: none;
-                padding-left: 20px;
-                padding-right: 20px;
-                font: 12px 'Discreet'}}""")
+        self.message_text_edit.setStyleSheet(WindowMixin._TEXT_EDIT_STYLESHEET)
 
         # Create buttons based on message type
         if message_type in ('confirm', 'warning'):

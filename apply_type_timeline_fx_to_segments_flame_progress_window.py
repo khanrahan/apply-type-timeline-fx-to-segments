@@ -258,16 +258,7 @@ class FlameProgressWindow(WindowMixin, QtWidgets.QDialog):
 
         self.message_text_edit = QtWidgets.QTextEdit('')
         self.message_text_edit.setDisabled(True)
-        self.message_text_edit.setStyleSheet(f"""
-            QTextEdit {{
-                color: {FlameColors.TEXT_PRIMARY};
-                background-color: {FlameColors.BG_DARKER};
-                selection-color: {FlameColors.TEXT_BRIGHT};
-                selection-background-color: {FlameColors.BG_DARKER};
-                border: none;
-                padding-left: 20px;
-                padding-right: 20px;
-                font: 12px 'Discreet'}}""")
+        self.message_text_edit.setStyleSheet(WindowMixin._TEXT_EDIT_STYLESHEET)
         self.message_text_edit.setText(text)
 
         self.progress_bar = QtWidgets.QProgressBar()
