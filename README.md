@@ -24,7 +24,7 @@ Detailed explanation of this script and how it fits into a complete slate workfl
 ## Compatibility
 |Release Version|Flame Version|
 |---|---|
-|v1.X.X|Flame 2025 and up|
+|v1.X.X|Flame 2026 and up|
 
 ## Installation
 
