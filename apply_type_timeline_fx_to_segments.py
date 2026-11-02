@@ -77,17 +77,21 @@ class FindSegmentApplyType:
     Attributes:
         selection: Tuple of selected Flame objects (sequences/clips) from the
             API.
-        _settings: Dictionary containing settings file path and SettingsStore
-            instance.
-        _data: Dictionary containing segments list, timestamp, token cache, and
-            filepaths.
+        _settings_file: Path to the presets XML file.
+        _store: SettingsStore holding the presets.
+        _segments: Segments found in the selection.
+        _rows: SegmentRow per segment, same index as _segments.
+        _now: Timestamp shared by all token stores.
+        _token_store_outputs: Lazy cache of TokenStoreOutput by segment index.
+        _filepaths: Lazy cache of generated filepaths by segment index.
+        _filled_rows: Rows whose Filename cell is current.
         _windows: Dictionary containing references to all GUI windows.
     """
 
     def __init__(self, selection: tuple[object, ...]) -> None:
         """Initialize FindSegmentApplyType and set up the GUI.
 
-        Load settings, find segments in the selection, creates GUI windows,
+        Load settings, find segments in the selection, create GUI windows,
         connect signals, populate the table, and display the main window.
 
         Args:
@@ -100,26 +104,21 @@ class FindSegmentApplyType:
         self._message(f'Script called from {__file__}')
 
         # Settings
-        self._settings = {
-            'file': None,
-            'store': None,
-        }
-        self._get_settings_file()
-        self._load_settings()
+        self._settings_file = Path(PRESET_FOLDER).expanduser() / XML
+        self._store = SettingsStore(self._settings_file, TITLE, VERSION)
+        self._message(f'Settings loaded from {self._settings_file}')
 
         # Project and user are the same for every segment
         self._project_name = str(flame.project.current_project.name)
         self._user_name = str(flame.users.current_user.name)
 
         # Data
-        self._data = {
-            'segments': [],
-            'rows': [],  # SegmentRow per segment, same index
-            'now': dt.datetime.now(),
-            'token_store_outputs': {},  # dict mapping index, lazy cache
-            'filepaths': {},  # dict mapping index
-            'filled_rows': set(),  # rows whose Filename cell is current
-        }
+        self._segments: list = []
+        self._rows: list[SegmentRow] = []  # same index as _segments
+        self._now: dt.datetime = dt.datetime.now()
+        self._token_store_outputs: dict[int, TokenStoreOutput] = {}  # lazy
+        self._filepaths: dict[int, str] = {}  # lazy
+        self._filled_rows: set[int] = set()  # rows whose Filename is current
         self._find_segments()
 
         # Windows
@@ -134,10 +133,10 @@ class FindSegmentApplyType:
 
         # Window Starting Values
         self._windows['main'].preset = (
-            self._settings['store'].preset_names[0] if
-            self._settings['store'].preset_names else None
+            self._store.preset_names[0] if
+            self._store.preset_names else None
         )
-        self._windows['main'].presets = self._settings['store'].preset_names
+        self._windows['main'].presets = self._store.preset_names
         self._windows['main'].path = self._get_path()
         self._windows['main'].pattern = self._get_pattern()
         self._windows['main'].find = self._get_find()
@@ -204,7 +203,7 @@ class FindSegmentApplyType:
         if not preset_name:
             return default
 
-        preset = self._settings['store'].presets.get(preset_name)
+        preset = self._store.presets.get(preset_name)
         if preset:
             return getattr(preset, attribute, default)
         return default
@@ -257,32 +256,13 @@ class FindSegmentApplyType:
         """
         return self._get_preset_value('pattern', DEFAULT_PATTERN)
 
-    def _get_settings_file(self) -> None:
-        """Generate and store the filepath for the settings XML file.
-
-        Expands the user's home directory path and constructs the full path to
-        the settings XML file.
-        """
-        self._settings['file'] = Path(PRESET_FOLDER).expanduser() / XML
-
-    def _load_settings(self) -> None:
-        """Load settings from XML file & create SettingsStore instance.
-
-        Creates a SettingsStore object using the settings file path. The
-        SettingsStore will create the file if it doesn't exist. Prints a
-        message indicating where settings were loaded from.
-        """
-        self._settings['store'] = SettingsStore(
-            self._settings['file'], TITLE, VERSION)
-        self._message(f'Settings loaded from {self._settings["file"]}')
-
     def _find_segments(self) -> None:
         """Find and collect all valid segments from selected sequences.
 
         Iterates through all sequences, versions, tracks, and segments in the
         selection.  Filters out hidden segments (which can cause crashes) and
         gap segments (which clutter the table). Stores valid segments in
-        self._data['segments'], their SegmentRow in self._data['rows'], and
+        self._segments, their SegmentRow in self._rows, and
         prints the count found.
         """
         self._message('Scanning for segments...')
@@ -299,17 +279,17 @@ class FindSegmentApplyType:
                         # Clutters the segments listed in the table.
                         if segment.type == 'Gap':
                             continue
-                        self._data['segments'].append(segment)
-                        self._data['rows'].append(self._build_row(
-                            len(self._data['segments']), segment))
+                        self._segments.append(segment)
+                        self._rows.append(self._build_row(
+                            len(self._segments), segment))
 
-        self._message(f'Found {len(self._data["segments"])} segments')
+        self._message(f'Found {len(self._segments)} segments')
 
     def _build_row(self, number: int, segment: object) -> SegmentRow:
         """Read a segment's display values from Flame.
 
         Args:
-            number: 1-based position of the segment in self._data['segments'].
+            number: 1-based position of the segment in self._segments.
             segment: Flame PySegment object.
 
         Returns:
@@ -333,7 +313,7 @@ class FindSegmentApplyType:
         """Get TokenStoreOutput for segment at index, creating if needed.
 
         Args:
-            index: Index of the segment in self._data['segments']
+            index: Index of the segment in self._segments
 
         Returns:
             TokenStoreOutput for the segment at the given index
@@ -341,12 +321,12 @@ class FindSegmentApplyType:
         Raises:
             IndexError: If index is out of range
         """
-        if index < 0 or index >= len(self._data['segments']):
+        if index < 0 or index >= len(self._segments):
             raise IndexError(f'Segment index {index} out of range')
 
-        if index not in self._data['token_store_outputs']:
-            row = self._data['rows'][index]
-            self._data['token_store_outputs'][index] = TokenStoreOutput(
+        if index not in self._token_store_outputs:
+            row = self._rows[index]
+            self._token_store_outputs[index] = TokenStoreOutput(
                 values={
                     'project': self._project_name,
                     'user': self._user_name,
@@ -354,10 +334,10 @@ class FindSegmentApplyType:
                     'shot name': row.shot_name,
                     'name': row.sequence,
                 },
-                now=self._data['now'],
+                now=self._now,
                 exclude=['version'],
             )
-        return self._data['token_store_outputs'][index]
+        return self._token_store_outputs[index]
 
     def _populate_token_button(self) -> dict[str, str]:
         """Get token name-value pairs for the UI token button menu.
@@ -370,7 +350,7 @@ class FindSegmentApplyType:
             Dictionary mapping token names to token values (e.g., patterns).
             Returns empty dict if no segments are available.
         """
-        if not self._data['segments']:
+        if not self._segments:
             return {}
         return self._get_token_store_output(0).name_token_pairs
 
@@ -382,7 +362,7 @@ class FindSegmentApplyType:
         relative and absolute paths correctly.
 
         Args:
-            index: Segment index (0-based) in self._data['segments'].
+            index: Segment index (0-based) in self._segments.
 
         Returns:
             Complete filepath string combining the base path with the
@@ -403,14 +383,14 @@ class FindSegmentApplyType:
         """Get or generate filepath for segment at index.
 
         Args:
-            index: Segment index (0-based) in self._data['segments'].
+            index: Segment index (0-based) in self._segments.
 
         Returns:
             Generated filepath string for the segment at the given index.
         """
-        if index not in self._data['filepaths']:
-            self._data['filepaths'][index] = self._generate_filepath(index)
-        return self._data['filepaths'][index]
+        if index not in self._filepaths:
+            self._filepaths[index] = self._generate_filepath(index)
+        return self._filepaths[index]
 
     def _populate_table(self) -> None:
         """Populate the segments table with data and generated filepaths.
@@ -420,7 +400,7 @@ class FindSegmentApplyType:
         lazy loads the filepaths of visible rows.
         """
         table = self._windows['main'].segments_table
-        for index, row in enumerate(self._data['rows']):
+        for index, row in enumerate(self._rows):
             for column, text in row.cells().items():
                 table.add_item(index, column, text)
 
@@ -463,7 +443,7 @@ class FindSegmentApplyType:
         main = self._windows['main']
         if not main.preset:  # empty str if all presets were deleted
             return
-        preset = self._settings['store'].presets.get(main.preset)
+        preset = self._store.presets.get(main.preset)
         if preset:
             main.blockSignals(True)
             try:
@@ -484,7 +464,7 @@ class FindSegmentApplyType:
         main = self._windows['main']
         return (
             not main.find_btn_enabled
-            or self._data['rows'][row].matches(main.find)
+            or self._rows[row].matches(main.find)
         )
 
     def _update_rows(self) -> None:
@@ -501,9 +481,9 @@ class FindSegmentApplyType:
                 table.hideRow(row)
                 continue
             table.showRow(row)
-            if row not in self._data['filled_rows']:
+            if row not in self._filled_rows:
                 self._set_filename(row)
-                self._data['filled_rows'].add(row)
+                self._filled_rows.add(row)
         table.resizeColumnsToContents()
 
     def _find_update(self) -> None:
@@ -520,8 +500,8 @@ class FindSegmentApplyType:
         path and pattern, then updates the rows. Hidden rows regenerate when
         the find filter shows them.
         """
-        self._data['filepaths'].clear()
-        self._data['filled_rows'].clear()
+        self._filepaths.clear()
+        self._filled_rows.clear()
         self._update_rows()
 
     def apply_type_fx_to_segment(self, segment: object, type_setup: str) -> bool:
@@ -590,12 +570,12 @@ class FindSegmentApplyType:
         for index, selected in enumerate(row_data):
             if self._windows['progress'].cancelled:
                 break
-            row = self._data['rows'][int(selected['Segment #']) - 1]
+            row = self._rows[int(selected['Segment #']) - 1]
             self._message(f'Proceeding with {row.describe()}')
             self._windows['progress'].set_text(
                 f'Apply Type TimelineFX to {row.describe()}')
             loaded = self.apply_type_fx_to_segment(
-                self._data['segments'][row.index], selected['Filename']
+                self._segments[row.index], selected['Filename']
             )
             processed += 1
             if not loaded:
@@ -637,7 +617,7 @@ class FindSegmentApplyType:
         self._windows['save'].name = self._windows['main'].preset
 
         if self._windows['save'].exec() == QtWidgets.QDialog.Accepted:
-            duplicate = self._settings['store'].find_preset(
+            duplicate = self._store.find_preset(
                 self._windows['save'].name
             ) is not None
 
@@ -645,7 +625,7 @@ class FindSegmentApplyType:
                     'Overwrite Existing Preset', 'confirm', 'Are you '
                     + 'sure want to permanently overwrite this preset?' + '<br/>'
                     + 'This operation cannot be undone.'):
-                self._settings['store'].overwrite_preset(
+                self._store.overwrite_preset(
                         name=self._windows['save'].name,
                         path=self._windows['main'].path,
                         pattern=self._windows['main'].pattern,
@@ -653,24 +633,24 @@ class FindSegmentApplyType:
                 )
 
             if not duplicate:
-                self._settings['store'].add_preset(
+                self._store.add_preset(
                         name=self._windows['save'].name,
                         path=self._windows['main'].path,
                         pattern=self._windows['main'].pattern,
                         find=self._windows['main'].find,
                 )
-                self._settings['store'].sort()
+                self._store.sort()
 
             try:
-                self._settings['store'].save()
+                self._store.save()
                 self._message(f'{self._windows["save"].name} preset saved '
-                              f'to {self._settings["file"]}')
+                              f'to {self._settings_file}')
             except OSError:  # removed IOError based on linter rule UP024
                 FlameMessageWindow(
                     'Error', 'error',
-                    f'Check permissions on {self._settings["file"]}')
+                    f'Check permissions on {self._settings_file}')
 
-            self._windows['main'].presets = self._settings['store'].preset_names
+            self._windows['main'].presets = self._store.preset_names
             self._windows['main'].preset = self._windows['save'].name
 
     def _preset_delete_button(self) -> None:
@@ -686,16 +666,16 @@ class FindSegmentApplyType:
                 'Are you sure you want to permanently delete this preset?<br/>'
                 'This operation cannot be undone.'
         ):
-            self._settings['store'].delete(name=self._windows['main'].preset)
+            self._store.delete(name=self._windows['main'].preset)
             self._message(
                 f'{self._windows["main"].preset} preset deleted from '
-                f'{self._settings["file"]}'
+                f'{self._settings_file}'
             )
-            self._settings['store'].save()
+            self._store.save()
 
         # Reload presets button
-        self._settings['store'].load()
-        self._windows['main'].presets = self._settings['store'].preset_names
+        self._store.load()
+        self._windows['main'].presets = self._store.preset_names
         if self._windows['main'].presets:
             self._windows['main'].preset = self._windows['main'].presets[0]
         else:
