@@ -39,6 +39,7 @@ from __future__ import annotations
 
 import datetime as dt
 import os
+from pathlib import Path
 from typing import Any
 
 import flame  # pylint: disable=import-error
@@ -261,8 +262,7 @@ class FindSegmentApplyType:
         Expands the user's home directory path and constructs the full path to
         the settings XML file.
         """
-        user_folder = os.path.expanduser(PRESET_FOLDER)
-        self._settings['file'] = os.path.join(user_folder, XML)
+        self._settings['file'] = Path(PRESET_FOLDER).expanduser() / XML
 
     def _load_settings(self) -> None:
         """Load settings from XML file & create SettingsStore instance.

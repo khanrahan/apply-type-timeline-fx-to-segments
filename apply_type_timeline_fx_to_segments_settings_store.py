@@ -5,8 +5,8 @@ stored as XML.
 """
 from __future__ import annotations
 
-import os
 import xml.etree.ElementTree as Etree
+from pathlib import Path
 from typing import Any
 
 from apply_type_timeline_fx_to_segments_preset import Preset
@@ -62,7 +62,7 @@ class SettingsStore:
     PRESET_TAG_PATTERN = 'pattern'
     PRESET_TAG_FIND = 'find'
 
-    def __init__(self, file: str, title: str, version: str) -> None:
+    def __init__(self, file: Path, title: str, version: str) -> None:
         """Initialize the instance.
 
         Args:
@@ -88,7 +88,7 @@ class SettingsStore:
         After loading or creating the tree, initializes the root element and
         presets container element.
         """
-        if os.path.isfile(self.file):
+        if self.file.is_file():
             try:
                 self.tree = Etree.parse(self.file)
             except (Etree.ParseError, OSError) as error:
@@ -273,9 +273,7 @@ class SettingsStore:
                 disk full, or invalid path).
         """
         try:
-            dirpath = os.path.dirname(self.file)
-            if not os.path.exists(dirpath):
-                os.makedirs(dirpath)
+            self.file.parent.mkdir(parents=True, exist_ok=True)
             self.tree.write(self.file)
         except OSError as error:
             raise OSError(f'Failed to save settings to {self.file}: {error}') from error
