@@ -11,6 +11,7 @@ def row() -> SegmentRow:
         number=7,
         sequence='Spot_30',
         segment='Slate_A',
+        shot_name='sh010',
         record_in='00:59:50:00',
         record_out='01:00:00:00',
     )

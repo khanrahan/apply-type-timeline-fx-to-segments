@@ -51,7 +51,7 @@ from apply_type_timeline_fx_to_segments_pyflame_progress_window import (
 )
 from apply_type_timeline_fx_to_segments_segment_row import SegmentRow
 from apply_type_timeline_fx_to_segments_settings_store import SettingsStore
-from apply_type_timeline_fx_to_segments_token_store import TokenStore
+from apply_type_timeline_fx_to_segments_token_store_output import TokenStoreOutput
 from apply_type_timeline_fx_to_segments_window_main import MainWindow
 from apply_type_timeline_fx_to_segments_window_save_preset import SavePresetWindow
 
@@ -107,12 +107,16 @@ class FindSegmentApplyType:
         self._get_settings_file()
         self._load_settings()
 
+        # Project and user are the same for every segment
+        self._project_name = str(flame.project.current_project.name)
+        self._user_name = str(flame.users.current_user.name)
+
         # Data
         self._data = {
             'segments': [],
             'rows': [],  # SegmentRow per segment, same index
             'now': dt.datetime.now(),
-            'segment_tokens': {},  # dict mapping index for lazy loading and caching
+            'token_store_outputs': {},  # dict mapping index, lazy cache
             'filepaths': {},  # dict mapping index
             'filled_rows': set(),  # rows whose Filename cell is current
         }
@@ -312,22 +316,27 @@ class FindSegmentApplyType:
             SegmentRow holding the segment's table values.
         """
         sequence = self.get_parent_sequence(segment)
+        try:
+            shot_name = str(segment.shot_name.get_value() or '')
+        except TypeError:
+            shot_name = ''
         return SegmentRow(
             number=number,
             sequence=sequence.name.get_value() if sequence else '',
             segment=segment.name.get_value(),
+            shot_name=shot_name,
             record_in=segment.record_in.timecode,
             record_out=segment.record_out.timecode,
         )
 
-    def _get_token_store(self, index: int) -> TokenStore:
-        """Get TokenStore for segment at index, creating if needed.
+    def _get_token_store_output(self, index: int) -> TokenStoreOutput:
+        """Get TokenStoreOutput for segment at index, creating if needed.
 
         Args:
             index: Index of the segment in self._data['segments']
 
         Returns:
-            TokenStore object for the segment at the given index
+            TokenStoreOutput for the segment at the given index
 
         Raises:
             IndexError: If index is out of range
@@ -335,12 +344,20 @@ class FindSegmentApplyType:
         if index < 0 or index >= len(self._data['segments']):
             raise IndexError(f'Segment index {index} out of range')
 
-        if index not in self._data['segment_tokens']:
-            self._data['segment_tokens'][index] = TokenStore(
-                self._data['segments'][index],
-                epoch=self._data['now']
+        if index not in self._data['token_store_outputs']:
+            row = self._data['rows'][index]
+            self._data['token_store_outputs'][index] = TokenStoreOutput(
+                values={
+                    'project': self._project_name,
+                    'user': self._user_name,
+                    'segment name': row.segment,
+                    'shot name': row.shot_name,
+                    'name': row.sequence,
+                },
+                now=self._data['now'],
+                exclude=['version'],
             )
-        return self._data['segment_tokens'][index]
+        return self._data['token_store_outputs'][index]
 
     def _populate_token_button(self) -> dict[str, str]:
         """Get token name-value pairs for the UI token button menu.
@@ -355,7 +372,7 @@ class FindSegmentApplyType:
         """
         if not self._data['segments']:
             return {}
-        return self._get_token_store(0).name_token_pairs
+        return self._get_token_store_output(0).name_token_pairs
 
     def _generate_filepath(self, index: int) -> str:
         """Generate a filepath by replacing tokens in pattern string.
@@ -377,10 +394,8 @@ class FindSegmentApplyType:
             will not work correctly with two absolute paths, so splitting and
             unpacking is necessary.
         """
-        result = self._windows['main'].pattern
-
-        for _name, token in self._get_token_store(index).tokens.items():
-            result = result.replace(token.pattern, token.value)
+        result = self._get_token_store_output(index).resolve(
+            self._windows['main'].pattern)
 
         return os.path.join(self._windows['main'].path, *result.split(os.sep))
 

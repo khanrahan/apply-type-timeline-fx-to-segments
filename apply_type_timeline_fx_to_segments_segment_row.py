@@ -17,6 +17,7 @@ class SegmentRow:
         number: 1-based position in the list of found segments.
         sequence: Name of the containing sequence or clip.
         segment: Name of the segment.
+        shot_name: Shot name of the segment, empty if unset.
         record_in: Record in timecode.
         record_out: Record out timecode.
     """
@@ -24,6 +25,7 @@ class SegmentRow:
     number: int
     sequence: str
     segment: str
+    shot_name: str
     record_in: str
     record_out: str
 
