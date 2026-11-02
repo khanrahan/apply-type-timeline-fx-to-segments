@@ -501,15 +501,15 @@ class FindSegmentApplyType:
     def _refresh_filenames(self) -> None:
         """Refresh filenames for all visible rows.
 
-        Called when the path or pattern line edit changes. Clears cached
-        filepaths for visible rows, regenerates them, updates the table cells,
-        verifies files exist, and resizes columns to fit the new content.
+        Called when the path or pattern line edit changes. Clears all cached
+        filepaths, since every one depends on path and pattern, then
+        regenerates visible rows, verifies files exist, and resizes columns to
+        fit the new content. Hidden rows regenerate when the find filter shows
+        them.
         """
+        self._data['filepaths'].clear()
         for row in range(self._windows['main'].segments_table.rowCount()):
             if not self._windows['main'].segments_table.isRowHidden(row):
-                # Clear cache for this row since path/pattern changed
-                if row in self._data['filepaths']:
-                    del self._data['filepaths'][row]
                 self._windows['main'].segments_table.add_item(
                     row, 'Filename', self._get_filepath(row)
                 )
