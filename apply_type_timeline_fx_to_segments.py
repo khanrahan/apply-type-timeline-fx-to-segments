@@ -523,21 +523,27 @@ class FindSegmentApplyType:
         effect, and loads the setup file. Handles encoding requirements and
         error cases. Prints success/error messages to the console.
 
-        The segment is left untouched if the setup file does not exist. If the
-        setup fails to load, the new empty Type effect is removed again.
+        The segment is left untouched if the setup file does not exist or its
+        path contains non-ASCII characters. If the setup fails to load, the new
+        empty Type effect is removed again.
 
         Args:
             segment: Flame PySegment object to apply the effect to.
             type_setup: Filepath string to the Type TimelineFX setup file.
 
         Note:
-            The setup file must be encoded as ASCII (not UTF-8) for the
+            The setup filepath must be encoded as ASCII (not UTF-8) for the
             load_setup method.
         """
         self._message(f'Loading {type_setup}')
 
         if not os.path.isfile(type_setup):
             self._message('File does not exist! Segment left unchanged.')
+            return
+        if not type_setup.isascii():
+            self._message(
+                'Path contains non-ASCII characters! Segment left unchanged.'
+            )
             return
 
         for effect in segment.effects:
@@ -548,7 +554,7 @@ class FindSegmentApplyType:
 
         try:
             # load_setup will not take utf-8, only ascii
-            segment_type_fx.load_setup(type_setup.encode('ascii', 'ignore'))
+            segment_type_fx.load_setup(type_setup.encode('ascii'))
         except RuntimeError:
             flame.delete(segment_type_fx)
             self._message('Error loading setup! Empty Type effect removed.')
