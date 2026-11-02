@@ -280,7 +280,6 @@ class FindSegmentApplyType:
         selection.  Filters out hidden segments (which can cause crashes) and
         gap segments (which clutter the table). Stores valid segments in
         self._data['segments'] and prints the count found.
-        vely
         """
         self._message('Scanning for segments...')
 
