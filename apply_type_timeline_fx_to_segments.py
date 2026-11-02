@@ -380,8 +380,8 @@ class FindSegmentApplyType:
         """Populate the segments table with data and generated filepaths.
 
         Adds rows to the table with segment number, sequence name, segment
-        name, record in/out timecodes, and lazy load of filepath. Verifies
-        filepaths exist and resizes columns to fit content.
+        name and record in/out timecodes, then applies the find filter and
+        lazy loads the filepaths of visible rows.
         """
         for index, segment in enumerate(self._data['segments']):
             # Segment #
@@ -401,26 +401,8 @@ class FindSegmentApplyType:
                     index, 'Record In', segment.record_in.timecode)
             self._windows['main'].segments_table.add_item(
                     index, 'Record Out', segment.record_out.timecode)
-            # Filepath (Lazy Load)
-            condition_one = not self._windows['main'].find
-            condition_two = (
-                self._windows['main'].find_btn_enabled and
-                self._windows['main'].find in
-                self._windows['main'].segments_table.get_item(index, 'Segment').text()
-            )
-            if condition_one or condition_two:
-                # Generate filepath on demand if not already generated
-                self._windows['main'].segments_table.add_item(
-                    index, 'Filename', self._get_filepath(index)
-                )
-                self._verify_filename_column(index)
-            # Visibility
-            if condition_one or condition_two:
-                self._windows['main'].segments_table.showRow(index)
-            else:
-                self._windows['main'].segments_table.hideRow(index)
 
-        self._windows['main'].segments_table.resizeColumnsToContents()
+        self._update_rows()
 
     def _verify_filename_column(self, row: int) -> None:
         """Verify filename for a row exists, coloring missing files red.
@@ -454,66 +436,71 @@ class FindSegmentApplyType:
 
         Searches for the selected preset in the settings store and updates the
         path, pattern, and find fields in the main window to match the preset
-        values.  Toggle the find UI state, filter segments if necessary, and
-        finally refresh the filenames.
+        values.  Toggle the find UI state, then refresh the filenames once.
+
+        The window's signals are blocked while the fields are set, so the
+        table is not rebuilt for each field that changes.
         """
-        if self._windows['main'].preset:  # empty str if all presets were deleted
-            preset = self._settings['store'].presets.get(self._windows['main'].preset)
-            if preset:
-                self._windows['main'].path = preset.path
-                self._windows['main'].pattern = preset.pattern
-                self._windows['main'].find = preset.find
-            self._find_toggle()
-            self._find_update()
-            self._refresh_filenames()
+        main = self._windows['main']
+        if not main.preset:  # empty str if all presets were deleted
+            return
+        preset = self._settings['store'].presets.get(main.preset)
+        if preset:
+            main.blockSignals(True)
+            try:
+                main.path = preset.path
+                main.pattern = preset.pattern
+                main.find = preset.find
+            finally:
+                main.blockSignals(False)
+        self._find_toggle()
+        self._refresh_filenames()
+
+    def _row_visible(self, row: int) -> bool:
+        """Return True if the row passes the find filter.
+
+        All rows pass while the find button is disabled. Otherwise a row passes
+        if the find text appears in its segment name.
+        """
+        main = self._windows['main']
+        return (
+            not main.find_btn_enabled
+            or main.find in main.segments_table.get_item(row, 'Segment').text()
+        )
+
+    def _update_rows(self) -> None:
+        """Show or hide each row by the find filter and fill in its filename.
+
+        Filenames come from the cache, so only visible rows not built since the
+        last path or pattern change are generated. Verifies visible filepaths
+        exist and resizes columns to fit content.
+        """
+        table = self._windows['main'].segments_table
+        for row in range(table.rowCount()):
+            if not self._row_visible(row):
+                table.hideRow(row)
+                continue
+            table.showRow(row)
+            table.add_item(row, 'Filename', self._get_filepath(row))
+            self._verify_filename_column(row)
+        table.resizeColumnsToContents()
 
     def _find_update(self) -> None:
         """Handle find text changes and update table filtering.
 
-        If find filtering is disabled, shows all rows and regenerates
-        filepaths.  If enabled, shows only rows where the find text appears in
-        the segment name (column 2), hiding all others. Regenerates filepaths
-        for visible rows and verifies they exist. This provides real-time
-        filtering as the user types in the find field.
+        Provides real-time filtering as the user types in the find field.
         """
-        for row in range(self._windows['main'].segments_table.rowCount()):
-            if not self._windows['main'].find_btn_enabled:
-                self._windows['main'].segments_table.showRow(row)
-                self._windows['main'].segments_table.add_item(
-                    row, 'Filename', self._get_filepath(row)
-                )
-                self._verify_filename_column(row)
-                continue
-            if (
-                self._windows['main'].find_btn_enabled and
-                self._windows['main'].find in
-                self._windows['main'].segments_table.get_item(row, 'Segment').text()
-            ):
-                self._windows['main'].segments_table.showRow(row)
-                self._windows['main'].segments_table.add_item(
-                    row, 'Filename', self._get_filepath(row)
-                )
-                self._verify_filename_column(row)
-            else:
-                self._windows['main'].segments_table.hideRow(row)
+        self._update_rows()
 
     def _refresh_filenames(self) -> None:
-        """Refresh filenames for all visible rows.
+        """Refresh filenames after the path or pattern changes.
 
-        Called when the path or pattern line edit changes. Clears all cached
-        filepaths, since every one depends on path and pattern, then
-        regenerates visible rows, verifies files exist, and resizes columns to
-        fit the new content. Hidden rows regenerate when the find filter shows
-        them.
+        Clears all cached filepaths, since every one depends on path and
+        pattern, then updates the rows. Hidden rows regenerate when the find
+        filter shows them.
         """
         self._data['filepaths'].clear()
-        for row in range(self._windows['main'].segments_table.rowCount()):
-            if not self._windows['main'].segments_table.isRowHidden(row):
-                self._windows['main'].segments_table.add_item(
-                    row, 'Filename', self._get_filepath(row)
-                )
-                self._verify_filename_column(row)
-        self._windows['main'].segments_table.resizeColumnsToContents()
+        self._update_rows()
 
     def apply_type_fx_to_segment(self, segment: object, type_setup: str) -> bool:
         """Apply Type TimelineFX effect to segment and load setup file.
@@ -615,15 +602,11 @@ class FindSegmentApplyType:
         """Find button press.
 
         Enables or disables the find line edit based on the button's enabled
-        state, then triggers a find update to refresh the table display with
-        the current filter state, then refreshes filenames.
+        state, then updates the rows for the current filter state. Path and
+        pattern are unchanged, so cached filepaths are reused.
         """
-        if self._windows['main'].find_btn_enabled:
-            self._windows['main'].find_enabled = True
-        else:
-            self._windows['main'].find_enabled = False
-        self._find_update()
-        self._refresh_filenames()
+        self._windows['main'].find_enabled = self._windows['main'].find_btn_enabled
+        self._update_rows()
 
     def _preset_save_button(self) -> None:
         """Preset Save button press.
