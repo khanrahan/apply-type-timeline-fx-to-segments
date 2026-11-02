@@ -45,6 +45,9 @@ from typing import Any
 import flame  # pylint: disable=import-error
 from PySide6 import QtCore, QtGui, QtWidgets  # pylint: disable=import-error
 
+from apply_type_timeline_fx_to_segments_preset import (
+    PresetApplyTypeTimelineFxToSegments,
+)
 from apply_type_timeline_fx_to_segments_pyflame_message_window import FlameMessageWindow
 from apply_type_timeline_fx_to_segments_pyflame_progress_window import (
     FlameProgressWindow,
@@ -61,7 +64,6 @@ VERSION = '.'.join([str(num) for num in VERSION_INFO])
 TITLE_VERSION = f'{TITLE} v{VERSION}'
 MESSAGE_PREFIX = '[PYTHON]'
 
-DEFAULT_PATTERN = 'type/flame/<name>.type_node'
 PRESET_FOLDER = '~/.config/apply-type-timelinefx-to-segments'
 XML = 'apply_type_timeline_fx_to_segments.xml'
 
@@ -105,7 +107,9 @@ class FindSegmentApplyType:
 
         # Settings
         self._settings_file = Path(PRESET_FOLDER).expanduser() / XML
-        self._store = SettingsStore(self._settings_file, TITLE, VERSION)
+        self._store = SettingsStore(
+            self._settings_file, TITLE, VERSION,
+            PresetApplyTypeTimelineFxToSegments)
         self._message(f'Settings loaded from {self._settings_file}')
 
         # Project and user are the same for every segment
@@ -137,9 +141,10 @@ class FindSegmentApplyType:
             self._store.preset_names else None
         )
         self._windows['main'].presets = self._store.preset_names
-        self._windows['main'].path = self._get_path()
-        self._windows['main'].pattern = self._get_pattern()
-        self._windows['main'].find = self._get_find()
+        preset = self._selected_preset()
+        self._windows['main'].path = preset.path
+        self._windows['main'].pattern = preset.pattern
+        self._windows['main'].find = preset.find
         self._find_toggle()
         self._windows['main'].tokens = self._populate_token_button()
 
@@ -189,33 +194,22 @@ class FindSegmentApplyType:
             child = child.parent
         return child
 
-    def _get_preset_value(self, attribute: str, default: str) -> str:
-        """Get a preset attribute value or return default.
-
-        Args:
-            attribute: Name of the preset attribute ('path', 'pattern', etc).
-            default: Default value if preset not found.
+    def _selected_preset(self) -> PresetApplyTypeTimelineFxToSegments:
+        """Return the preset selected in the main window.
 
         Returns:
-            The preset attribute value or default.
+            The selected preset, or a default preset with the project setups
+            folder as its path if none is selected or the name is not in the
+            store.
         """
-        preset_name = self._windows['main'].preset
-        if not preset_name:
-            return default
-
-        preset = self._store.presets.get(preset_name)
-        if preset:
-            return getattr(preset, attribute, default)
-        return default
-
-    def _get_find(self) -> str:
-        """Get the find string from settings or default to empty string.
-
-        Returns:
-            The find string from the selected preset in settings, or an empty
-            string if no preset is selected or found.
-        """
-        return self._get_preset_value('find', '')
+        name = self._windows['main'].preset
+        preset = self._store.presets.get(name) if name else None
+        if preset is None:
+            preset = PresetApplyTypeTimelineFxToSegments(
+                name=name or '',
+                path=flame.projects.current_project.setups_folder,
+            )
+        return preset
 
     def _get_flame_main_window(self) -> QtWidgets.QWidget | None:
         """Get the Flame main window QtWidget for use as parent window.
@@ -235,26 +229,6 @@ class FindSegmentApplyType:
                 return widget
         self._message('Could not find Flame main window!')
         return None
-
-    def _get_path(self) -> str:
-        """Get the path from settings or project setups folder.
-
-        Returns:
-            The path string from the selected preset in settings, or the
-            current project's setups folder if no preset is selected or found.
-        """
-        return self._get_preset_value(
-            'path', flame.projects.current_project.setups_folder
-        )
-
-    def _get_pattern(self) -> str:
-        """Get the pattern from settings or global DEFAULT_PATTERN.
-
-        Returns:
-            The pattern string from the selected preset in settings, or the
-            default pattern if no preset is selected or found.
-        """
-        return self._get_preset_value('pattern', DEFAULT_PATTERN)
 
     def _find_segments(self) -> None:
         """Find and collect all valid segments from selected sequences.
@@ -617,29 +591,24 @@ class FindSegmentApplyType:
         self._windows['save'].name = self._windows['main'].preset
 
         if self._windows['save'].exec() == QtWidgets.QDialog.Accepted:
-            duplicate = self._store.find_preset(
-                self._windows['save'].name
-            ) is not None
+            name = self._windows['save'].name
+            duplicate = name in self._store.preset_names
+            preset = PresetApplyTypeTimelineFxToSegments(
+                name=name,
+                path=self._windows['main'].path,
+                pattern=self._windows['main'].pattern,
+                find=self._windows['main'].find,
+            )
 
             if duplicate and FlameMessageWindow(
                     'Overwrite Existing Preset', 'confirm', 'Are you '
                     + 'sure want to permanently overwrite this preset?' + '<br/>'
                     + 'This operation cannot be undone.'):
-                self._store.overwrite_preset(
-                        name=self._windows['save'].name,
-                        path=self._windows['main'].path,
-                        pattern=self._windows['main'].pattern,
-                        find=self._windows['main'].find,
-                )
+                self._store.overwrite_preset(preset)
 
             if not duplicate:
-                self._store.add_preset(
-                        name=self._windows['save'].name,
-                        path=self._windows['main'].path,
-                        pattern=self._windows['main'].pattern,
-                        find=self._windows['main'].find,
-                )
-                self._store.sort()
+                self._store.add_preset(preset)
+                self._store.sort_presets()
 
             try:
                 self._store.save()
@@ -666,7 +635,7 @@ class FindSegmentApplyType:
                 'Are you sure you want to permanently delete this preset?<br/>'
                 'This operation cannot be undone.'
         ):
-            self._store.delete(name=self._windows['main'].preset)
+            self._store.delete_preset(name=self._windows['main'].preset)
             self._message(
                 f'{self._windows["main"].preset} preset deleted from '
                 f'{self._settings_file}'

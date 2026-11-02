@@ -1,18 +1,26 @@
 """Settings Store Module.
 
-This module provides the SettingsStore class for managing application settings
-stored as XML.
-"""
-from __future__ import annotations
+Script Version: 1.0.0
+URL: http://www.github.com/khanrahan/settings-store
+Creation Date: 10.27.26
+Update Date: 10.27.26
 
+Description:
+    This module provides the SettingsStore class for managing application
+    settings stored as XML.
+"""
+
+import re
 import xml.etree.ElementTree as Etree
 from pathlib import Path
-from typing import Any
+from typing import Generic, TypeVar
 
-from apply_type_timeline_fx_to_segments_preset import Preset
+from apply_type_timeline_fx_to_segments_settings_store_preset import Preset
+
+P = TypeVar('P', bound=Preset)
 
 
-class SettingsStore:
+class SettingsStore(Generic[P]):
     """Manages application settings stored as XML.
 
     This class provides a high-level interface for reading, writing, and
@@ -28,26 +36,29 @@ class SettingsStore:
             <script_name>Script Name
                 <version>X.X.X
                     <presets>
-                        <preset name="preset_name" path="..." pattern="..." find="...">
+                        <preset name="..." key="value" ...>
                         </preset>
                     </presets>
                 </version>
             </script_name>
         </settings>
 
-    Each preset element can have the following attributes:
-        - name: Unique identifier for the preset (required)
-        - path: File path template
-        - pattern: Filename pattern template
-        - find: Search pattern
+    Presets are loaded from the <version> element whose major version
+    matches the running script. Older major-version blocks are left in the
+    file unused. Other children of <version> (for example history) can
+    be loaded the same way as presets.
+
+    Each script passes its own Preset subclass, which the store uses to
+    build the presets it returns.
 
     Example:
-        >>> store = SettingsStore('/path/to/settings.xml', 'Script Title', '1.0.0')
-        >>> store.add_preset(name='My Preset', path='/some/path', pattern='<DD>')
+        >>> store = SettingsStore(
+        ...     Path('/path/to/settings.xml'), 'Title', '1.0.0', MyPreset)
+        >>> store.add_preset(MyPreset(name='My Preset'))
         >>> store.save()
         >>> presets = store.preset_names
-        >>> store.delete(name='My Preset')
-    """  # noqa: W505
+        >>> store.delete_preset(name='My Preset')
+    """
 
     # XML tree element names
     ELEMENT_ROOT = 'settings'
@@ -56,26 +67,28 @@ class SettingsStore:
     ELEMENT_PRESETS = 'presets'
     ELEMENT_PRESET = 'preset'
 
-    # Preset attribute names
-    PRESET_TAG_NAME = 'name'
-    PRESET_TAG_PATH = 'path'
-    PRESET_TAG_PATTERN = 'pattern'
-    PRESET_TAG_FIND = 'find'
-
-    def __init__(self, file: Path, title: str, version: str) -> None:
+    def __init__(
+        self,
+        file: Path,
+        title: str,
+        version: str,
+        preset_class: type[P],
+    ) -> None:
         """Initialize the instance.
 
         Args:
-            file: Filepath of existing or to be created XML file of settings.
+            file: Path of an existing or to-be-created XML settings file.
             title: Script title for the XML structure.
             version: Script version for the XML structure.
+            preset_class: Preset subclass used to build stored presets.
         """
         self.file = file
         self.title = title
         self.version = version
-        self.root = None
+        self.preset_class = preset_class
         self.tree = None
-        self._presets = None
+        self._version_element = None
+        self._presets_element = None
         self.load()
 
     def load(self) -> None:
@@ -85,8 +98,8 @@ class SettingsStore:
         or malformed XML), creates a new empty XML tree structure. If the file
         doesn't exist, creates a new empty XML tree structure.
 
-        After loading or creating the tree, initializes the root element and
-        presets container element.
+        After loading or creating the tree, resolves the current major
+        version element and then the presets container beneath it.
         """
         if self.file.is_file():
             try:
@@ -97,64 +110,79 @@ class SettingsStore:
         else:
             self._init_tree()
 
-        self._get_settings_root()
-        self._get_settings_presets()
+        self._load_version_element()
+        self._load_presets_element()
 
     def _init_tree(self) -> None:
-        """Create a new empty XML tree with the required structure.
-
-        See class docstring for XML structure.
-        """
+        """Create a new empty XML tree with the settings root and title."""
         settings = Etree.Element(self.ELEMENT_ROOT)
 
         name = Etree.SubElement(settings, self.ELEMENT_SCRIPT_NAME)
         name.text = self.title
-
-        version = Etree.SubElement(name, self.ELEMENT_VERSION)
-        version.text = self.version
-
-        _presets = Etree.SubElement(version, self.ELEMENT_PRESETS)
         self.tree = Etree.ElementTree(settings)
 
-    def _get_settings_root(self) -> None:
-        """Store the root element of the XML tree.
+    @staticmethod
+    def _semver_major(version: str) -> str:
+        """Return the major component of a dotted version string."""
+        return version.strip().split('.', 1)[0]
 
-        Retrieves and stores the root element ('settings') from the
-        ElementTree.
+    @staticmethod
+    def _version_key(version: str) -> tuple[int, ...]:
+        """Return a sortable key for a dotted version string.
+
+        Each dotted component contributes its leading integer, so
+        '3.10.0' sorts above '3.9.2'. Components without a leading
+        number (for example 'beta') count as 0.
         """
-        self.root = self.tree.getroot()
+        key = []
+        for part in version.strip().split('.'):
+            match = re.match(r'\d+', part)
+            key.append(int(match.group()) if match else 0)
+        return tuple(key)
 
-    def _get_presets_path(self) -> str:
-        """Get the XPath to the presets element."""
-        return (
-            f'{self.ELEMENT_SCRIPT_NAME}/'
-            f'{self.ELEMENT_VERSION}/'
-            f'{self.ELEMENT_PRESETS}'
-        )
+    def _load_version_element(self) -> None:
+        """Store the version element for the current major version.
 
-    def _get_presets_element(self) -> Etree.Element | None:
-        """Get the presets container element from the XML tree.
-
-        Returns:
-            The presets element, or None if the XML structure is invalid.
+        Finds the highest saved <version> whose major number matches
+        self.version (for example, running 3.1.0 with 3.0.0 and
+        3.2.0 saved selects 3.2.0). If none exists, appends a new
+        empty version element. The selected element's text is then set to
+        self.version so the next save records the running version.
+        Other major-version blocks are left untouched so later siblings of
+        <presets> can share this same element.
         """
-        return self.root.find(self._get_presets_path())
-
-    def _get_settings_presets(self) -> None:
-        """Store the presets container element from the XML tree.
-
-        Locates and stores the presets container element. If the element cannot
-        be found (invalid XML structure), rebuilds the entire tree structure
-        and then locates the presets element again.
-        """
-        self._presets = self._get_presets_element()
-        if self._presets is None:
-            # Rebuild tree if structure is invalid
+        script = self.tree.find(self.ELEMENT_SCRIPT_NAME)
+        if script is None:
             self._init_tree()
-            self._get_settings_root()
-            self._presets = self._get_presets_element()
+            script = self.tree.find(self.ELEMENT_SCRIPT_NAME)
 
-    def get_presets(self) -> list[Etree.Element]:
+        target = self._semver_major(self.version)
+        element = max(
+            (
+                child
+                for child in script.findall(self.ELEMENT_VERSION)
+                if self._semver_major(child.text or '') == target
+            ),
+            key=lambda child: self._version_key(child.text or ''),
+            default=None,
+        )
+        if element is None:
+            element = Etree.SubElement(script, self.ELEMENT_VERSION)
+        element.text = self.version  # Update the current version
+        self._version_element = element
+
+    def _load_presets_element(self) -> None:
+        """Store the presets container under the current version element.
+
+        Creates an empty <presets> element if the version block does
+        not already have one.
+        """
+        element = self._version_element.find(self.ELEMENT_PRESETS)
+        if element is None:
+            element = Etree.SubElement(self._version_element, self.ELEMENT_PRESETS)
+        self._presets_element = element
+
+    def _get_preset_elements(self) -> list[Etree.Element]:
         """Return a list of preset Element objects.
 
         Returns:
@@ -165,9 +193,9 @@ class SettingsStore:
             The returned elements are mutable references to the XML tree.
             Modifications to these elements will affect the underlying tree.
         """
-        return self._presets.findall(self.ELEMENT_PRESET)
+        return self._presets_element.findall(self.ELEMENT_PRESET)
 
-    def find_preset(self, name: str) -> Etree.Element | None:
+    def _find_preset(self, name: str) -> Etree.Element | None:
         """Find a preset element by name.
 
         Args:
@@ -176,34 +204,29 @@ class SettingsStore:
         Returns:
             The preset element if found, None otherwise.
         """
-        for preset in self.get_presets():
-            if preset.get(self.PRESET_TAG_NAME) == name:
+        for preset in self._get_preset_elements():
+            if preset.get('name') == name:
                 return preset
         return None
 
-    def delete(self, *ignore: Any, name: str) -> None:
+    def delete_preset(self, *, name: str) -> None:
         """Delete a preset element from the XML tree by name.
 
         Args:
-            *ignore: Additional positional arguments are not allowed.
             name: The name of the preset to delete.
 
         Raises:
-            ValueError: If additional positional arguments are provided, or if
-                a preset with the given name does not exist.
+            ValueError: If a preset with the given name does not exist.
 
         Note:
             Changes are not persisted to disk until save() is called.
         """
-        if ignore:
-            raise ValueError(
-                'SettingsStore.delete() only accepts "name" keyword argument.')
-        preset = self.find_preset(name)
+        preset = self._find_preset(name)
         if preset is None:
             raise ValueError(f'Preset "{name}" does not exist.')
-        self._presets.remove(preset)
+        self._presets_element.remove(preset)
 
-    def sort(self) -> None:
+    def sort_presets(self) -> None:
         """Alphabetically sort presets by name attribute.
 
         Sorts all preset elements in-place based on their 'name' attribute.
@@ -214,53 +237,46 @@ class SettingsStore:
             This modifies the XML tree structure directly. Changes are not
             persisted to disk until save() is called.
         """
-        self._presets[:] = sorted(
-            self._presets,
-            key=lambda preset: preset.get(self.PRESET_TAG_NAME, '')
+        self._presets_element[:] = sorted(
+            self._presets_element,
+            key=lambda preset: preset.get('name', '')
         )
 
-    def add_preset(self, **kwargs: Any) -> None:
-        """Add preset Element object to the presets Element Tree.
+    def add_preset(self, preset: P) -> None:
+        """Add a preset to the XML tree.
 
         Args:
-            **kwargs: Preset attributes. Must include 'name' at minimum.
+            preset: The preset to append.
 
         Raises:
-            ValueError: If 'name' attribute is missing or empty.
-        """
-        if self.PRESET_TAG_NAME not in kwargs or not kwargs[self.PRESET_TAG_NAME]:
-            raise ValueError(
-                f'Preset must have a non-empty "{self.PRESET_TAG_NAME}" attribute'
-            )
-        preset = Preset(**kwargs)
-        self._presets.append(preset.element)
-
-    def overwrite_preset(
-            self,
-            name: str | None = None,
-            path: str | None = None,
-            pattern: str | None = None,
-            find: str | None = None
-    ) -> None:
-        """Update attributes of an existing preset in the XML tree.
-
-        Args:
-            name: The name of the preset to update. Required to locate the
-                preset.
-            path: New path value to set (optional).
-            pattern: New pattern value to set (optional).
-            find: New find value to set (optional).
+            ValueError: If the preset name is empty.
 
         Note:
-            If a preset with the given name doesn't exist, this method
-            silently does nothing (no error is raised). Only provided
-            attributes are updated; None values are ignored.
+            Changes are not persisted to disk until save() is called.
         """
-        preset = self.find_preset(name)
-        if preset is not None:
-            preset.set(self.PRESET_TAG_PATH, path)
-            preset.set(self.PRESET_TAG_PATTERN, pattern)
-            preset.set(self.PRESET_TAG_FIND, find)
+        if not preset.name:
+            raise ValueError("Preset must have a non-empty 'name' attribute")
+        self._presets_element.append(preset.to_element())
+
+    def overwrite_preset(self, preset: P) -> None:
+        """Replace attributes of an existing preset in the XML tree.
+
+        The preset name is used to locate the existing element.
+
+        Args:
+            preset: The preset whose attributes replace the stored copy.
+
+        Raises:
+            ValueError: If a preset with the given name does not exist.
+
+        Note:
+            Changes are not persisted to disk until save() is called.
+        """
+        element = self._find_preset(preset.name)
+        if element is None:
+            raise ValueError(f'Preset "{preset.name}" does not exist.')
+        element.attrib.clear()
+        element.attrib.update(preset.to_element().attrib)
 
     def save(self) -> None:
         """Write the XML tree to the settings file.
@@ -287,25 +303,20 @@ class SettingsStore:
             presets exist.
         """
         return [
-            preset.get(self.PRESET_TAG_NAME, '')
-            for preset in self.get_presets()
-            if preset.get(self.PRESET_TAG_NAME)
+            preset.get('name', '')
+            for preset in self._get_preset_elements()
+            if preset.get('name')
         ]
 
     @property
-    def presets(self) -> dict[str, Preset]:
-        """Return a dictionary of Preset objects keyed by preset name.
+    def presets(self) -> dict[str, P]:
+        """Return a dictionary of presets keyed by preset name.
 
         Returns:
-            Dictionary mapping preset names to Preset objects. Each Preset
-            object wraps an ElementTree Element and provides convenient
-            attribute access.
+            Dictionary mapping preset names to preset_class objects.
         """
-        results = {}
-        for preset_element in self._presets:
-            preset_name = preset_element.get(self.PRESET_TAG_NAME, '')
-            if preset_name:
-                preset = Preset(name=preset_name)
-                preset.element = preset_element
-                results[preset.name] = preset
-        return results
+        return {
+            name: self.preset_class.from_element(element)
+            for element in self._get_preset_elements()
+            if (name := element.get('name'))
+        }
