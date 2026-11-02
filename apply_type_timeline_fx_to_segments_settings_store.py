@@ -3,10 +3,11 @@
 This module provides the SettingsStore class for managing application settings
 stored as XML.
 """
+from __future__ import annotations
 
 import os
 import xml.etree.ElementTree as Etree
-from typing import Any, Optional
+from typing import Any
 
 from apply_type_timeline_fx_to_segments_preset import Preset
 
@@ -131,7 +132,7 @@ class SettingsStore:
             f'{self.ELEMENT_PRESETS}'
         )
 
-    def _get_presets_element(self) -> Optional[Etree.Element]:
+    def _get_presets_element(self) -> Etree.Element | None:
         """Get the presets container element from the XML tree.
 
         Returns:
@@ -166,7 +167,7 @@ class SettingsStore:
         """
         return self._presets.findall(self.ELEMENT_PRESET)
 
-    def find_preset(self, name: str) -> Optional[Etree.Element]:
+    def find_preset(self, name: str) -> Etree.Element | None:
         """Find a preset element by name.
 
         Args:
@@ -236,10 +237,10 @@ class SettingsStore:
 
     def overwrite_preset(
             self,
-            name: Optional[str] = None,
-            path: Optional[str] = None,
-            pattern: Optional[str] = None,
-            find: Optional[str] = None
+            name: str | None = None,
+            path: str | None = None,
+            pattern: str | None = None,
+            find: str | None = None
     ) -> None:
         """Update attributes of an existing preset in the XML tree.
 

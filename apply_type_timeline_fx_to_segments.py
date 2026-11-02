@@ -35,10 +35,11 @@ To Install:
     For a specific user on Mac, copy this file to:
     /Users/<user_name>/Library/Preferences/Autodesk/flame/python/
 """
+from __future__ import annotations
 
 import datetime as dt
 import os
-from typing import Any, Optional
+from typing import Any
 
 import flame  # pylint: disable=import-error
 from PySide6 import QtCore, QtGui, QtWidgets  # pylint: disable=import-error
@@ -215,7 +216,7 @@ class FindSegmentApplyType:
         """
         return self._get_preset_value('find', '')
 
-    def _get_flame_main_window(self) -> Optional[QtWidgets.QWidget]:
+    def _get_flame_main_window(self) -> QtWidgets.QWidget | None:
         """Get the Flame main window QtWidget for use as parent window.
 
         Searches through all top-level Qt widgets to find the Flame main window

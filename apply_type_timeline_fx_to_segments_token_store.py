@@ -3,9 +3,10 @@
 This module provides the TokenStore class for managing token patterns and
 values for Flame API objects.
 """
+from __future__ import annotations
 
 import datetime as dt
-from typing import Any, Callable, Optional, Union
+from typing import Any, Callable
 
 import flame  # pylint: disable=import-error
 
@@ -32,11 +33,7 @@ class TokenStore:
         >>> store.tokens['Day'].value     # '15'
         >>> store.name_token_pairs        # {'Day': '<DD>', ...}
     """
-    flame_object: Union[
-        flame.PyClip,
-        flame.PySequence,
-        flame.PySegment,
-    ]
+    flame_object: flame.PyClip | flame.PySequence | flame.PySegment
 
     MEDIA_PANEL_OBJECTS = (
         flame.PyClip,
@@ -50,7 +47,7 @@ class TokenStore:
     def __init__(
             self,
             flame_object,
-            epoch: Optional[dt.datetime] = None
+            epoch: dt.datetime | None = None
     ) -> None:
         """Initialize the TokenStore instance.
 
@@ -186,7 +183,7 @@ class TokenStore:
             self._get_token_sequence_name() or ''
         )
 
-    def _get_token(self, getter: Callable[[], Any]) -> Optional[str]:
+    def _get_token(self, getter: Callable[[], Any]) -> str | None:
         """Safely retrieve a token value with error handling.
 
         Executes the provided callable and handles TypeError exceptions that
@@ -213,7 +210,7 @@ class TokenStore:
         except TypeError:
             return None
 
-    def _get_token_colour_space(self) -> Optional[str]:
+    def _get_token_colour_space(self) -> str | None:
         """Get the color space of the media panel object.
 
         Returns:
@@ -227,7 +224,7 @@ class TokenStore:
         """
         return self._get_token(self.flame_object.get_colour_space)
 
-    def _get_token_shot_name(self) -> Optional[str]:
+    def _get_token_shot_name(self) -> str | None:
         """Get the shot name from the segment.
 
         Returns:
@@ -240,7 +237,7 @@ class TokenStore:
         """
         return self._get_token(self.flame_object.shot_name.get_value)
 
-    def _get_token_segment_name(self) -> Optional[str]:
+    def _get_token_segment_name(self) -> str | None:
         """Get the name of the segment.
 
         Returns:
@@ -253,7 +250,7 @@ class TokenStore:
         """
         return self._get_token(self.flame_object.name.get_value)
 
-    def _get_token_sequence_name(self) -> Optional[str]:
+    def _get_token_sequence_name(self) -> str | None:
         """Get the name of the parent sequence containing the segment.
 
         Traverses up the parent hierarchy to find the containing sequence or

@@ -3,8 +3,7 @@
 This module provides the FlameProgressWindow widget class for creating
 Flame-themed progress dialog windows.
 """
-
-from typing import Optional
+from __future__ import annotations
 
 from PySide6 import QtCore, QtGui, QtWidgets  # pylint: disable=import-error
 
@@ -72,7 +71,7 @@ class FlameProgressWindow(WindowMixin, QtWidgets.QDialog):
             text: str = '',
             window_bar_color: str = 'blue',
             enable_cancel_button: bool = True,
-            parent: Optional[QtWidgets.QWidget] = None
+            parent: QtWidgets.QWidget | None = None
     ) -> None:
         """Initialize the FlameProgressWindow instance.
 
@@ -213,7 +212,7 @@ class FlameProgressWindow(WindowMixin, QtWidgets.QDialog):
                 f'{type(enable_cancel_button).__name__}')
 
     def _init_window_properties(
-            self, parent: Optional[QtWidgets.QWidget]) -> None:
+            self, parent: QtWidgets.QWidget | None) -> None:
         """Initialize window properties.
 
         Sets window attributes, flags, size, stylesheet, and parent widget.

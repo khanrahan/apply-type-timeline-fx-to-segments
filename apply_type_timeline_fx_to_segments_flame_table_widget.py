@@ -3,8 +3,7 @@
 This module provides the FlameTableWidget class for creating Flame-themed
 table widgets with enhanced functionality.
 """
-
-from typing import Optional, Union
+from __future__ import annotations
 
 from PySide6 import QtCore, QtWidgets  # pylint: disable=import-error
 
@@ -188,7 +187,7 @@ class FlameTableWidget(QtWidgets.QTableWidget):
             )
         return self._column_headers_map[column_name]
 
-    def _get_column(self, column: Union[int, str]) -> int:
+    def _get_column(self, column: int | str) -> int:
         """Resolve column identifier to column index.
 
         Converts a column name string to its index, or returns the column
@@ -208,7 +207,7 @@ class FlameTableWidget(QtWidgets.QTableWidget):
         )
 
     def add_item(
-        self, row: int, column: Union[int, str], item: str
+        self, row: int, column: int | str, item: str
     ) -> None:
         """Add row if necessary, then add item to column.
 
@@ -235,8 +234,8 @@ class FlameTableWidget(QtWidgets.QTableWidget):
         self.setItem(row, column_index, QtWidgets.QTableWidgetItem(item))
 
     def get_item(
-        self, row: int, column: Union[int, str]
-    ) -> Optional[QtWidgets.QTableWidgetItem]:
+        self, row: int, column: int | str
+    ) -> QtWidgets.QTableWidgetItem | None:
         """Get item at specified row and column.
 
         Args:

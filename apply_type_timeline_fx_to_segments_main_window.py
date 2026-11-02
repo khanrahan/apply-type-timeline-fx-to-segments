@@ -3,8 +3,7 @@
 This module provides the MainWindow widget class for the main application
 interface.
 """
-
-from typing import Optional
+from __future__ import annotations
 
 from PySide6 import QtCore, QtWidgets  # pylint: disable=import-error
 
@@ -65,7 +64,7 @@ class MainWindow(WindowMixin, QtWidgets.QWidget):
     def __init__(
             self,
             title_version: str,
-            parent_widget: Optional[QtWidgets.QWidget] = None
+            parent_widget: QtWidgets.QWidget | None = None
     ) -> None:
         """Initialize the main window instance.
 

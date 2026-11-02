@@ -3,8 +3,7 @@
 This module provides the SavePresetWindow dialog class for saving preset
 configurations with a name.
 """
-
-from typing import Optional
+from __future__ import annotations
 
 from PySide6 import QtWidgets  # pylint: disable=import-error
 
@@ -40,7 +39,7 @@ class SavePresetWindow(WindowMixin, QtWidgets.QDialog):
         ...     # Save the preset with this name
     """
 
-    def __init__(self, parent: Optional[QtWidgets.QWidget]) -> None:
+    def __init__(self, parent: QtWidgets.QWidget | None) -> None:
         """Initialize the save preset dialog window.
 
         Args:
