@@ -45,13 +45,15 @@ from typing import Any
 import flame  # pylint: disable=import-error
 from PySide6 import QtCore, QtGui, QtWidgets  # pylint: disable=import-error
 
-from apply_type_timeline_fx_to_segments_flame_message_window import FlameMessageWindow
-from apply_type_timeline_fx_to_segments_flame_progress_window import FlameProgressWindow
-from apply_type_timeline_fx_to_segments_main_window import MainWindow
-from apply_type_timeline_fx_to_segments_save_preset_window import SavePresetWindow
+from apply_type_timeline_fx_to_segments_pyflame_message_window import FlameMessageWindow
+from apply_type_timeline_fx_to_segments_pyflame_progress_window import (
+    FlameProgressWindow,
+)
 from apply_type_timeline_fx_to_segments_segment_row import SegmentRow
 from apply_type_timeline_fx_to_segments_settings_store import SettingsStore
 from apply_type_timeline_fx_to_segments_token_store import TokenStore
+from apply_type_timeline_fx_to_segments_window_main import MainWindow
+from apply_type_timeline_fx_to_segments_window_save_preset import SavePresetWindow
 
 TITLE = 'Apply Type TimelineFX to Segments'
 VERSION_INFO = (1, 1, 0)

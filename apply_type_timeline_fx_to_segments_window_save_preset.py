@@ -7,9 +7,9 @@ from __future__ import annotations
 
 from PySide6 import QtWidgets  # pylint: disable=import-error
 
-from apply_type_timeline_fx_to_segments_flame_button import FlameButton
-from apply_type_timeline_fx_to_segments_flame_label import FlameLabel
-from apply_type_timeline_fx_to_segments_flame_line_edit import FlameLineEdit
+from apply_type_timeline_fx_to_segments_pyflame_button import FlameButton
+from apply_type_timeline_fx_to_segments_pyflame_label import FlameLabel
+from apply_type_timeline_fx_to_segments_pyflame_line_edit import FlameLineEdit
 from apply_type_timeline_fx_to_segments_window_mixin import WindowMixin
 
 

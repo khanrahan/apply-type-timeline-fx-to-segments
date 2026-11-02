@@ -7,18 +7,18 @@ from __future__ import annotations
 
 from PySide6 import QtCore, QtWidgets  # pylint: disable=import-error
 
-from apply_type_timeline_fx_to_segments_flame_button import FlameButton
-from apply_type_timeline_fx_to_segments_flame_label import FlameLabel
-from apply_type_timeline_fx_to_segments_flame_line_edit import FlameLineEdit
-from apply_type_timeline_fx_to_segments_flame_line_edit_file_browse import (
+from apply_type_timeline_fx_to_segments_pyflame_button import FlameButton
+from apply_type_timeline_fx_to_segments_pyflame_label import FlameLabel
+from apply_type_timeline_fx_to_segments_pyflame_line_edit import FlameLineEdit
+from apply_type_timeline_fx_to_segments_pyflame_line_edit_file_browse import (
     FlameLineEditFileBrowse,
 )
-from apply_type_timeline_fx_to_segments_flame_push_button import FlamePushButton
-from apply_type_timeline_fx_to_segments_flame_push_button_menu import (
+from apply_type_timeline_fx_to_segments_pyflame_push_button import FlamePushButton
+from apply_type_timeline_fx_to_segments_pyflame_push_button_menu import (
     FlamePushButtonMenu,
 )
-from apply_type_timeline_fx_to_segments_flame_table_widget import FlameTableWidget
-from apply_type_timeline_fx_to_segments_flame_token_push_button import (
+from apply_type_timeline_fx_to_segments_pyflame_table_widget import FlameTableWidget
+from apply_type_timeline_fx_to_segments_pyflame_token_push_button import (
     FlameTokenPushButton,
 )
 from apply_type_timeline_fx_to_segments_window_mixin import WindowMixin

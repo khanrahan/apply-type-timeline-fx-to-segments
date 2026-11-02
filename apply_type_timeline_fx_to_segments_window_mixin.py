@@ -6,7 +6,7 @@ primary screen.
 
 from PySide6 import QtCore, QtGui  # pylint: disable=import-error
 
-from apply_type_timeline_fx_to_segments_flame_colors import FlameColors
+from apply_type_timeline_fx_to_segments_pyflame_colors import FlameColors
 
 
 class WindowMixin:

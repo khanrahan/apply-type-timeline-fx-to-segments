@@ -9,7 +9,7 @@ from functools import partial
 from PySide6 import QtCore, QtWidgets  # pylint: disable=import-error
 
 from apply_type_timeline_fx_to_segments_button_mixin import ButtonMixin
-from apply_type_timeline_fx_to_segments_flame_colors import FlameColors
+from apply_type_timeline_fx_to_segments_pyflame_colors import FlameColors
 
 
 class FlameTokenPushButton(ButtonMixin, QtWidgets.QPushButton):
