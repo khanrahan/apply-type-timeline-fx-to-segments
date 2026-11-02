@@ -1,0 +1,80 @@
+# Apply Type TimelineFX to Segments
+
+Autodesk Flame 2026+ plugin (Python 3.11, PySide6). It finds segments in the
+selected sequences, builds a Type setup filepath for each from a token
+pattern, and applies Type TimelineFX with that setup. It follows the
+continue-folder layout (see `../continue-folder/` and the
+`flame-script-refactor` skill).
+
+## Running things
+
+- Tests: `.venv/bin/python -m pytest -q` (`python` is not on PATH).
+- Lint: `ruff check .` (ruff is installed globally, not in `.venv`).
+- `flame` and the bundled PySide6 only import inside Flame, so
+  `apply_type_timeline_fx_to_segments.py` and the window/widget modules
+  cannot be imported or run here. Tests cover only the Flame-free modules;
+  say so when a change touches anything they don't import.
+
+## Layout
+
+All modules sit flat in the repo root, prefixed
+`apply_type_timeline_fx_to_segments_`, because Flame loads every `.py` file
+from one folder.
+
+- `apply_type_timeline_fx_to_segments.py`: entry point and controller
+  (`ApplyTypeTimelineFxToSegments`), the Flame menu hooks, and `TITLE` /
+  `VERSION_INFO` constants.
+- Model, no Qt or Flame: `_preset`, `_segment_row`, plus the settings and
+  token stores below. All are tested.
+- Token store: `_token`, `_token_store_input`, `_token_store_output` are
+  copies of the token-store library (`../token-store/`), with only their
+  imports renamed. Their tests are copied from it too. Fix them there first,
+  then copy across.
+- Settings store: `_settings_store`, `_settings_store_preset` are copies of
+  the settings-store library (`../settings-store/`), with only their imports
+  renamed. Fix them there first, then copy across.
+- Windows: `_window_main`, `_window_save_preset`. They emit Qt signals; the
+  controller connects them and pushes data in through properties.
+- Widgets: `_pyflame_*` (`PyFlameButton`, `PyFlameTableWidget`, …) plus
+  `_button_mixin` and `_window_mixin` are copies of the pyflame-lib-knhn
+  library (`../pyflame-lib-knhn/`), with only their imports renamed
+  (`pyflame_button_mixin` → `_button_mixin`, `pyflame_window_mixin` →
+  `_window_mixin`). Fix them there first, then copy across.
+- Library copies come from each library's `master` branch. To check one,
+  apply the same import renames to the library file and `diff` it against
+  the copy; only an empty diff means it is current.
+
+## Conventions
+
+- Module and class names use the same word order: `<script>_<group>_<thing>`
+  → `<Group><Thing>` (`window_main` → `WindowMain`, `token_store_output` →
+  `TokenStoreOutput`). Attributes follow suit.
+- Style is set in `pyproject.toml`: single quotes, Google docstrings, code
+  lines ≤ 88, docstring lines ≤ 79.
+- Rename files with `git mv`, never a plain move.
+
+## Leave as is
+
+- The `apply_type_timeline_fx_to_segments.py` module docstring is a fixed
+  Flame script header and carries `# noqa: D205, D212, D415`. Don't
+  reformat it.
+- The version appears in that header, in `VERSION_INFO` and in
+  `pyproject.toml`. Bump all three together, along with `Update Date`.
+  `tests/test_version.py` checks they match.
+- `ApplyTypeTimelineFxToSegments._windows` stays a dict keyed `'parent'`,
+  `'main'`, `'save'`, `'progress'`.
+- Token patterns, including `<name>` for the sequence name, are what saved
+  presets contain. Don't rename them.
+
+## Settings
+
+Presets live in
+`~/.config/apply-type-timelinefx-to-segments/apply_type_timeline_fx_to_segments.xml`
+under `<script_name>/<version>/<presets>`. `SettingsStore` loads the highest
+saved `<version>` with the running major version; presets from other major
+versions are not loaded and stay in the file untouched.
+
+`PresetApplyTypeTimelineFxToSegments` (in `_preset`) subclasses the
+library's `Preset` with `path`, `pattern` and `find` fields. An empty saved
+`path` stays empty; the controller uses the project setups folder only when
+no preset is selected.
