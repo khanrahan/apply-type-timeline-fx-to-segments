@@ -108,6 +108,7 @@ class FindSegmentApplyType:
             'now': dt.datetime.now(),
             'segment_tokens': {},  # dict mapping index for lazy loading and caching
             'filepaths': {},  # dict mapping index
+            'filled_rows': set(),  # rows whose Filename cell is current
         }
         self._find_segments()
 
@@ -471,9 +472,10 @@ class FindSegmentApplyType:
     def _update_rows(self) -> None:
         """Show or hide each row by the find filter and fill in its filename.
 
-        Filenames come from the cache, so only visible rows not built since the
-        last path or pattern change are generated. Verifies visible filepaths
-        exist and resizes columns to fit content.
+        Only visible rows whose Filename cell is out of date since the last
+        path or pattern change are filled and verified, so typing in the find
+        field does not rebuild cells or recheck files. Resizes columns to fit
+        content.
         """
         table = self._windows['main'].segments_table
         for row in range(table.rowCount()):
@@ -481,8 +483,10 @@ class FindSegmentApplyType:
                 table.hideRow(row)
                 continue
             table.showRow(row)
-            table.add_item(row, 'Filename', self._get_filepath(row))
-            self._verify_filename_column(row)
+            if row not in self._data['filled_rows']:
+                table.add_item(row, 'Filename', self._get_filepath(row))
+                self._verify_filename_column(row)
+                self._data['filled_rows'].add(row)
         table.resizeColumnsToContents()
 
     def _find_update(self) -> None:
@@ -495,11 +499,12 @@ class FindSegmentApplyType:
     def _refresh_filenames(self) -> None:
         """Refresh filenames after the path or pattern changes.
 
-        Clears all cached filepaths, since every one depends on path and
-        pattern, then updates the rows. Hidden rows regenerate when the find
-        filter shows them.
+        Clears all cached filepaths and filled rows, since every one depends on
+        path and pattern, then updates the rows. Hidden rows regenerate when
+        the find filter shows them.
         """
         self._data['filepaths'].clear()
+        self._data['filled_rows'].clear()
         self._update_rows()
 
     def apply_type_fx_to_segment(self, segment: object, type_setup: str) -> bool:
