@@ -405,20 +405,17 @@ class FindSegmentApplyType:
 
         self._update_rows()
 
-    def _verify_filename_column(self, row: int) -> None:
-        """Verify filename for a row exists, coloring missing files red.
+    def _set_filename(self, row: int) -> None:
+        """Fill the row's Filename cell, coloring missing files red.
 
         Args:
-            row: Row index (0-based) to check in the segments table.
-
-        Checks if the filepath in column 5 (Filename column) for the specified
-        row exists. If the file doesn't exist, sets the cell text color to red
-        (RGB 190, 34, 34) to indicate an error.
+            row: Row index (0-based) in the segments table.
         """
-        if not os.path.isfile(
-                self._windows['main'].segments_table.get_item(row, 'Filename').text()
-        ):
-            self._windows['main'].segments_table.get_item(row, 'Filename').setData(
+        table = self._windows['main'].segments_table
+        filepath = self._get_filepath(row)
+        table.add_item(row, 'Filename', filepath)
+        if not os.path.isfile(filepath):
+            table.get_item(row, 'Filename').setData(
                     QtCore.Qt.ForegroundRole, QtGui.QColor(190, 34, 34))
 
     def _find_toggle(self) -> None:
@@ -484,8 +481,7 @@ class FindSegmentApplyType:
                 continue
             table.showRow(row)
             if row not in self._data['filled_rows']:
-                table.add_item(row, 'Filename', self._get_filepath(row))
-                self._verify_filename_column(row)
+                self._set_filename(row)
                 self._data['filled_rows'].add(row)
         table.resizeColumnsToContents()
 
