@@ -524,6 +524,9 @@ class FindSegmentApplyType:
         effect, and loads the setup file. Handles encoding requirements and
         error cases. Prints success/error messages to the console.
 
+        The segment is left untouched if the setup file does not exist. If the
+        setup fails to load, the new empty Type effect is removed again.
+
         Args:
             segment: Flame PySegment object to apply the effect to.
             type_setup: Filepath string to the Type TimelineFX setup file.
@@ -532,24 +535,26 @@ class FindSegmentApplyType:
             The setup file must be encoded as ASCII (not UTF-8) for the
             load_setup method.
         """
+        self._message(f'Loading {type_setup}')
+
+        if not os.path.isfile(type_setup):
+            self._message('File does not exist! Segment left unchanged.')
+            return
+
         for effect in segment.effects:
             if effect.type == 'Type':
                 flame.delete(effect)
 
         segment_type_fx = segment.create_effect('Type')
 
-        self._message(f'Loading {type_setup}')
-
-        if os.path.isfile(type_setup):
-            try:
-                # load_setup will not take utf-8, only ascii
-                segment_type_fx.load_setup(type_setup.encode('ascii', 'ignore'))
-            except RuntimeError:
-                self._message('Error loading setup!')
-            else:
-                self._message('Successfully loaded!')
+        try:
+            # load_setup will not take utf-8, only ascii
+            segment_type_fx.load_setup(type_setup.encode('ascii', 'ignore'))
+        except RuntimeError:
+            flame.delete(segment_type_fx)
+            self._message('Error loading setup! Empty Type effect removed.')
         else:
-            self._message('File does not exist!')
+            self._message('Successfully loaded!')
 
     def _process_segments(self) -> None:
         """Process all selected segments.
