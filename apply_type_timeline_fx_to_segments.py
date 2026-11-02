@@ -38,7 +38,6 @@ To Install:
 
 import datetime as dt
 import os
-import re
 from typing import Any, Optional
 
 import flame  # pylint: disable=import-error
@@ -361,7 +360,7 @@ class FindSegmentApplyType:
         result = self._windows['main'].pattern
 
         for _name, token in self._get_token_store(index).tokens.items():
-            result = re.sub(token.pattern, token.value, result)
+            result = result.replace(token.pattern, token.value)
 
         return os.path.join(self._windows['main'].path, *result.split(os.sep))
 
