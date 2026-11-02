@@ -1,16 +1,26 @@
-"""Flame Table Widget Module.
+"""PyFlame Table Widget Module.
 
-This module provides the FlameTableWidget class for creating Flame-themed
-table widgets with enhanced functionality.
+Script Version: 1.1.0
+URL: http://www.github.com/khanrahan/
+Creation Date: 11.02.26
+Update Date: 11.02.26
+
+Description:
+    This module provides the PyFlameTableWidget widget class for creating
+    Flame-themed table widgets with enhanced functionality.
+
+Credits:
+    All the credit goes to Mike Vaglienty and his incredible PyFlame Library
+    that he has very generously shared with us. You can find more information
+    about the library and its usage at http://logik-portal.com/#pyflame/
 """
-from __future__ import annotations
 
-from PySide6 import QtCore, QtWidgets  # pylint: disable=import-error
+from PySide6 import QtCore, QtWidgets
 
-from apply_type_timeline_fx_to_segments_pyflame_colors import FlameColors
+from apply_type_timeline_fx_to_segments_pyflame_colors import PyFlameColors
 
 
-class FlameTableWidget(QtWidgets.QTableWidget):
+class PyFlameTableWidget(QtWidgets.QTableWidget):
     """Custom Qt Widget Flame Table Widget.
 
     A custom table widget with Flame-style theming and enhanced functionality
@@ -29,7 +39,7 @@ class FlameTableWidget(QtWidgets.QTableWidget):
 
     Usage:
         Basic initialization:
-            >>> table = FlameTableWidget(['Name', 'Age', 'City'])
+            >>> table = PyFlameTableWidget(['Name', 'Age', 'City'])
             >>> table.add_item(0, 'Name', 'John')
             >>> table.add_item(0, 'Age', '30')
             >>> table.add_item(0, 'City', 'New York')
@@ -54,7 +64,7 @@ class FlameTableWidget(QtWidgets.QTableWidget):
     """
 
     def __init__(self, column_headers: list[str]) -> None:
-        """Initialize the FlameTableWidget instance.
+        """Initialize the PyFlameTableWidget instance.
 
         Sets up the table widget with the specified column headers, validates
         the input, initializes table properties, applies Flame-themed styling,
@@ -68,7 +78,7 @@ class FlameTableWidget(QtWidgets.QTableWidget):
 
         Raises:
             ValueError: If column_headers is empty, contains duplicates, or
-                contains non-empty strings.
+                contains empty strings.
 
         Attributes:
             _column_headers (list[str]): List of column header names in order.
@@ -105,7 +115,7 @@ class FlameTableWidget(QtWidgets.QTableWidget):
 
         Raises:
             ValueError: If column_headers is empty, contains duplicates, or
-                contains non-empty strings.
+                contains empty strings.
         """
         if not column_headers:
             raise ValueError('column_headers cannot be empty')
@@ -131,17 +141,17 @@ class FlameTableWidget(QtWidgets.QTableWidget):
         """Initialize all stylesheets for the table widget."""
         self.setStyleSheet(f"""
             QTableWidget {{
-                background-color: {FlameColors.BG_DARKEST};
-                alternate-background-color: {FlameColors.BG_DARKER};
-                color: {FlameColors.TEXT_BRIGHT};
+                background-color: {PyFlameColors.BG_DARKEST};
+                alternate-background-color: {PyFlameColors.BG_DARKER};
+                color: {PyFlameColors.TEXT_BRIGHT};
                 font: 14px 'Discreet';
-                gridline-color: {FlameColors.BG_DARKEST}}}
+                gridline-color: {PyFlameColors.BG_DARKEST}}}
             QTableWidget::item {{
                 border: 0px 10px 0px 0px;
                 padding: 0px 15px 0px 5px}}
             QTableWidget::item:selected {{
-                color: {FlameColors.TEXT_SELECTED};
-                background-color: {FlameColors.BG_MEDIUM}}}
+                color: {PyFlameColors.TEXT_SELECTED};
+                background-color: {PyFlameColors.BG_MEDIUM}}}
             QHeaderView::section {{
                 color: black;
                 font: 14px 'Discreet'}}""")
@@ -156,8 +166,8 @@ class FlameTableWidget(QtWidgets.QTableWidget):
         self._header_horiz.setStyleSheet(f"""
             ::section {{
                 border: 0px;
-                color: {FlameColors.TEXT_TABLE_HEADER};
-                background-color: {FlameColors.BG_TABLE_HEADER};
+                color: {PyFlameColors.TEXT_TABLE_HEADER};
+                background-color: {PyFlameColors.BG_TABLE_HEADER};
                 padding: 3px 3px 0px 8px}}""")
 
         self._header_vert = self.verticalHeader()
@@ -269,6 +279,14 @@ class FlameTableWidget(QtWidgets.QTableWidget):
             )
             for col in range(self.columnCount())
         }
+
+    def selected_row_indices(self) -> list[int]:
+        """Get the indices of the selected rows.
+
+        Returns:
+            Sorted list of unique row indices (0-based) for the selected rows.
+        """
+        return sorted({index.row() for index in self.selectionModel().selectedRows()})
 
     def get_selected_rows(self) -> list[dict[str, str]]:
         """Get data from selected visible rows as dictionaries.

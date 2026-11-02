@@ -1,18 +1,29 @@
-"""Flame Line Edit File Browse Widget Module.
+"""PyFlame Line Edit File Browse Widget Module.
 
-This module provides the FlameLineEditFileBrowse widget class for creating
-Flame-themed line edit widgets with file browser functionality.
+Script Version: 1.1.0
+URL: http://www.github.com/khanrahan/
+Creation Date: 11.02.26
+Update Date: 11.02.26
+
+Description:
+    This module provides the PyFlameLineEditFileBrowse widget class for
+    creating Flame-themed line edit widgets with file browser functionality.
+
+Credits:
+    All the credit goes to Mike Vaglienty and his incredible PyFlame Library
+    that he has very generously shared with us. You can find more information
+    about the library and its usage at http://logik-portal.com/#pyflame/
 """
 
 import os
 
-import flame  # pylint: disable=import-error
-from PySide6 import QtCore, QtGui, QtWidgets  # pylint: disable=import-error
+import flame
+from PySide6 import QtCore, QtGui, QtWidgets
 
-from apply_type_timeline_fx_to_segments_pyflame_colors import FlameColors
+from apply_type_timeline_fx_to_segments_pyflame_colors import PyFlameColors
 
 
-class FlameLineEditFileBrowse(QtWidgets.QLineEdit):
+class PyFlameLineEditFileBrowse(QtWidgets.QLineEdit):
     """Custom Flame Clickable Line Edit Widget with File Browser.
 
     A custom line edit widget with Flame-style theming that displays a file
@@ -23,37 +34,37 @@ class FlameLineEditFileBrowse(QtWidgets.QLineEdit):
 
     Examples:
         Basic usage with file filter:
-            >>> line_edit = FlameLineEditFileBrowse('Python (*.py)')
+            >>> line_edit = PyFlameLineEditFileBrowse('Python (*.py)')
 
         With initial file path:
-            >>> line_edit = FlameLineEditFileBrowse(
+            >>> line_edit = PyFlameLineEditFileBrowse(
             ...     'Python (*.py)', file_path='/opt/Autodesk')
 
         Directory browser:
-            >>> line_edit = FlameLineEditFileBrowse('dir')
+            >>> line_edit = PyFlameLineEditFileBrowse('dir')
 
         All files filter:
-            >>> line_edit = FlameLineEditFileBrowse('All Files (*)')
+            >>> line_edit = PyFlameLineEditFileBrowse('All Files (*)')
     """
 
     # Stylesheet constants
     _NORMAL_STYLESHEET = f"""
         QLineEdit {{
-            color: {FlameColors.TEXT_ALTERNATE};
-            background-color: {FlameColors.BG_LINEEDIT};
+            color: {PyFlameColors.TEXT_ALTERNATE};
+            background-color: {PyFlameColors.BG_LINEEDIT};
             font: 14px 'Discreet'}}
         QLineEdit:disabled {{
-            color: {FlameColors.TEXT_SECONDARY};
-            background-color: {FlameColors.BG_DISABLED}}}"""
+            color: {PyFlameColors.TEXT_SECONDARY};
+            background-color: {PyFlameColors.BG_DISABLED}}}"""
 
     _PRESSED_STYLESHEET = f"""
         QLineEdit {{
-            color: {FlameColors.TEXT_PRESSED};
-            background-color: {FlameColors.BG_LINEEDIT_PRESSED};
+            color: {PyFlameColors.TEXT_PRESSED};
+            background-color: {PyFlameColors.BG_LINEEDIT_PRESSED};
             font: 14px 'Discreet'}}
         QLineEdit:disabled {{
-            color: {FlameColors.TEXT_SECONDARY};
-            background-color: {FlameColors.BG_DISABLED}}}"""
+            color: {PyFlameColors.TEXT_SECONDARY};
+            background-color: {PyFlameColors.BG_DISABLED}}}"""
 
     # Type hints for instance attributes
     filter_type: str
@@ -65,7 +76,7 @@ class FlameLineEditFileBrowse(QtWidgets.QLineEdit):
             filter_type: str,
             file_path: str = '',
     ) -> None:
-        """Initialize the FlameLineEditFileBrowse instance.
+        """Initialize the PyFlameLineEditFileBrowse instance.
 
         Validates all parameters, stores instance variables, and initializes
         the widget properties with Flame-themed styling. The widget is
@@ -136,7 +147,7 @@ class FlameLineEditFileBrowse(QtWidgets.QLineEdit):
             raise TypeError(
                 f'file_path must be a string, got {type(file_path).__name__}')
 
-    def mousePressEvent(self, event: QtGui.QMouseEvent) -> None:  # noqa: N802 pylint: disable=invalid-name
+    def mousePressEvent(self, event: QtGui.QMouseEvent) -> None:
         """Handle mouse press event on QLineEdit.
 
         Visually change the widget when the user clicks on it, before the
@@ -168,7 +179,7 @@ class FlameLineEditFileBrowse(QtWidgets.QLineEdit):
         file_browser = self._create_file_dialog()
         self._configure_file_dialog(file_browser)
 
-        if file_browser.exec_():
+        if file_browser.exec():
             selected_files = file_browser.selectedFiles()
             if selected_files:
                 self.setText(selected_files[0])

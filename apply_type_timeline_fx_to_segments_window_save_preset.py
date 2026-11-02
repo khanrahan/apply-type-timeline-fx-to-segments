@@ -7,9 +7,9 @@ from __future__ import annotations
 
 from PySide6 import QtWidgets  # pylint: disable=import-error
 
-from apply_type_timeline_fx_to_segments_pyflame_button import FlameButton
-from apply_type_timeline_fx_to_segments_pyflame_label import FlameLabel
-from apply_type_timeline_fx_to_segments_pyflame_line_edit import FlameLineEdit
+from apply_type_timeline_fx_to_segments_pyflame_button import PyFlameButton
+from apply_type_timeline_fx_to_segments_pyflame_label import PyFlameLabel
+from apply_type_timeline_fx_to_segments_pyflame_line_edit import PyFlameLineEdit
 from apply_type_timeline_fx_to_segments_window_mixin import WindowMixin
 
 
@@ -61,18 +61,18 @@ class SavePresetWindow(WindowMixin, QtWidgets.QDialog):
     def _init_widgets(self) -> None:
         """Initialize all widgets used in the window."""
         # Labels
-        self._labels['preset_name'] = FlameLabel('Preset Name', 'normal')
+        self._labels['preset_name'] = PyFlameLabel('Preset Name', 'normal')
 
         # Line Edits
-        self._line_edits['preset_name'] = FlameLineEdit('')
+        self._line_edits['preset_name'] = PyFlameLineEdit('')
 
         # Buttons
-        self._buttons['save'] = FlameButton(
+        self._buttons['save'] = PyFlameButton(
             'Save', self.accept, button_color='blue', button_width=110)
-        self._buttons['cancel'] = FlameButton(
+        self._buttons['cancel'] = PyFlameButton(
             'Cancel', self.reject, button_width=110)
 
-    def _init_layouts(self):
+    def _init_layouts(self) -> None:
         """Initialize all layouts used in the window."""
         self._layouts['grid'] = QtWidgets.QGridLayout()
         self._layouts['grid'].setVerticalSpacing(10)

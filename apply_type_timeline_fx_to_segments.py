@@ -48,9 +48,11 @@ from PySide6 import QtCore, QtGui, QtWidgets  # pylint: disable=import-error
 from apply_type_timeline_fx_to_segments_preset import (
     PresetApplyTypeTimelineFxToSegments,
 )
-from apply_type_timeline_fx_to_segments_pyflame_message_window import FlameMessageWindow
+from apply_type_timeline_fx_to_segments_pyflame_message_window import (
+    PyFlameMessageWindow,
+)
 from apply_type_timeline_fx_to_segments_pyflame_progress_window import (
-    FlameProgressWindow,
+    PyFlameProgressWindow,
 )
 from apply_type_timeline_fx_to_segments_segment_row import SegmentRow
 from apply_type_timeline_fx_to_segments_settings_store import SettingsStore
@@ -527,6 +529,14 @@ class FindSegmentApplyType:
         self._message('Successfully loaded!')
         return True
 
+    def _selected_indices(self) -> list[int]:
+        """Return indices of the selected rows that are not hidden."""
+        table = self._windows['main'].segments_table
+        return [
+            index for index in table.selected_row_indices()
+            if not table.isRowHidden(index)
+        ]
+
     def _process_segments(self) -> None:
         """Process all selected segments.
 
@@ -536,25 +546,28 @@ class FindSegmentApplyType:
         handles cancellation.  Prints completion or cancellation message, and
         shows an error window if any segments were skipped.
         """
-        row_data = self._windows['main'].segments_table.get_selected_rows()
-        self._windows['progress'] = FlameProgressWindow('Progress', len(row_data))
+        table = self._windows['main'].segments_table
+        indices = self._selected_indices()
+        self._windows['progress'] = PyFlameProgressWindow(
+            'Progress', len(indices)
+        )
         processed = 0
         skipped = 0
 
-        for index, selected in enumerate(row_data):
+        for count, index in enumerate(indices):
             if self._windows['progress'].cancelled:
                 break
-            row = self._rows[int(selected['Segment #']) - 1]
+            row = self._rows[index]
             self._message(f'Proceeding with {row.describe()}')
             self._windows['progress'].set_text(
                 f'Apply Type TimelineFX to {row.describe()}')
             loaded = self.apply_type_fx_to_segment(
-                self._segments[row.index], selected['Filename']
+                self._segments[index], table.get_item(index, 'Filename').text()
             )
             processed += 1
             if not loaded:
                 skipped += 1
-            self._windows['progress'].set_progress_value(index + 1)
+            self._windows['progress'].set_progress_value(count + 1)
 
         self._windows['progress'].close()
 
@@ -565,10 +578,11 @@ class FindSegmentApplyType:
 
         if skipped:
             self._message(f'{skipped} of {processed} segments skipped')
-            FlameMessageWindow(
-                'Segments Skipped', 'error',
+            PyFlameMessageWindow.error(
                 f'{skipped} of {processed} segments skipped.<br/>'
-                'See the shell for details.')
+                'See the shell for details.',
+                title='Segments Skipped',
+            )
 
     def _find_button(self) -> None:
         """Find button press.
@@ -600,8 +614,8 @@ class FindSegmentApplyType:
                 find=self._windows['main'].find,
             )
 
-            if duplicate and FlameMessageWindow(
-                    'Overwrite Existing Preset', 'confirm', 'Are you '
+            if duplicate and PyFlameMessageWindow.confirm(
+                    'Overwrite Existing Preset', 'Are you '
                     + 'sure want to permanently overwrite this preset?' + '<br/>'
                     + 'This operation cannot be undone.'):
                 self._store.overwrite_preset(preset)
@@ -615,8 +629,7 @@ class FindSegmentApplyType:
                 self._message(f'{self._windows["save"].name} preset saved '
                               f'to {self._settings_file}')
             except OSError:  # removed IOError based on linter rule UP024
-                FlameMessageWindow(
-                    'Error', 'error',
+                PyFlameMessageWindow.error(
                     f'Check permissions on {self._settings_file}')
 
             self._windows['main'].presets = self._store.preset_names
@@ -630,8 +643,8 @@ class FindSegmentApplyType:
         preset list, and selects the first available preset (or clears if
         none).  Updates the UI to reflect the deletion.
         """
-        if FlameMessageWindow(
-                'Confirm Operation', 'confirm',
+        if PyFlameMessageWindow.confirm(
+                'Confirm Operation',
                 'Are you sure you want to permanently delete this preset?<br/>'
                 'This operation cannot be undone.'
         ):
@@ -652,10 +665,11 @@ class FindSegmentApplyType:
 
     def ok_button(self) -> None:
         """OK button press."""
-        if not self._windows['main'].segments_table.get_selected_rows():
-            FlameMessageWindow(
-                'No Segments Selected', 'error',
-                'Please select at least one row/segment to proceed.')
+        if not self._selected_indices():
+            PyFlameMessageWindow.error(
+                'Please select at least one row/segment to proceed.',
+                title='No Segments Selected',
+            )
             return
         self._windows['main'].close()
         self._process_segments()

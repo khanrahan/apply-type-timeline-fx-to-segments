@@ -1,37 +1,45 @@
-"""Flame Push Button Widget Module.
+"""PyFlame Push Button Widget Module.
 
-This module provides the FlamePushButton widget class for creating Flame-themed
-push buttons with toggle functionality.
+Script Version: 1.1.0
+URL: http://www.github.com/khanrahan/
+Creation Date: 10.28.26
+Update Date: 11.02.26
+
+Description:
+    This module provides the PyFlamePushButton widget class for creating
+    Flame-themed push buttons with toggle functionality.
+
+Credits:
+    All the credit goes to Mike Vaglienty and his incredible PyFlame Library
+    that he has very generously shared with us. You can find more information
+    about the library and its usage at http://logik-portal.com/#pyflame/
 """
 
-from typing import Callable
-
-from PySide6 import QtCore, QtWidgets  # pylint: disable=import-error
+from PySide6 import QtCore, QtWidgets
 
 from apply_type_timeline_fx_to_segments_button_mixin import ButtonMixin
-from apply_type_timeline_fx_to_segments_pyflame_colors import FlameColors
+from apply_type_timeline_fx_to_segments_pyflame_colors import PyFlameColors
 
 
-class FlamePushButton(ButtonMixin, QtWidgets.QPushButton):
-    """Custom Flame Push Button Widget.
+class PyFlamePushButton(ButtonMixin, QtWidgets.QPushButton):
+    """Custom PyFlame Push Button Widget.
 
     A custom push button widget with Flame-style theming that can be toggled
-    between checked and unchecked states. When clicked, the button executes a
-    callback function.
+    between checked and unchecked states.
 
     Examples:
         Basic usage:
             >>> def on_click():
             ...     print('Button clicked')
-            >>> button = FlamePushButton('Click Me', False, on_click)
+            >>> button = PyFlamePushButton('Click Me', False)
+            ...     button.clicked.connect(on_click)
 
         With checked state:
-            >>> button = FlamePushButton('Toggle', True, on_click)
+            >>> button = PyFlamePushButton('Toggle', True)
 
         Custom button dimensions:
-            >>> button = FlamePushButton(
-            ...     'Toggle', False, on_click, button_width=200,
-            ...     button_max_width=300)
+            >>> button = PyFlamePushButton(
+            ...     'Toggle', False, button_width=200, button_max_width=300)
     """
 
     # Type hints for instance attributes
@@ -42,11 +50,10 @@ class FlamePushButton(ButtonMixin, QtWidgets.QPushButton):
             self,
             name: str,
             checked: bool,
-            callback: Callable[[], None],
             button_width: int = 150,
             button_max_width: int = 150
     ) -> None:
-        """Initialize the FlamePushButton instance.
+        """Initialize the PyFlamePushButton instance.
 
         Validates all parameters, stores instance variables, and initializes
         the button UI components with Flame-themed styling.
@@ -55,16 +62,13 @@ class FlamePushButton(ButtonMixin, QtWidgets.QPushButton):
             name: Text displayed on the button.
             checked: Initial checked state of the button. If True, the button
                 will appear in its checked state (highlighted).
-            callback: Function to call when the button is clicked. Must be
-                callable and not None.
             button_width: Minimum width of the button in pixels. Defaults to
                 150.
             button_max_width: Maximum width of the button in pixels. Defaults
                 to 150. Must be >= button_width.
 
         Raises:
-            TypeError: If name is not a string, checked is not a bool, or
-                callback is None or not callable.
+            TypeError: If name is not a string, checked is not a bool.
             ValueError: If name is empty, or button_width or button_max_width
                 are non-positive, or button_max_width < button_width.
         """
@@ -73,7 +77,6 @@ class FlamePushButton(ButtonMixin, QtWidgets.QPushButton):
         # Validate parameters
         self._check_name(name)
         self._check_checked(checked)
-        self._check_callback(callback)
         self._check_button_dimensions(button_width, button_max_width)
 
         # Store instance variables
@@ -81,7 +84,7 @@ class FlamePushButton(ButtonMixin, QtWidgets.QPushButton):
         self.button_max_width = button_max_width
 
         # Initialize UI components
-        self._init_button(name, checked, callback, button_width, button_max_width)
+        self._init_button(name, checked, button_width, button_max_width)
 
     def _check_name(self, name: str) -> None:
         """Validate name parameter.
@@ -112,26 +115,10 @@ class FlamePushButton(ButtonMixin, QtWidgets.QPushButton):
             raise TypeError(
                 f'checked must be a bool, got {type(checked).__name__}')
 
-    def _check_callback(self, callback: Callable[[], None]) -> None:
-        """Validate callback parameter.
-
-        Args:
-            callback: Callback function to validate.
-
-        Raises:
-            TypeError: If callback is None or not callable.
-        """
-        if callback is None:
-            raise TypeError('callback cannot be None')
-        if not callable(callback):
-            raise TypeError(
-                f'callback must be callable, got {type(callback).__name__}')
-
     def _init_button(
             self,
             name: str,
             checked: bool,
-            callback: Callable[[], None],
             button_width: int,
             button_max_width: int
     ) -> None:
@@ -143,7 +130,6 @@ class FlamePushButton(ButtonMixin, QtWidgets.QPushButton):
         Args:
             name: Text to display on the button.
             checked: Initial checked state of the button.
-            callback: Function to call when button is clicked.
             button_width: Minimum width of the button in pixels.
             button_max_width: Maximum width of the button in pixels.
         """
@@ -153,9 +139,6 @@ class FlamePushButton(ButtonMixin, QtWidgets.QPushButton):
         self.setChecked(checked)
         self.setFocusPolicy(QtCore.Qt.NoFocus)
 
-        # Connect signals
-        self.clicked.connect(callback)
-
         # Set button dimensions
         self.setMinimumSize(QtCore.QSize(button_width, 28))
         self.setMaximumSize(QtCore.QSize(button_max_width, 28))
@@ -163,54 +146,54 @@ class FlamePushButton(ButtonMixin, QtWidgets.QPushButton):
         # Apply stylesheet
         self.setStyleSheet(f"""
             QPushButton {{
-                color: {FlameColors.TEXT_PRIMARY};
+                color: {PyFlameColors.TEXT_PRIMARY};
                 background-color: qlineargradient(
                     x1: 0, y1: 0, x2: 1, y2: 0,
-                    stop: .93 {FlameColors.BG_DARK},
-                    stop: .94 {FlameColors.BORDER_ACCENT});
+                    stop: .93 {PyFlameColors.BG_DARK},
+                    stop: .94 {PyFlameColors.BORDER_ACCENT});
                 text-align: left;
                 border-top: qlineargradient(
                     x1: 0, y1: 0, x2: 1, y2: 0,
-                    stop: .93 {FlameColors.BG_DARK},
-                    stop: .94 {FlameColors.BORDER_ACCENT});
+                    stop: .93 {PyFlameColors.BG_DARK},
+                    stop: .94 {PyFlameColors.BORDER_ACCENT});
                 border-bottom: qlineargradient(
                     x1: 0, y1: 0, x2: 1, y2: 0,
-                    stop: .93 {FlameColors.BG_DARK},
-                    stop: .94 {FlameColors.BORDER_ACCENT});
-                border-left: 1px solid {FlameColors.BG_DARK};
-                border-right: 1px solid {FlameColors.BORDER_ACCENT};
+                    stop: .93 {PyFlameColors.BG_DARK},
+                    stop: .94 {PyFlameColors.BORDER_ACCENT});
+                border-left: 1px solid {PyFlameColors.BG_DARK};
+                border-right: 1px solid {PyFlameColors.BORDER_ACCENT};
                 padding-left: 5px;
                 font: 14px 'Discreet'}}
             QPushButton:checked {{
-                color: {FlameColors.TEXT_SELECTED};
+                color: {PyFlameColors.TEXT_SELECTED};
                 background-color: qlineargradient(
                     x1: 0, y1: 0, x2: 1, y2: 0,
-                    stop: .93 {FlameColors.BG_MEDIUM},
-                    stop: .94 {FlameColors.BORDER_CHECKED});
+                    stop: .93 {PyFlameColors.BG_MEDIUM},
+                    stop: .94 {PyFlameColors.BORDER_CHECKED});
                 text-align: left;
                 border-top: qlineargradient(
                     x1: 0, y1: 0, x2: 1, y2: 0,
-                    stop: .93 {FlameColors.BG_MEDIUM},
-                    stop: .94 {FlameColors.BORDER_CHECKED});
+                    stop: .93 {PyFlameColors.BG_MEDIUM},
+                    stop: .94 {PyFlameColors.BORDER_CHECKED});
                 border-bottom: qlineargradient(
                     x1: 0, y1: 0, x2: 1, y2: 0,
-                    stop: .93 {FlameColors.BG_MEDIUM},
-                    stop: .94 {FlameColors.BORDER_CHECKED});
-                border-left: 1px solid {FlameColors.BG_MEDIUM};
-                border-right: 1px solid {FlameColors.BORDER_CHECKED};
+                    stop: .93 {PyFlameColors.BG_MEDIUM},
+                    stop: .94 {PyFlameColors.BORDER_CHECKED});
+                border-left: 1px solid {PyFlameColors.BG_MEDIUM};
+                border-right: 1px solid {PyFlameColors.BORDER_CHECKED};
                 padding-left: 5px;
                 font: italic}}
             QPushButton:hover {{
-                border: 1px solid {FlameColors.BORDER_HOVER}}}
+                border: 1px solid {PyFlameColors.BORDER_HOVER}}}
             QPushButton:disabled {{
-                color: {FlameColors.TEXT_SECONDARY};
+                color: {PyFlameColors.TEXT_SECONDARY};
                 background-color: qlineargradient(
                     x1: 0, y1: 0, x2: 1, y2: 0,
-                    stop: .93 {FlameColors.BG_DARK},
-                    stop: .94 {FlameColors.BG_DISABLED});
+                    stop: .93 {PyFlameColors.BG_DARK},
+                    stop: .94 {PyFlameColors.BG_DISABLED});
                 font: light;
                 border: none}}
             QToolTip {{
-                color: {FlameColors.TEXT_TOOLTIP};
-                background-color: {FlameColors.BG_MEDIUM};
-                border: 10px solid {FlameColors.BG_MEDIUM}}}""")
+                color: {PyFlameColors.TEXT_TOOLTIP};
+                background-color: {PyFlameColors.BG_MEDIUM};
+                border: 10px solid {PyFlameColors.BG_MEDIUM}}}""")

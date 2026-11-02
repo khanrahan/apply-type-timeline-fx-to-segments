@@ -7,19 +7,19 @@ from __future__ import annotations
 
 from PySide6 import QtCore, QtWidgets  # pylint: disable=import-error
 
-from apply_type_timeline_fx_to_segments_pyflame_button import FlameButton
-from apply_type_timeline_fx_to_segments_pyflame_label import FlameLabel
-from apply_type_timeline_fx_to_segments_pyflame_line_edit import FlameLineEdit
+from apply_type_timeline_fx_to_segments_pyflame_button import PyFlameButton
+from apply_type_timeline_fx_to_segments_pyflame_label import PyFlameLabel
+from apply_type_timeline_fx_to_segments_pyflame_line_edit import PyFlameLineEdit
 from apply_type_timeline_fx_to_segments_pyflame_line_edit_file_browse import (
-    FlameLineEditFileBrowse,
+    PyFlameLineEditFileBrowse,
 )
-from apply_type_timeline_fx_to_segments_pyflame_push_button import FlamePushButton
+from apply_type_timeline_fx_to_segments_pyflame_push_button import PyFlamePushButton
 from apply_type_timeline_fx_to_segments_pyflame_push_button_menu import (
-    FlamePushButtonMenu,
+    PyFlamePushButtonMenu,
 )
-from apply_type_timeline_fx_to_segments_pyflame_table_widget import FlameTableWidget
+from apply_type_timeline_fx_to_segments_pyflame_table_widget import PyFlameTableWidget
 from apply_type_timeline_fx_to_segments_pyflame_token_push_button import (
-    FlameTokenPushButton,
+    PyFlameTokenPushButton,
 )
 from apply_type_timeline_fx_to_segments_window_mixin import WindowMixin
 
@@ -40,7 +40,7 @@ class MainWindow(WindowMixin, QtWidgets.QWidget):
     pattern.
 
     Attributes:
-        segments_table: FlameTableWidget instance with segment information.
+        segments_table: PyFlameTableWidget instance with segment information.
         signal_preset: Emitted when preset selection changes.
         signal_save: Emitted when Save preset button is clicked.
         signal_delete: Emitted when Delete preset button is clicked.
@@ -82,30 +82,30 @@ class MainWindow(WindowMixin, QtWidgets.QWidget):
         self._labels = {}
         self._line_edits = {}
         self._buttons = {}
-        self.segments_table: FlameTableWidget
+        self.segments_table: PyFlameTableWidget
         self._layouts = {}
         self._init_window()
 
     def _init_labels(self) -> None:
         """Initialize all label widgets used in the window."""
-        self._labels['preset'] = FlameLabel('Preset')
-        self._labels['path'] = FlameLabel('Path')
-        self._labels['pattern'] = FlameLabel('Pattern')
+        self._labels['preset'] = PyFlameLabel('Preset')
+        self._labels['path'] = PyFlameLabel('Path')
+        self._labels['pattern'] = PyFlameLabel('Pattern')
 
     def _init_line_edits(self) -> None:
         """Initialize all line edit widgets used in the window."""
-        self._line_edits['path'] = FlameLineEditFileBrowse('dir')
+        self._line_edits['path'] = PyFlameLineEditFileBrowse('dir')
         self._line_edits['path'].textChanged.connect(self.signal_path.emit)
 
-        self._line_edits['pattern'] = FlameLineEdit('')
+        self._line_edits['pattern'] = PyFlameLineEdit('')
         self._line_edits['pattern'].textChanged.connect(self.signal_pattern.emit)
 
-        self._line_edits['find'] = FlameLineEdit('')
+        self._line_edits['find'] = PyFlameLineEdit('')
         self._line_edits['find'].textChanged.connect(self.signal_find.emit)
 
     def _init_buttons(self) -> None:
         """Initialize all button widgets used in the window."""
-        self._buttons['preset'] = FlamePushButtonMenu(
+        self._buttons['preset'] = PyFlamePushButtonMenu(
             '',
             [],
             menu_action=self.signal_preset.emit,
@@ -113,29 +113,29 @@ class MainWindow(WindowMixin, QtWidgets.QWidget):
         # over to Save btn
         self._buttons['preset'].setMaximumSize(QtCore.QSize(4000, 28))
 
-        self._buttons['preset_save'] = FlameButton(
+        self._buttons['preset_save'] = PyFlameButton(
             'Save', self.signal_save.emit, button_width=110)
-        self._buttons['preset_delete'] = FlameButton(
+        self._buttons['preset_delete'] = PyFlameButton(
             'Delete', self.signal_delete.emit, button_width=110)
 
-        self._buttons['tokens'] = FlameTokenPushButton(
+        self._buttons['tokens'] = PyFlameTokenPushButton(
             'Add Token', {}, self._line_edits['pattern'], sort=True)
 
-        self._buttons['find_segment'] = FlamePushButton(
+        self._buttons['find_segment'] = PyFlamePushButton(
             'Find Segment',
             bool(self._line_edits['find'].text()),
             self.signal_find_btn.emit
         )
 
-        self._buttons['ok'] = FlameButton(
+        self._buttons['ok'] = PyFlameButton(
              'Ok', self.signal_ok.emit, button_color='blue')
         self._buttons['ok'].setAutoDefault(True)  # doesnt make Enter key work
-        self._buttons['cancel'] = FlameButton('Cancel', self.signal_cancel.emit)
+        self._buttons['cancel'] = PyFlameButton('Cancel', self.signal_cancel.emit)
 
     def _init_tables(self) -> None:
         """Initialize the segments table widget.
 
-        Creates a FlameTableWidget with columns for displaying segment
+        Creates a PyFlameTableWidget with columns for displaying segment
         information:
         - Segment #: Sequential number for each segment
         - Sequence: Name of the parent sequence
@@ -154,7 +154,7 @@ class MainWindow(WindowMixin, QtWidgets.QWidget):
             'Record Out',
             'Filename',
         ]
-        self.segments_table = FlameTableWidget(table_columns)
+        self.segments_table = PyFlameTableWidget(table_columns)
         self.segments_table.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
 
     def _init_layouts(self) -> None:

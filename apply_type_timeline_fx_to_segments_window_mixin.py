@@ -1,12 +1,18 @@
 """Window Mixin Module.
 
-This module provides the WindowMixin class for centering windows on the
-primary screen.
+Script Version: 1.1.0
+URL: http://www.github.com/khanrahan/
+Creation Date: 10.28.26
+Update Date: 11.02.26
+
+Description:
+    This module provides the WindowMixin class for centering windows on the
+    primary screen.
 """
 
-from PySide6 import QtCore, QtGui  # pylint: disable=import-error
+from PySide6 import QtCore, QtGui
 
-from apply_type_timeline_fx_to_segments_pyflame_colors import FlameColors
+from apply_type_timeline_fx_to_segments_pyflame_colors import PyFlameColors
 
 
 class WindowMixin:
@@ -16,12 +22,12 @@ class WindowMixin:
     used by multiple window/dialog widget classes.
     """
 
-    _TEXT_EDIT_STYLESHEET = f"""
+    TEXT_EDIT_STYLESHEET = f"""
             QTextEdit {{
-                color: {FlameColors.TEXT_PRIMARY};
-                background-color: {FlameColors.BG_DARKER};
-                selection-color: {FlameColors.TEXT_BRIGHT};
-                selection-background-color: {FlameColors.BG_DARKER};
+                color: {PyFlameColors.TEXT_PRIMARY};
+                background-color: {PyFlameColors.BG_DARKER};
+                selection-color: {PyFlameColors.TEXT_BRIGHT};
+                selection-background-color: {PyFlameColors.BG_DARKER};
                 border: none;
                 padding-left: 20px;
                 padding-right: 20px;
