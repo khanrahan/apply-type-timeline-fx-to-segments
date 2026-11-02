@@ -49,6 +49,7 @@ from apply_type_timeline_fx_to_segments_flame_message_window import FlameMessage
 from apply_type_timeline_fx_to_segments_flame_progress_window import FlameProgressWindow
 from apply_type_timeline_fx_to_segments_main_window import MainWindow
 from apply_type_timeline_fx_to_segments_save_preset_window import SavePresetWindow
+from apply_type_timeline_fx_to_segments_segment_row import SegmentRow
 from apply_type_timeline_fx_to_segments_settings_store import SettingsStore
 from apply_type_timeline_fx_to_segments_token_store import TokenStore
 
@@ -107,6 +108,7 @@ class FindSegmentApplyType:
         # Data
         self._data = {
             'segments': [],
+            'rows': [],  # SegmentRow per segment, same index
             'now': dt.datetime.now(),
             'segment_tokens': {},  # dict mapping index for lazy loading and caching
             'filepaths': {},  # dict mapping index
@@ -274,7 +276,8 @@ class FindSegmentApplyType:
         Iterates through all sequences, versions, tracks, and segments in the
         selection.  Filters out hidden segments (which can cause crashes) and
         gap segments (which clutter the table). Stores valid segments in
-        self._data['segments'] and prints the count found.
+        self._data['segments'], their SegmentRow in self._data['rows'], and
+        prints the count found.
         """
         self._message('Scanning for segments...')
 
@@ -291,8 +294,29 @@ class FindSegmentApplyType:
                         if segment.type == 'Gap':
                             continue
                         self._data['segments'].append(segment)
+                        self._data['rows'].append(self._build_row(
+                            len(self._data['segments']), segment))
 
         self._message(f'Found {len(self._data["segments"])} segments')
+
+    def _build_row(self, number: int, segment: object) -> SegmentRow:
+        """Read a segment's display values from Flame.
+
+        Args:
+            number: 1-based position of the segment in self._data['segments'].
+            segment: Flame PySegment object.
+
+        Returns:
+            SegmentRow holding the segment's table values.
+        """
+        sequence = self.get_parent_sequence(segment)
+        return SegmentRow(
+            number=number,
+            sequence=sequence.name.get_value() if sequence else '',
+            segment=segment.name.get_value(),
+            record_in=segment.record_in.timecode,
+            record_out=segment.record_out.timecode,
+        )
 
     def _get_token_store(self, index: int) -> TokenStore:
         """Get TokenStore for segment at index, creating if needed.
@@ -378,24 +402,10 @@ class FindSegmentApplyType:
         name and record in/out timecodes, then applies the find filter and
         lazy loads the filepaths of visible rows.
         """
-        for index, segment in enumerate(self._data['segments']):
-            # Segment #
-            self._windows['main'].segments_table.add_item(
-                    index, 'Segment #', str(index + 1).zfill(4))
-            # Sequence Name
-            self._windows['main'].segments_table.add_item(
-                    index,
-                    'Sequence',
-                    self.get_parent_sequence(segment).name.get_value()
-            )
-            # Segment Name
-            self._windows['main'].segments_table.add_item(
-                    index, 'Segment', segment.name.get_value())
-            # Record In/Out
-            self._windows['main'].segments_table.add_item(
-                    index, 'Record In', segment.record_in.timecode)
-            self._windows['main'].segments_table.add_item(
-                    index, 'Record Out', segment.record_out.timecode)
+        table = self._windows['main'].segments_table
+        for index, row in enumerate(self._data['rows']):
+            for column, text in row.cells().items():
+                table.add_item(index, column, text)
 
         self._update_rows()
 
@@ -457,7 +467,7 @@ class FindSegmentApplyType:
         main = self._windows['main']
         return (
             not main.find_btn_enabled
-            or main.find in main.segments_table.get_item(row, 'Segment').text()
+            or self._data['rows'][row].matches(main.find)
         )
 
     def _update_rows(self) -> None:
@@ -560,19 +570,15 @@ class FindSegmentApplyType:
         processed = 0
         skipped = 0
 
-        for index, row in enumerate(row_data):
+        for index, selected in enumerate(row_data):
             if self._windows['progress'].cancelled:
                 break
-            self._message(
-                f'Proceeding with {row["Segment"]} in {row["Sequence"]} ' +
-                f'at {row["Record In"]}'
-            )
+            row = self._data['rows'][int(selected['Segment #']) - 1]
+            self._message(f'Proceeding with {row.describe()}')
             self._windows['progress'].set_text(
-                f'Apply Type TimelineFX to {row["Segment"]} in {row["Sequence"]} ' +
-                f'at {row["Record In"]}'
-            )
+                f'Apply Type TimelineFX to {row.describe()}')
             loaded = self.apply_type_fx_to_segment(
-                self._data['segments'][int(row['Segment #']) - 1], row['Filename']
+                self._data['segments'][row.index], selected['Filename']
             )
             processed += 1
             if not loaded:
