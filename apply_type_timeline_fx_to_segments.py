@@ -516,7 +516,7 @@ class FindSegmentApplyType:
                 self._verify_filename_column(row)
         self._windows['main'].segments_table.resizeColumnsToContents()
 
-    def apply_type_fx_to_segment(self, segment: object, type_setup: str) -> None:
+    def apply_type_fx_to_segment(self, segment: object, type_setup: str) -> bool:
         """Apply Type TimelineFX effect to segment and load setup file.
 
         Removes any existing Type effects from the segment, creates a new Type
@@ -531,6 +531,9 @@ class FindSegmentApplyType:
             segment: Flame PySegment object to apply the effect to.
             type_setup: Filepath string to the Type TimelineFX setup file.
 
+        Returns:
+            True if the setup loaded, otherwise False.
+
         Note:
             The setup filepath must be encoded as ASCII (not UTF-8) for the
             load_setup method.
@@ -539,12 +542,12 @@ class FindSegmentApplyType:
 
         if not os.path.isfile(type_setup):
             self._message('File does not exist! Segment left unchanged.')
-            return
+            return False
         if not type_setup.isascii():
             self._message(
                 'Path contains non-ASCII characters! Segment left unchanged.'
             )
-            return
+            return False
 
         for effect in segment.effects:
             if effect.type == 'Type':
@@ -558,8 +561,9 @@ class FindSegmentApplyType:
         except RuntimeError:
             flame.delete(segment_type_fx)
             self._message('Error loading setup! Empty Type effect removed.')
-        else:
-            self._message('Successfully loaded!')
+            return False
+        self._message('Successfully loaded!')
+        return True
 
     def _process_segments(self) -> None:
         """Process all selected segments.
@@ -567,10 +571,13 @@ class FindSegmentApplyType:
         Gets the selected rows from the table, creates a progress window, and
         iterates through each selected segment. For each segment, applies the
         Type TimelineFX setup from the generated filepath. Updates progress and
-        handles cancellation.  Prints completion or cancellation message.
+        handles cancellation.  Prints completion or cancellation message, and
+        shows an error window if any segments were skipped.
         """
         row_data = self._windows['main'].segments_table.get_selected_rows()
         self._windows['progress'] = FlameProgressWindow('Progress', len(row_data))
+        processed = 0
+        skipped = 0
 
         for index, row in enumerate(row_data):
             if self._windows['progress'].cancelled:
@@ -583,9 +590,12 @@ class FindSegmentApplyType:
                 f'Apply Type TimelineFX to {row["Segment"]} in {row["Sequence"]} ' +
                 f'at {row["Record In"]}'
             )
-            self.apply_type_fx_to_segment(
+            loaded = self.apply_type_fx_to_segment(
                 self._data['segments'][int(row['Segment #']) - 1], row['Filename']
             )
+            processed += 1
+            if not loaded:
+                skipped += 1
             self._windows['progress'].set_progress_value(index + 1)
 
         self._windows['progress'].close()
@@ -594,6 +604,13 @@ class FindSegmentApplyType:
             self._message('Cancelled!')
         else:
             self._message('Done!')
+
+        if skipped:
+            self._message(f'{skipped} of {processed} segments skipped')
+            FlameMessageWindow(
+                'Segments Skipped', 'error',
+                f'{skipped} of {processed} segments skipped.<br/>'
+                'See the shell for details.')
 
     def _find_button(self) -> None:
         """Find button press.
