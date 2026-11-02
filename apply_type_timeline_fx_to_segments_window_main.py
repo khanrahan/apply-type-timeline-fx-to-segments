@@ -1,11 +1,11 @@
 """Main Window Module.
 
-This module provides the MainWindow widget class for the main application
+This module provides the WindowMain widget class for the main application
 interface.
 """
 from __future__ import annotations
 
-from PySide6 import QtCore, QtWidgets  # pylint: disable=import-error
+from PySide6 import QtCore, QtWidgets
 
 from apply_type_timeline_fx_to_segments_pyflame_button import PyFlameButton
 from apply_type_timeline_fx_to_segments_pyflame_label import PyFlameLabel
@@ -24,8 +24,8 @@ from apply_type_timeline_fx_to_segments_pyflame_token_push_button import (
 from apply_type_timeline_fx_to_segments_window_mixin import WindowMixin
 
 
-class MainWindow(WindowMixin, QtWidgets.QWidget):
-    """Main application window for FindSegmentApplyType.
+class WindowMain(WindowMixin, QtWidgets.QWidget):
+    """Main application window for ApplyTypeTimelineFxToSegments.
 
     This class provides the primary interface for the application, including:
     - Preset selection and management (save/delete)
@@ -36,8 +36,8 @@ class MainWindow(WindowMixin, QtWidgets.QWidget):
     - OK/Cancel action buttons
 
     The window uses Qt signals to communicate user interactions to the
-    controller class (FindSegmentApplyType), following a view-controller
-    pattern.
+    controller class (ApplyTypeTimelineFxToSegments), following a
+    view-controller pattern.
 
     Attributes:
         segments_table: PyFlameTableWidget instance with segment information.
@@ -61,6 +61,9 @@ class MainWindow(WindowMixin, QtWidgets.QWidget):
     signal_ok = QtCore.Signal()
     signal_cancel = QtCore.Signal()
 
+    _WINDOW_X = 1400
+    _WINDOW_Y = 740
+
     def __init__(
             self,
             title_version: str,
@@ -74,7 +77,7 @@ class MainWindow(WindowMixin, QtWidgets.QWidget):
 
         Note:
             PySide can behave unexpectedly when a parent widget is not
-            provided. For example, the MainWindow could get lost behind the
+            provided. For example, the WindowMain could get lost behind the
             Flame app window.
         """
         super().__init__(parent=parent_widget)
@@ -200,7 +203,7 @@ class MainWindow(WindowMixin, QtWidgets.QWidget):
 
         This method is called during initialization to set up the entire GUI.
         """
-        self.setMinimumSize(1400, 740)
+        self.setMinimumSize(self._WINDOW_X, self._WINDOW_Y)
         self.setStyleSheet('background-color: #272727')
         self.setWindowTitle(self.title_version)
 
@@ -243,10 +246,7 @@ class MainWindow(WindowMixin, QtWidgets.QWidget):
             List of preset name strings currently available in the preset
             dropdown menu. Returns empty list if no presets are available.
         """
-        return [
-            action.text() for action in
-            self._buttons['preset'].menu.actions()
-        ]
+        return self._buttons['preset'].menu_options
 
     @presets.setter
     def presets(self, presets: list[str]) -> None:

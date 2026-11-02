@@ -57,8 +57,8 @@ from apply_type_timeline_fx_to_segments_pyflame_progress_window import (
 from apply_type_timeline_fx_to_segments_segment_row import SegmentRow
 from apply_type_timeline_fx_to_segments_settings_store import SettingsStore
 from apply_type_timeline_fx_to_segments_token_store_output import TokenStoreOutput
-from apply_type_timeline_fx_to_segments_window_main import MainWindow
-from apply_type_timeline_fx_to_segments_window_save_preset import SavePresetWindow
+from apply_type_timeline_fx_to_segments_window_main import WindowMain
+from apply_type_timeline_fx_to_segments_window_save_preset import WindowSavePreset
 
 TITLE = 'Apply Type TimelineFX to Segments'
 VERSION_INFO = (1, 1, 0)
@@ -66,11 +66,11 @@ VERSION = '.'.join([str(num) for num in VERSION_INFO])
 TITLE_VERSION = f'{TITLE} v{VERSION}'
 MESSAGE_PREFIX = '[PYTHON]'
 
-PRESET_FOLDER = '~/.config/apply-type-timelinefx-to-segments'
+CONFIG_FOLDER = '~/.config/apply-type-timelinefx-to-segments'
 XML = 'apply_type_timeline_fx_to_segments.xml'
 
 
-class FindSegmentApplyType:
+class ApplyTypeTimelineFxToSegments:
     """Find segments and load Type TimelineFX setups.
 
     This class provides a GUI interface for finding segments in Flame
@@ -93,7 +93,7 @@ class FindSegmentApplyType:
     """
 
     def __init__(self, selection: tuple[object, ...]) -> None:
-        """Initialize FindSegmentApplyType and set up the GUI.
+        """Initialize ApplyTypeTimelineFxToSegments and set up the GUI.
 
         Load settings, find segments in the selection, create GUI windows,
         connect signals, populate the table, and display the main window.
@@ -108,7 +108,7 @@ class FindSegmentApplyType:
         self._message(f'Script called from {__file__}')
 
         # Settings
-        self._settings_file = Path(PRESET_FOLDER).expanduser() / XML
+        self._settings_file = Path(CONFIG_FOLDER).expanduser() / XML
         self._store = SettingsStore(
             self._settings_file, TITLE, VERSION,
             PresetApplyTypeTimelineFxToSegments)
@@ -129,13 +129,13 @@ class FindSegmentApplyType:
 
         # Windows
         self._windows = {
-            'parent': self._get_flame_main_window(),
+            'parent': self._get_flame_parent(),
             'main': None,
             'save': None,
             'progress': None,
         }
-        self._windows['main'] = MainWindow(TITLE_VERSION, self._windows['parent'])
-        self._windows['save'] = SavePresetWindow(self._windows['main'])
+        self._windows['main'] = WindowMain(TITLE_VERSION, self._windows['parent'])
+        self._windows['save'] = WindowSavePreset(self._windows['main'])
 
         # Window Starting Values
         self._windows['main'].preset = (
@@ -151,15 +151,15 @@ class FindSegmentApplyType:
         self._windows['main'].tokens = self._populate_token_button()
 
         # Window Signals
-        self._windows['main'].signal_preset.connect(self._preset_update)
-        self._windows['main'].signal_save.connect(self._preset_save_button)
-        self._windows['main'].signal_delete.connect(self._preset_delete_button)
+        self._windows['main'].signal_preset.connect(self._on_preset_change)
+        self._windows['main'].signal_save.connect(self._on_preset_save)
+        self._windows['main'].signal_delete.connect(self._on_preset_delete)
         self._windows['main'].signal_path.connect(self._refresh_filenames)
         self._windows['main'].signal_pattern.connect(self._refresh_filenames)
-        self._windows['main'].signal_find_btn.connect(self._find_button)
-        self._windows['main'].signal_find.connect(self._find_update)
-        self._windows['main'].signal_ok.connect(self.ok_button)
-        self._windows['main'].signal_cancel.connect(self.cancel_button)
+        self._windows['main'].signal_find_btn.connect(self._on_find_clicked)
+        self._windows['main'].signal_find.connect(self._on_find_change)
+        self._windows['main'].signal_ok.connect(self._on_ok_clicked)
+        self._windows['main'].signal_cancel.connect(self._on_cancel_clicked)
 
         # Table
         self._populate_table()
@@ -213,7 +213,7 @@ class FindSegmentApplyType:
             )
         return preset
 
-    def _get_flame_main_window(self) -> QtWidgets.QWidget | None:
+    def _get_flame_parent(self) -> QtWidgets.QWidget | None:
         """Get the Flame main window QtWidget for use as parent window.
 
         Searches through all top-level Qt widgets to find the Flame main window
@@ -406,7 +406,7 @@ class FindSegmentApplyType:
         self._windows['main'].find_btn_enabled = find_available
         self._windows['main'].find_enabled = find_available
 
-    def _preset_update(self) -> None:
+    def _on_preset_change(self) -> None:
         """Handle preset selection changes.
 
         Searches for the selected preset in the settings store and updates the
@@ -462,7 +462,7 @@ class FindSegmentApplyType:
                 self._filled_rows.add(row)
         table.resizeColumnsToContents()
 
-    def _find_update(self) -> None:
+    def _on_find_change(self) -> None:
         """Handle find text changes and update table filtering.
 
         Provides real-time filtering as the user types in the find field.
@@ -584,7 +584,7 @@ class FindSegmentApplyType:
                 title='Segments Skipped',
             )
 
-    def _find_button(self) -> None:
+    def _on_find_clicked(self) -> None:
         """Find button press.
 
         Enables or disables the find line edit based on the button's enabled
@@ -594,7 +594,7 @@ class FindSegmentApplyType:
         self._windows['main'].find_enabled = self._windows['main'].find_btn_enabled
         self._update_rows()
 
-    def _preset_save_button(self) -> None:
+    def _on_preset_save(self) -> None:
         """Preset Save button press.
 
         Opens the save preset dialog. If accepted, checks for duplicates and
@@ -635,7 +635,7 @@ class FindSegmentApplyType:
             self._windows['main'].presets = self._store.preset_names
             self._windows['main'].preset = self._windows['save'].name
 
-    def _preset_delete_button(self) -> None:
+    def _on_preset_delete(self) -> None:
         """Preset Delete button press.
 
         Prompts for confirmation before deleting. If confirmed, deletes the
@@ -663,7 +663,7 @@ class FindSegmentApplyType:
         else:
             self._windows['main'].preset = ''
 
-    def ok_button(self) -> None:
+    def _on_ok_clicked(self) -> None:
         """OK button press."""
         if not self._selected_indices():
             PyFlameMessageWindow.error(
@@ -674,7 +674,7 @@ class FindSegmentApplyType:
         self._windows['main'].close()
         self._process_segments()
 
-    def cancel_button(self) -> None:
+    def _on_cancel_clicked(self) -> None:
         """Cancel button press."""
         self._windows['main'].close()
         self._message('Cancelled!')
@@ -696,7 +696,7 @@ def get_media_panel_custom_ui_actions() -> list[dict[str, Any]]:
     action = {
         'name': 'Type TimelineFX to Segments',
         'isVisible': scope_selection_media_panel,
-        'execute': FindSegmentApplyType,
+        'execute': ApplyTypeTimelineFxToSegments,
         'minimumVersion': '2026.0.0.0'
     }
     menu = {'name': menu_name, 'actions': [action]}
