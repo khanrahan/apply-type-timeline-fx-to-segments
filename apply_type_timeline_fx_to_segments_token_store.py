@@ -70,33 +70,25 @@ class TokenStore:
         self.tokens: dict[str, Token] = {}
         self.get_tokens()
 
-    def _get_parent_sequence(self) -> object:
-        """Get the parent PySequence or PyClip.
+    def _get_parent_sequence(self) -> object | None:
+        """Get the PySequence or PyClip that contains the flame object.
 
-        Traverses up the parent hierarchy until finding a PySequence or PyClip
-        that contains the current flame object.
+        Traverses up the parent hierarchy and returns the first PySequence or
+        PyClip, which may be the flame object itself.
 
         Returns:
-            The parent PySequence or PyClip object.
+            The containing PySequence or PyClip object, or None if there is
+            none.
 
         Note:
             A PyClip can contain segments but may not be a PySequence, so both
             types are checked during traversal.
         """
-        parents = []
         child = self.flame_object
-
-        while child:
-            # a PyClip can contain segments but not be a PySequence
-            if isinstance(child, flame.PyClip):
-                break
-            if isinstance(child, flame.PySequence):
-                break
+        while child is not None and not isinstance(
+                child, (flame.PyClip, flame.PySequence)):
             child = child.parent
-            parents.append(child)
-
-        parent_sequence = parents[-1]
-        return parent_sequence
+        return child
 
     def get_tokens(self) -> None:
         """Generate all available tokens for the flame object.

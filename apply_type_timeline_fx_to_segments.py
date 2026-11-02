@@ -163,31 +163,24 @@ class FindSegmentApplyType:
         print(' '.join([MESSAGE_PREFIX, string]))
 
     @staticmethod
-    def get_parent_sequence(child: object) -> object:
-        """Get the parent sequence or clip containing the Flame object.
+    def get_parent_sequence(child: object) -> object | None:
+        """Get the sequence or clip that contains the Flame object.
 
-        Traverses up the parent hierarchy until finding a PySequence or PyClip.
-        Stops at PyClip as well, because clips can contain segments.
+        Traverses up the parent hierarchy and returns the first PySequence or
+        PyClip, which may be the object itself. Stops at PyClip as well,
+        because clips can contain segments.
 
         Args:
             child: Flame object to find the parent sequence/clip for.
 
         Returns:
-            The parent PySequence or PyClip object.
+            The containing PySequence or PyClip object, or None if there is
+            none.
         """
-        parents = []
-
-        while child:
-            # a PyClip can contain segments but not be a PySequence
-            if isinstance(child, flame.PyClip):
-                break
-            if isinstance(child, flame.PySequence):
-                break
+        while child is not None and not isinstance(
+                child, (flame.PyClip, flame.PySequence)):
             child = child.parent
-            parents.append(child)
-
-        parent_sequence = parents[-1]
-        return parent_sequence
+        return child
 
     def _get_preset_value(self, attribute: str, default: str) -> str:
         """Get a preset attribute value or return default.
