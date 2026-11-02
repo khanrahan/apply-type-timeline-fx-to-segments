@@ -2,13 +2,13 @@
 Script Name: Apply Type TimelineFX to Segments
 Written by: Kieran Hanrahan
 
-Script Version: 1.1.0
+Script Version: 2.0.0
 Flame Version: 2026
 
 URL: http://github.com/khanrahan/apply-type-timelinefx-to-segments
 
-Creation Date: 01.15.2026
-Update Date: 01.15.2026
+Creation Date: 01.15.26
+Update Date: 12.16.26
 
 Description:
 
@@ -61,7 +61,7 @@ from apply_type_timeline_fx_to_segments_window_main import WindowMain
 from apply_type_timeline_fx_to_segments_window_save_preset import WindowSavePreset
 
 TITLE = 'Apply Type TimelineFX to Segments'
-VERSION_INFO = (1, 1, 0)
+VERSION_INFO = (2, 0, 0)
 VERSION = '.'.join([str(num) for num in VERSION_INFO])
 TITLE_VERSION = f'{TITLE} v{VERSION}'
 MESSAGE_PREFIX = '[PYTHON]'
