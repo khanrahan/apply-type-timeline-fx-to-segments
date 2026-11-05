@@ -1,4 +1,4 @@
-# Dev files exluded from Github release archives
+# Dev files excluded from Github release archives
 .gitattributes 	export-ignore
 .gitignore 	export-ignore
 CLAUDE.md 	export-ignore
