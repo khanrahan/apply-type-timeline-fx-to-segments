@@ -127,8 +127,8 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
         self._buttons['find_segment'] = PyFlamePushButton(
             'Find Segment',
             bool(self._line_edits['find'].text()),
-            self.signal_find_btn.emit
         )
+        self._buttons['find_segment'].clicked.connect(self.signal_find_btn.emit)
 
         self._buttons['ok'] = PyFlameButton(
              'Ok', self.signal_ok.emit, button_color='blue')
