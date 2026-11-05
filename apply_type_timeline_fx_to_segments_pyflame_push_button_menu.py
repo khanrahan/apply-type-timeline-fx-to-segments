@@ -1,9 +1,9 @@
 """PyFlame Push Button Menu Widget Module.
 
-Script Version: 1.1.0
+Script Version: 2.0.0
 URL: http://www.github.com/khanrahan/
 Creation Date: 10.28.26
-Update Date: 11.02.26
+Update Date: 11.05.26
 
 Description:
     This module provides the PyFlamePushButtonMenu widget class for creating
@@ -53,9 +53,6 @@ class PyFlamePushButtonMenu(QtWidgets.QPushButton):
     Note:
         The menu width automatically matches the button width when shown.
     """
-
-    # Type hints for instance attributes
-    menu: QtWidgets.QMenu
 
     def __init__(
             self,
@@ -144,17 +141,18 @@ class PyFlamePushButtonMenu(QtWidgets.QPushButton):
         """Initialize the menu widget.
 
         Creates the menu widget, applies Flame-themed styling, connects
-        the width matching signal, populates menu items, and attaches the
-        menu to the button.
+        the width matching signal, attaches the menu to the button, and
+        populates menu items. The button keeps the menu, available through
+        QPushButton.menu().
 
         Args:
             menu_options: List of menu option strings to populate the
                 menu with.
         """
-        self.menu = QtWidgets.QMenu(self)
-        self.menu.setFocusPolicy(QtCore.Qt.NoFocus)
-        self.menu.aboutToShow.connect(self._menu_match_width)
-        self.menu.setStyleSheet(f"""
+        menu = QtWidgets.QMenu(self)
+        menu.setFocusPolicy(QtCore.Qt.NoFocus)
+        menu.aboutToShow.connect(self._menu_match_width)
+        menu.setStyleSheet(f"""
             QMenu {{
                 color: {PyFlameColors.TEXT_PRIMARY};
                 background-color: {PyFlameColors.BG_WIDGET};
@@ -163,8 +161,8 @@ class PyFlamePushButtonMenu(QtWidgets.QPushButton):
             QMenu::item:selected {{
                 color: {PyFlameColors.TEXT_SELECTED};
                 background-color: {PyFlameColors.BG_SELECTED}}}""")
+        self.setMenu(menu)
         self.populate_menu(menu_options)
-        self.setMenu(self.menu)
 
     def _menu_change(
             self,
@@ -197,7 +195,7 @@ class PyFlamePushButtonMenu(QtWidgets.QPushButton):
             This method is connected to the menu's aboutToShow signal
             during initialization.
         """
-        self.menu.setMinimumWidth(self.size().width())
+        self.menu().setMinimumWidth(self.size().width())
 
     def populate_menu(self, menu_options: list[str]) -> None:
         """Empty the menu then reassemble the options.
@@ -209,26 +207,15 @@ class PyFlamePushButtonMenu(QtWidgets.QPushButton):
         Raises:
             TypeError: If menu_options is not a list or contains
                 non-string elements.
-            RuntimeError: If menu operations fail (e.g., menu widget is
-                invalid or deleted).
         """
         self._check_menu_options(menu_options)
         self.menu_options = menu_options
 
-        try:
-            self.menu.clear()
-        except (AttributeError, RuntimeError) as error:
-            raise RuntimeError(
-                'Cannot clear menu: menu widget is invalid or deleted') from error
+        self.menu().clear()
 
         for option in menu_options:
-            try:
-                self.menu.addAction(
-                    option, partial(self._menu_change, option, self.menu_action))
-            except (AttributeError, RuntimeError) as error:
-                raise RuntimeError(
-                    f'Cannot add menu action for "{option}": menu widget is '
-                    f'invalid or deleted') from error
+            self.menu().addAction(
+                option, partial(self._menu_change, option, self.menu_action))
 
     def _check_menu_options(self, menu_options: list[str]) -> None:
         """Validate menu_options parameter.

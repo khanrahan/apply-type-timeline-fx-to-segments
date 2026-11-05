@@ -1,9 +1,9 @@
 """PyFlame Table Widget Module.
 
-Script Version: 1.1.0
+Script Version: 2.0.0
 URL: http://www.github.com/khanrahan/
 Creation Date: 11.02.26
-Update Date: 11.02.26
+Update Date: 11.05.26
 
 Description:
     This module provides the PyFlameTableWidget widget class for creating
@@ -14,6 +14,9 @@ Credits:
     that he has very generously shared with us. You can find more information
     about the library and its usage at http://logik-portal.com/#pyflame/
 """
+
+import contextlib
+from collections.abc import Iterator
 
 from PySide6 import QtCore, QtWidgets
 
@@ -61,6 +64,9 @@ class PyFlameTableWidget(QtWidgets.QTableWidget):
         - Row and column indices are 0-based
         - All cell values are stored as strings
         - Vertical header is hidden by default
+        - Writing a cell while the table is sorted by that column moves the
+          row, so later writes in a loop land on the wrong row. Run such
+          loops inside sorting_paused(); the table is re-sorted afterwards.
     """
 
     def __init__(self, column_headers: list[str]) -> None:
@@ -216,10 +222,30 @@ class PyFlameTableWidget(QtWidgets.QTableWidget):
             self.get_column_index(column) if isinstance(column, str) else column
         )
 
+    @contextlib.contextmanager
+    def sorting_paused(self) -> Iterator[None]:
+        """Pause sorting while the table is being filled or updated.
+
+        Sorting is restored to what it was before, even if an exception is
+        raised, so nesting is safe. Re-enabling sorting sorts the table again.
+
+        Yields:
+            None.
+        """
+        was_enabled = self.isSortingEnabled()
+        self.setSortingEnabled(False)
+        try:
+            yield
+        finally:
+            self.setSortingEnabled(was_enabled)
+
     def add_item(
         self, row: int, column: int | str, item: str
     ) -> None:
         """Add row if necessary, then add item to column.
+
+        Nothing is changed if the arguments are rejected. The row can be an
+        existing row or the next new one, so rows have to be added in order.
 
         Args:
             row: Row index (0-based).
@@ -227,13 +253,17 @@ class PyFlameTableWidget(QtWidgets.QTableWidget):
             item: Text content for the cell.
 
         Raises:
-            ValueError: If row index is negative, column name is not found when
-                using string, or if column index is out of range.
+            ValueError: If row index is negative or beyond the next new row,
+                column name is not found when using string, or if column index
+                is out of range.
         """
         if row < 0:
             raise ValueError(f'Row index must be non-negative, got {row}')
-        if row + 1 > self.rowCount():
-            self.insertRow(row)
+        if row > self.rowCount():
+            raise ValueError(
+                f'Row index {row} skips ahead of the {self.rowCount()} '
+                f'existing rows. Add rows in order.'
+            )
 
         column_index = self._get_column(column)
         if column_index < 0 or column_index >= self.columnCount():
@@ -241,6 +271,9 @@ class PyFlameTableWidget(QtWidgets.QTableWidget):
                 f'Column index {column_index} is out of range. '
                 f'Valid range: 0 to {self.columnCount() - 1}'
             )
+
+        if row == self.rowCount():
+            self.insertRow(row)
         self.setItem(row, column_index, QtWidgets.QTableWidgetItem(item))
 
     def get_item(

@@ -1,9 +1,9 @@
 """PyFlame Button Widget Module.
 
-Script Version: 1.1.0
+Script Version: 2.0.0
 URL: http://www.github.com/khanrahan/
 Creation Date: 10.28.26
-Update Date: 11.02.26
+Update Date: 11.05.26
 
 Description:
     This module provides the PyFlameButton widget class for creating
@@ -176,7 +176,7 @@ class PyFlameButton(QtWidgets.QPushButton):
 
         # Stylesheet
         self.setStyleSheet(
-            self._stylesheets.get(button_color, self._stylesheets['normal']))
+            self._stylesheets[button_color])
 
     def _check_button_name(self, button_name: str) -> None:
         """Validate button_name parameter.

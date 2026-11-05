@@ -1,9 +1,9 @@
 """PyFlame Push Button Widget Module.
 
-Script Version: 1.1.0
+Script Version: 2.0.0
 URL: http://www.github.com/khanrahan/
 Creation Date: 10.28.26
-Update Date: 11.02.26
+Update Date: 11.05.26
 
 Description:
     This module provides the PyFlamePushButton widget class for creating

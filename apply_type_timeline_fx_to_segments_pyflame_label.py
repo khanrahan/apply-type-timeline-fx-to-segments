@@ -1,9 +1,9 @@
 """PyFlame Label Widget Module.
 
-Script Version: 1.1.0
+Script Version: 2.0.0
 URL: http://www.github.com/khanrahan/
 Creation Date: 10.28.26
-Update Date: 11.02.26
+Update Date: 11.05.26
 
 Description:
     This module provides the PyFlameLabel widget class for creating
@@ -135,7 +135,7 @@ class PyFlameLabel(QtWidgets.QLabel):
 
         # Stylesheet
         self.setStyleSheet(
-            self._stylesheets.get(label_type, self._stylesheets['normal']))
+            self._stylesheets[label_type])
 
     def _check_label_name(self, label_name: str) -> None:
         """Validate label_name parameter.

@@ -1,9 +1,9 @@
 """PyFlame Line Edit File Browse Widget Module.
 
-Script Version: 1.1.0
+Script Version: 2.0.0
 URL: http://www.github.com/khanrahan/
 Creation Date: 11.02.26
-Update Date: 11.02.26
+Update Date: 11.05.26
 
 Description:
     This module provides the PyFlameLineEditFileBrowse widget class for
@@ -48,7 +48,7 @@ class PyFlameLineEditFileBrowse(QtWidgets.QLineEdit):
     """
 
     # Stylesheet constants
-    _NORMAL_STYLESHEET = f"""
+    _STYLESHEET_NORMAL = f"""
         QLineEdit {{
             color: {PyFlameColors.TEXT_ALTERNATE};
             background-color: {PyFlameColors.BG_LINEEDIT};
@@ -57,7 +57,7 @@ class PyFlameLineEditFileBrowse(QtWidgets.QLineEdit):
             color: {PyFlameColors.TEXT_SECONDARY};
             background-color: {PyFlameColors.BG_DISABLED}}}"""
 
-    _PRESSED_STYLESHEET = f"""
+    _STYLESHEET_PRESSED = f"""
         QLineEdit {{
             color: {PyFlameColors.TEXT_PRESSED};
             background-color: {PyFlameColors.BG_LINEEDIT_PRESSED};
@@ -116,7 +116,7 @@ class PyFlameLineEditFileBrowse(QtWidgets.QLineEdit):
         self.clicked.connect(self.file_browse)
 
         # Apply stylesheet
-        self.setStyleSheet(self._NORMAL_STYLESHEET)
+        self.setStyleSheet(self._STYLESHEET_NORMAL)
 
     def _check_filter_type(self, filter_type: str) -> None:
         """Validate filter_type parameter.
@@ -163,9 +163,9 @@ class PyFlameLineEditFileBrowse(QtWidgets.QLineEdit):
             like ::focus.
         """
         if event.button() == QtCore.Qt.LeftButton:
-            self.setStyleSheet(self._PRESSED_STYLESHEET)
+            self.setStyleSheet(self._STYLESHEET_PRESSED)
             self.clicked.emit()
-            self.setStyleSheet(self._NORMAL_STYLESHEET)
+            self.setStyleSheet(self._STYLESHEET_NORMAL)
         else:
             super().mousePressEvent(event)
 
@@ -209,14 +209,7 @@ class PyFlameLineEditFileBrowse(QtWidgets.QLineEdit):
 
         Args:
             file_browser: The QFileDialog instance to configure.
-
-        Raises:
-            TypeError: If file_browser is not a QFileDialog instance.
         """
-        if not isinstance(file_browser, QtWidgets.QFileDialog):
-            raise TypeError(
-                f'file_browser must be a QFileDialog instance, '
-                f'got {type(file_browser).__name__}')
         if self.filter_type == 'dir':
             file_browser.setFileMode(QtWidgets.QFileDialog.Directory)
         else:

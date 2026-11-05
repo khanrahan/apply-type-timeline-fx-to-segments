@@ -1,9 +1,9 @@
 """PyFlame Progress Window Widget Module.
 
-Script Version: 1.1.0
+Script Version: 2.0.0
 URL: http://www.github.com/khanrahan/
 Creation Date: 11.02.26
-Update Date: 11.02.26
+Update Date: 11.05.26
 
 Description:
     This module provides the PyFlameProgressWindow widget class for creating
@@ -20,10 +20,10 @@ from PySide6 import QtCore, QtGui, QtWidgets
 from apply_type_timeline_fx_to_segments_pyflame_button import PyFlameButton
 from apply_type_timeline_fx_to_segments_pyflame_colors import PyFlameColors
 from apply_type_timeline_fx_to_segments_pyflame_label import PyFlameLabel
-from apply_type_timeline_fx_to_segments_window_mixin import WindowMixin
+from apply_type_timeline_fx_to_segments_window_mixin import WindowDragMixin, WindowMixin
 
 
-class PyFlameProgressWindow(WindowMixin, QtWidgets.QDialog):
+class PyFlameProgressWindow(WindowDragMixin, WindowMixin, QtWidgets.QDialog):
     """Custom Flame Progress Window Widget.
 
     A custom dialog window with Flame-style theming that displays a progress
@@ -70,7 +70,6 @@ class PyFlameProgressWindow(WindowMixin, QtWidgets.QDialog):
     grid: QtWidgets.QGridLayout
     main_label: PyFlameLabel
     message_text_edit: QtWidgets.QTextEdit
-    _start_position: QtCore.QPoint
     progress_bar: QtWidgets.QProgressBar
     window_bar_color: str
 
@@ -102,8 +101,9 @@ class PyFlameProgressWindow(WindowMixin, QtWidgets.QDialog):
                 'yellow', 'gray', 'teal'. Defaults to 'blue'.
             enable_cancel_button: Whether to enable and show the cancel
                 button. Defaults to True.
-            parent: Optional parent widget for the progress window. If
-                provided, the window will be a child of this widget.
+            parent: Optional parent widget for the progress window. The
+                window is still a separate top level window, owned by the
+                parent.
 
         Raises:
             TypeError: If window_title, text, or enable_cancel_button are not
@@ -111,7 +111,7 @@ class PyFlameProgressWindow(WindowMixin, QtWidgets.QDialog):
             ValueError: If window_title is empty, num_to_do is not positive,
                 or window_bar_color is not one of the allowed values.
         """
-        super().__init__()
+        super().__init__(parent)
 
         # Validate parameters
         self._check_window_title(window_title)
@@ -135,7 +135,7 @@ class PyFlameProgressWindow(WindowMixin, QtWidgets.QDialog):
         self.window_bar_color = window_bar_color
 
         # Initialize window properties
-        self._init_window_properties(parent)
+        self._init_window_properties()
 
         # Initialize widgets
         self._init_widgets(window_title, text, num_to_do, enable_cancel_button)
@@ -221,23 +221,22 @@ class PyFlameProgressWindow(WindowMixin, QtWidgets.QDialog):
                 f'enable_cancel_button must be a bool, got '
                 f'{type(enable_cancel_button).__name__}')
 
-    def _init_window_properties(
-            self, parent: QtWidgets.QWidget | None) -> None:
+    def _init_window_properties(self) -> None:
         """Initialize window properties.
 
-        Sets window attributes, flags, size, stylesheet, and parent widget.
-
-        Args:
-            parent: Optional parent widget for the progress window.
+        Sets window attributes, flags, size, and stylesheet. The flags include
+        Qt.Window, without which a window with a parent would be a child
+        widget embedded in the parent.
         """
         # Mac needs this to close the window
         self.setAttribute(QtCore.Qt.WA_DeleteOnClose)
         self.setWindowFlags(
-                QtCore.Qt.FramelessWindowHint | QtCore.Qt.WindowStaysOnTopHint)
+            QtCore.Qt.Window
+            | QtCore.Qt.FramelessWindowHint
+            | QtCore.Qt.WindowStaysOnTopHint)
         self.setMinimumSize(QtCore.QSize(500, 330))
         self.setMaximumSize(QtCore.QSize(500, 330))
         self.setStyleSheet(f'background-color: {PyFlameColors.BG_DARKER}')
-        self.setParent(parent)
 
     def _init_widgets(
             self,
@@ -349,10 +348,13 @@ class PyFlameProgressWindow(WindowMixin, QtWidgets.QDialog):
     def enable_cancel_button(self, value: bool) -> None:
         """Enable or disable the cancel button.
 
-        Sets whether the cancel button is enabled and can be clicked.
+        Sets whether the cancel button is enabled and can be clicked, and
+        whether it is visible. This matches the enable_cancel_button argument
+        of the constructor.
 
         Args:
-            value: True to enable the button, False to disable it.
+            value: True to enable and show the button, False to disable and
+                hide it.
 
         Raises:
             TypeError: If value is not a bool.
@@ -361,6 +363,7 @@ class PyFlameProgressWindow(WindowMixin, QtWidgets.QDialog):
             raise TypeError(
                 f'value must be a bool, got {type(value).__name__}')
         self.cancel_button.setEnabled(value)
+        self.cancel_button.setVisible(value)
 
     def cancel(self) -> None:
         """Cancel the progress operation and close the window.
@@ -382,8 +385,7 @@ class PyFlameProgressWindow(WindowMixin, QtWidgets.QDialog):
             event: Paint event information from Qt.
         """
         painter = QtGui.QPainter(self)
-        bar_color = self._bar_colors.get(
-            self.window_bar_color, self._bar_colors['blue'])
+        bar_color = self._bar_colors[self.window_bar_color]
 
         # Draw line below title that goes from side bar color to grey
         gradient = QtGui.QLinearGradient(0, 0, 500, 40)
@@ -395,36 +397,3 @@ class PyFlameProgressWindow(WindowMixin, QtWidgets.QDialog):
         # Draw bar on left side of window
         painter.setPen(QtGui.QPen(bar_color, 6, QtCore.Qt.SolidLine))
         painter.drawLine(0, 0, 0, 330)
-
-    def mousePressEvent(self, event: QtGui.QMouseEvent) -> None:
-        """Handle mouse press events for window dragging.
-
-        Stores the initial mouse position when the mouse button is pressed.
-        This is used to enable dragging the frameless window.
-
-        Args:
-            event: Mouse event information from Qt.
-        """
-        self._start_position = event.globalPos()
-
-    def mouseMoveEvent(self, event: QtGui.QMouseEvent) -> None:
-        """Handle mouse move events for window dragging.
-
-        Moves the window when the mouse is dragged while pressed. This
-        enables dragging the frameless window by clicking and dragging
-        anywhere on the window.
-
-        Args:
-            event: Mouse event information from Qt.
-
-        Note:
-            Silently handles AttributeError and RuntimeError exceptions
-            that may occur if the window is being destroyed or if
-            _start_position is not set.
-        """
-        try:
-            delta = QtCore.QPoint(event.globalPos() - self._start_position)
-            self.move(self.x() + delta.x(), self.y() + delta.y())
-            self._start_position = event.globalPos()
-        except (AttributeError, RuntimeError):
-            pass

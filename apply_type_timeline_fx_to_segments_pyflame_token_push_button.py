@@ -1,9 +1,9 @@
 """PyFlame Token Push Button Widget Module.
 
-Script Version: 1.1.0
+Script Version: 2.0.0
 URL: http://www.github.com/khanrahan/
 Creation Date: 10.28.26
-Update Date: 11.02.26
+Update Date: 11.05.26
 
 Description:
     This module provides the PyFlameTokenPushButton widget class for creating
@@ -160,7 +160,10 @@ class PyFlameTokenPushButton(ButtonMixin, QtWidgets.QPushButton):
         return (name.upper(), name.isupper())
 
     def _init_button(self) -> None:
-        """Initialize the button."""
+        """Initialize the button and its token menu.
+
+        The menu is created once here. populate_menu() refills it.
+        """
         self.setText(self.button_name)
         self.setMinimumHeight(28)
         self.setMinimumWidth(self.button_width)
@@ -185,6 +188,19 @@ class PyFlameTokenPushButton(ButtonMixin, QtWidgets.QPushButton):
                 background-color: {PyFlameColors.BG_MEDIUM};
                 border: 10px solid {PyFlameColors.BG_MEDIUM}}}""")
 
+        self.token_menu = QtWidgets.QMenu(self)
+        self.token_menu.setFocusPolicy(QtCore.Qt.NoFocus)
+        self.token_menu.setStyleSheet(f"""
+            QMenu {{
+                color: {PyFlameColors.TEXT_PRIMARY};
+                background-color: {PyFlameColors.BG_WIDGET};
+                border: none;
+                font: 14px "Discreet"}}
+            QMenu::item:selected {{
+                color: {PyFlameColors.TEXT_SELECTED};
+                background-color: {PyFlameColors.BG_SELECTED}}}""")
+        self.setMenu(self.token_menu)
+
     def _insert_token(self, token: str) -> None:
         """Insert token value into token_dest LineEdit.
 
@@ -193,29 +209,17 @@ class PyFlameTokenPushButton(ButtonMixin, QtWidgets.QPushButton):
 
         Args:
             token: Token name (key) to look up in self.token_dict.
-
-        Raises:
-            AttributeError: If token_dest has been deleted or is invalid.
-            RuntimeError: If token_dest.insert() fails due to runtime error.
         """
         if token in self.token_dict:
-            try:
-                self.token_dest.insert(self.token_dict[token])
-            except AttributeError as error:
-                raise AttributeError(
-                    f'Cannot insert token "{token}": token_dest LineEdit widget '
-                    'has been deleted or is invalid') from error
-            except RuntimeError as error:
-                raise RuntimeError(
-                    f'Cannot insert token "{token}": token_dest.insert() '
-                    'failed due to runtime error') from error
+            self.token_dest.insert(self.token_dict[token])
 
     def populate_menu(self, token_dict: dict[str, str]) -> None:
         """Populate the dropdown menu with tokens from token_dict.
 
-        Creates a new menu widget and adds menu actions for each token in
-        token_dict. Each action, when triggered, inserts the corresponding
-        token_value into token_dest at the current cursor position.
+        Clears the existing menu, which is created once and reused, then adds
+        menu actions for each token in token_dict. Each action, when
+        triggered, inserts the corresponding token_value into token_dest at
+        the current cursor position.
 
         If self.sort is True, tokens are sorted case-insensitively first,
         then by case (lowercase precedes uppercase). If False, tokens
@@ -232,30 +236,19 @@ class PyFlameTokenPushButton(ButtonMixin, QtWidgets.QPushButton):
             TypeError: If token_dict keys or values are not strings.
 
         Note:
-            This method replaces any existing menu. The token_dict is
-            stored in self.token_dict and used for future token lookups.
-            A parameter is used instead of self.token_dict to allow
-            updating the menu with a new dictionary (e.g., from a setter).
+            This method replaces the items of the existing menu. The
+            token_dict is stored in self.token_dict and used for future
+            token lookups. A parameter is used instead of self.token_dict to
+            allow updating the menu with a new dictionary (e.g., from a
+            setter).
         """
         self._check_token_dict(token_dict)
         self.token_dict = token_dict
-        self.token_menu = QtWidgets.QMenu(self)
-        self.token_menu.setFocusPolicy(QtCore.Qt.NoFocus)
-        self.token_menu.setStyleSheet(f"""
-            QMenu {{
-                color: {PyFlameColors.TEXT_PRIMARY};
-                background-color: {PyFlameColors.BG_WIDGET};
-                border: none;
-                font: 14px "Discreet"}}
-            QMenu::item:selected {{
-                color: {PyFlameColors.TEXT_SELECTED};
-                background-color: {PyFlameColors.BG_SELECTED}}}""")
-        self.setMenu(self.token_menu)
+        self.token_menu.clear()
 
+        items = self.token_dict.items()
         if self.sort:
-            tokens = sorted(self.token_dict.items(), key=self._get_token_names_sorted)
-            for name, _token in tokens:
-                self.token_menu.addAction(name, partial(self._insert_token, name))
-        else:
-            for name, _token in self.token_dict.items():
-                self.token_menu.addAction(name, partial(self._insert_token, name))
+            items = sorted(items, key=self._get_token_names_sorted)
+
+        for name, _token in items:
+            self.token_menu.addAction(name, partial(self._insert_token, name))
