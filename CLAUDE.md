@@ -10,10 +10,20 @@ continue-folder layout (see `../continue-folder/` and the
 
 - Tests: `.venv/bin/python -m pytest -q` (`python` is not on PATH).
 - Lint: `ruff check .` (ruff is installed globally, not in `.venv`).
-- `flame` and the bundled PySide6 only import inside Flame, so
-  `apply_type_timeline_fx_to_segments.py` and the window/widget modules
-  cannot be imported or run here. Tests cover only the Flame-free modules;
-  say so when a change touches anything they don't import.
+- Qt tests: `tests/test_segments_table.py` runs the real controller and
+  widgets offscreen with a fake `flame`. The `.venv` has no PySide6, so it
+  skips them. Run them with the library's environment:
+  `../pyflame-lib-knhn/.venv/bin/python -m pytest -q tests/test_segments_table.py`
+- `flame` only imports inside Flame, and everything else under test only
+  covers the Flame-free modules. Say what was not run in Flame when a change
+  touches the real API calls, such as `load_setup`.
+
+## Segments table
+
+Sorting moves rows, so a table row number is never an index into `_segments`,
+`_rows` or the filepath caches. Get it from `_segment_index(row)`, which reads
+the index kept on the row's `Segment #` item. Fill cells inside
+`table.sorting_paused()`.
 
 ## Layout
 

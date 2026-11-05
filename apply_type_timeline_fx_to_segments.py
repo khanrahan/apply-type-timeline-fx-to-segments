@@ -88,7 +88,7 @@ class ApplyTypeTimelineFxToSegments:
         _now: Timestamp shared by all token stores.
         _token_store_outputs: Lazy cache of TokenStoreOutput by segment index.
         _filepaths: Lazy cache of generated filepaths by segment index.
-        _filled_rows: Rows whose Filename cell is current.
+        _indices_filled: Segment indices whose Filename cell is current.
         _windows: Dictionary containing references to all GUI windows.
     """
 
@@ -124,7 +124,7 @@ class ApplyTypeTimelineFxToSegments:
         self._now: dt.datetime = dt.datetime.now()
         self._token_store_outputs: dict[int, TokenStoreOutput] = {}  # lazy
         self._filepaths: dict[int, str] = {}  # lazy
-        self._filled_rows: set[int] = set()  # rows whose Filename is current
+        self._indices_filled: set[int] = set()  # Filename cell is current
         self._find_segments()
 
         # Windows
@@ -374,22 +374,44 @@ class ApplyTypeTimelineFxToSegments:
         Adds rows to the table with segment number, sequence name, segment
         name and record in/out timecodes, then applies the find filter and
         lazy loads the filepaths of visible rows.
+
+        Each row keeps its segment index on its Segment # item, because sorting
+        moves rows. See _segment_index.
         """
         table = self._windows['main'].segments_table
-        for index, row in enumerate(self._rows):
-            for column, text in row.cells().items():
-                table.add_item(index, column, text)
+        with table.sorting_paused():
+            for row in self._rows:
+                for column, text in row.cells().items():
+                    table.add_item(row.index, column, text)
+                table.get_item(row.index, 'Segment #').setData(
+                    QtCore.Qt.UserRole, row.index)
 
         self._update_rows()
 
-    def _set_filename(self, row: int) -> None:
+    def _segment_index(self, row: int) -> int:
+        """Return the segment index of the segment shown in a table row.
+
+        A row number only says where a segment is displayed right now, so never
+        use one as an index into self._segments or self._rows.
+
+        Args:
+            row: Row index (0-based) in the table, in its current sort.
+
+        Returns:
+            Index of the row's segment in self._segments.
+        """
+        table = self._windows['main'].segments_table
+        return table.get_item(row, 'Segment #').data(QtCore.Qt.UserRole)
+
+    def _set_filename(self, row: int, index: int) -> None:
         """Fill the row's Filename cell, coloring missing files red.
 
         Args:
             row: Row index (0-based) in the segments table.
+            index: Index of the row's segment in self._segments.
         """
         table = self._windows['main'].segments_table
-        filepath = self._get_filepath(row)
+        filepath = self._get_filepath(index)
         table.add_item(row, 'Filename', filepath)
         if not os.path.isfile(filepath):
             table.get_item(row, 'Filename').setData(
@@ -431,16 +453,19 @@ class ApplyTypeTimelineFxToSegments:
         self._find_toggle()
         self._refresh_filenames()
 
-    def _row_visible(self, row: int) -> bool:
-        """Return True if the row passes the find filter.
+    def _segment_visible(self, index: int) -> bool:
+        """Return True if the segment passes the find filter.
 
-        All rows pass while the find button is disabled. Otherwise a row passes
-        if the find text appears in its segment name.
+        All segments pass while the find button is disabled. Otherwise a
+        segment passes if the find text appears in its name.
+
+        Args:
+            index: Index of the segment in self._segments.
         """
         main = self._windows['main']
         return (
             not main.find_btn_enabled
-            or self._rows[row].matches(main.find)
+            or self._rows[index].matches(main.find)
         )
 
     def _update_rows(self) -> None:
@@ -448,18 +473,21 @@ class ApplyTypeTimelineFxToSegments:
 
         Only visible rows whose Filename cell is out of date since the last
         path or pattern change are filled and verified, so typing in the find
-        field does not rebuild cells or recheck files. Resizes columns to fit
-        content.
+        field does not rebuild cells or recheck files. Sorting is paused so a
+        filled cell cannot move its row out from under the loop. Resizes
+        columns to fit content.
         """
         table = self._windows['main'].segments_table
-        for row in range(table.rowCount()):
-            if not self._row_visible(row):
-                table.hideRow(row)
-                continue
-            table.showRow(row)
-            if row not in self._filled_rows:
-                self._set_filename(row)
-                self._filled_rows.add(row)
+        with table.sorting_paused():
+            for row in range(table.rowCount()):
+                index = self._segment_index(row)
+                if not self._segment_visible(index):
+                    table.hideRow(row)
+                    continue
+                table.showRow(row)
+                if index not in self._indices_filled:
+                    self._set_filename(row, index)
+                    self._indices_filled.add(index)
         table.resizeColumnsToContents()
 
     def _on_find_change(self) -> None:
@@ -472,12 +500,12 @@ class ApplyTypeTimelineFxToSegments:
     def _refresh_filenames(self) -> None:
         """Refresh filenames after the path or pattern changes.
 
-        Clears all cached filepaths and filled rows, since every one depends on
+        Clears all cached filepaths and filled cells, since each depends on
         path and pattern, then updates the rows. Hidden rows regenerate when
         the find filter shows them.
         """
         self._filepaths.clear()
-        self._filled_rows.clear()
+        self._indices_filled.clear()
         self._update_rows()
 
     def apply_type_fx_to_segment(self, segment: object, type_setup: str) -> bool:
@@ -530,11 +558,11 @@ class ApplyTypeTimelineFxToSegments:
         return True
 
     def _selected_indices(self) -> list[int]:
-        """Return indices of the selected rows that are not hidden."""
+        """Return segment indices of the selected rows that are not hidden."""
         table = self._windows['main'].segments_table
         return [
-            index for index in table.selected_row_indices()
-            if not table.isRowHidden(index)
+            self._segment_index(row) for row in table.selected_row_indices()
+            if not table.isRowHidden(row)
         ]
 
     def _process_segments(self) -> None:
@@ -546,7 +574,6 @@ class ApplyTypeTimelineFxToSegments:
         handles cancellation.  Prints completion or cancellation message, and
         shows an error window if any segments were skipped.
         """
-        table = self._windows['main'].segments_table
         indices = self._selected_indices()
         self._windows['progress'] = PyFlameProgressWindow(
             'Progress', len(indices)
@@ -562,7 +589,7 @@ class ApplyTypeTimelineFxToSegments:
             self._windows['progress'].set_text(
                 f'Apply Type TimelineFX to {row.describe()}')
             loaded = self.apply_type_fx_to_segment(
-                self._segments[index], table.get_item(index, 'Filename').text()
+                self._segments[index], self._get_filepath(index)
             )
             processed += 1
             if not loaded:
