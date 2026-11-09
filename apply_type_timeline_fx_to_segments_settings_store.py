@@ -1,9 +1,9 @@
 """Settings Store Module.
 
-Script Version: 1.0.0
+Script Version: 1.1.0
 URL: http://www.github.com/khanrahan/settings-store
 Creation Date: 10.27.26
-Update Date: 10.27.26
+Update Date: 11.09.26
 
 Description:
     This module provides the SettingsStore class for managing application
@@ -44,12 +44,20 @@ class SettingsStore(Generic[P]):
         </settings>
 
     Presets are loaded from the <version> element whose major version
-    matches the running script. Older major-version blocks are left in the
-    file unused. Other children of <version> (for example history) can
-    be loaded the same way as presets.
+    matches the running script. When the running major version has no
+    block yet, presets are migrated from the newest older major-version
+    block through the Preset subclass's _migrate hook. The converted
+    presets live in memory until save() and migrated_from names the old
+    version; the old block is never modified. Higher major-version blocks
+    are never migrated from. Other children of <version> (for example
+    history) can be loaded the same way as presets.
 
     Each script passes its own Preset subclass, which the store uses to
-    build the presets it returns.
+    build the presets it returns and to convert its own older presets.
+
+    Attributes:
+        migrated_from: Version text of the older block whose presets were
+            migrated by the latest load(), or None if nothing was migrated.
 
     Example:
         >>> store = SettingsStore(
@@ -89,6 +97,7 @@ class SettingsStore(Generic[P]):
         self.tree = None
         self._version_element = None
         self._presets_element = None
+        self.migrated_from = None
         self.load()
 
     def load(self) -> None:
@@ -99,8 +108,13 @@ class SettingsStore(Generic[P]):
         doesn't exist, creates a new empty XML tree structure.
 
         After loading or creating the tree, resolves the current major
-        version element and then the presets container beneath it.
+        version element and then the presets container beneath it. If the
+        running major version had no block, presets from the newest older
+        major version are migrated into the new one (see
+        _load_version_element) and migrated_from is set; otherwise it is
+        None. Nothing is written to disk until save().
         """
+        self.migrated_from = None
         if self.file.is_file():
             try:
                 self.tree = Etree.parse(self.file)
@@ -146,10 +160,11 @@ class SettingsStore(Generic[P]):
         Finds the highest saved <version> whose major number matches
         self.version (for example, running 3.1.0 with 3.0.0 and
         3.2.0 saved selects 3.2.0). If none exists, appends a new
-        empty version element. The selected element's text is then set to
-        self.version so the next save records the running version.
-        Other major-version blocks are left untouched so later siblings of
-        <presets> can share this same element.
+        version element and migrates presets into it from the newest
+        older major version (see _migrate_presets). The selected element's
+        text is then set to self.version so the next save records the
+        running version. Other major-version blocks are left untouched so
+        later siblings of <presets> can share this same element.
         """
         script = self.tree.find(self.ELEMENT_SCRIPT_NAME)
         if script is None:
@@ -168,8 +183,56 @@ class SettingsStore(Generic[P]):
         )
         if element is None:
             element = Etree.SubElement(script, self.ELEMENT_VERSION)
+            self._migrate_presets(script, element)
         element.text = self.version  # Update the current version
         self._version_element = element
+
+    def _migrate_presets(self, script: Etree.Element, element: Etree.Element) -> None:
+        """Copy migrated presets from the newest older major version.
+
+        Only blocks with a lower major number than self.version are
+        considered, so presets are never migrated from a higher major.
+        Each old preset element goes through the preset class's _migrate
+        hook; None results and presets without a name are skipped. A preset
+        whose conversion raises is skipped too, with a printed warning, so
+        one bad old preset can't stop the settings from loading. The old
+        block is not modified. migrated_from is set only if at least one
+        preset was copied.
+
+        Args:
+            script: The script_name element holding the version blocks.
+            element: The new, empty version element to receive presets.
+        """
+        target = self._version_key(self.version)[0]
+        older = [
+            child
+            for child in script.findall(self.ELEMENT_VERSION)
+            if child is not element
+            and (child.text or '').strip()
+            and self._version_key(child.text)[0] < target
+        ]
+        if not older:
+            return
+        source = max(older, key=lambda child: self._version_key(child.text))
+        old_version = source.text.strip()
+
+        migrated = []
+        for old in source.findall(f'{self.ELEMENT_PRESETS}/{self.ELEMENT_PRESET}'):
+            try:
+                preset = self.preset_class._migrate(old, old_version)
+                if preset is not None and preset.name:
+                    migrated.append(preset.to_element())
+            except Exception as error:  # A script's own code; keep loading
+                name = old.get('name') or old.findtext('name') or 'unnamed'
+                print(
+                    f'Skipped preset "{name}" from version {old_version}: '
+                    f'{type(error).__name__}: {error}')
+        if not migrated:
+            return
+
+        presets = Etree.SubElement(element, self.ELEMENT_PRESETS)
+        presets.extend(migrated)
+        self.migrated_from = old_version
 
     def _load_presets_element(self) -> None:
         """Store the presets container under the current version element.

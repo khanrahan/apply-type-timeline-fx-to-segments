@@ -1,9 +1,9 @@
 """Preset Module.
 
-Script Version: 1.0.0
+Script Version: 1.1.0
 URL: http://www.github.com/khanrahan/settings-store
 Creation Date: 10.27.26
-Update Date: 10.27.26
+Update Date: 11.09.26
 
 Description:
     This module provides the Preset base class for representing preset
@@ -24,6 +24,11 @@ class Preset:
     override _decode and _encode to convert those fields to and from XML
     attribute text. The base class always stores the name as the name
     attribute, which SettingsStore uses to find presets.
+
+    Scripts can also override _migrate to convert presets saved by an older
+    major version of the script, whose XML layout may differ from the
+    current one. SettingsStore finds the old elements and calls the hook;
+    the subclass does the conversion.
 
     Attributes:
         name: Unique preset identifier.
@@ -63,3 +68,25 @@ class Preset:
             Attribute names mapped to text, excluding name.
         """
         return {}
+
+    @classmethod
+    def _migrate(cls, element: Element, version: str) -> Self | None:
+        """Return a preset converted from an older major version, or None.
+
+        SettingsStore calls this for each preset saved under the newest
+        older major version when the running major version has no saved
+        block yet. The old layout may differ from the current one, so the
+        element is passed untouched; read whichever attributes or child
+        elements that version wrote.
+
+        Args:
+            element: The old preset element, exactly as saved (read its
+                attributes or child elements, whichever the old version
+                wrote).
+            version: The old <version> block's text, for example '2.1.2'.
+
+        Returns:
+            The converted preset, or None to skip this element. The base
+            class returns None, meaning nothing is migrated.
+        """
+        return None
