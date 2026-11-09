@@ -45,11 +45,14 @@ from one folder.
   renamed. Fix them there first, then copy across.
 - Windows: `_window_main`, `_window_save_preset`. They emit Qt signals; the
   controller connects them and pushes data in through properties.
-- Widgets: `_pyflame_*` (`PyFlameButton`, `PyFlameTableWidget`, …) plus
-  `_button_mixin` and `_window_mixin` are copies of the pyflame-lib-knhn
-  library (`../pyflame-lib-knhn/`), with only their imports renamed
-  (`pyflame_button_mixin` → `_button_mixin`, `pyflame_window_mixin` →
-  `_window_mixin`). Fix them there first, then copy across.
+- Widgets: `_pyflame_*` (`PyFlameButton`, `PyFlameTableWidget`,
+  `PyFlameWindowMessage`, `PyFlamePushButtonToken`, …) plus
+  `_pyflame_button_mixin` and `_pyflame_window_mixin` are copies of the
+  pyflame-lib-knhn library (`../pyflame-lib-knhn/`), with only their imports
+  renamed (`pyflame_button_mixin` → `_pyflame_button_mixin`,
+  `pyflame_window_mixin` → `_pyflame_window_mixin`). Fix them there first,
+  then copy across. Imports the longer names push past 88 characters are
+  wrapped.
 - Library copies come from each library's `master` branch. To check one,
   apply the same import renames to the library file and `diff` it against
   the copy; only an empty diff means it is current.
@@ -81,10 +84,16 @@ from one folder.
 Presets live in
 `~/.config/apply-type-timelinefx-to-segments/apply_type_timeline_fx_to_segments.xml`
 under `<script_name>/<version>/<presets>`. `SettingsStore` loads the highest
-saved `<version>` with the running major version; presets from other major
-versions are not loaded and stay in the file untouched.
+saved `<version>` with the running major version; other major versions'
+blocks stay in the file untouched.
 
 `PresetApplyTypeTimelineFxToSegments` (in `_preset`) subclasses the
 library's `Preset` with `path`, `pattern` and `find` fields. An empty saved
 `path` stays empty; the controller uses the project setups folder only when
 no preset is selected.
+
+v1 saved the same `name`, `path`, `pattern` and `find` attributes under its
+own `<version>` block. The first time v2 runs, the library's
+`Preset._migrate` hook calls `PresetApplyTypeTimelineFxToSegments._migrate`,
+which copies the v1 presets into the v2 block. The v1 block is left
+untouched, so going back to v1 still finds its presets.
