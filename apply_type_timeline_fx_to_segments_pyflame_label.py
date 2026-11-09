@@ -1,9 +1,9 @@
 """PyFlame Label Widget Module.
 
-Script Version: 2.0.0
+Script Version: 3.0.1
 URL: http://www.github.com/khanrahan/
 Creation Date: 10.28.26
-Update Date: 11.05.26
+Update Date: 11.09.26
 
 Description:
     This module provides the PyFlameLabel widget class for creating

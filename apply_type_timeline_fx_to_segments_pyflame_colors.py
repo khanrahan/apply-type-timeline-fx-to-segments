@@ -1,9 +1,9 @@
 """PyFlame Colors Module.
 
-Script Version: 2.0.0
+Script Version: 3.0.1
 URL: http://www.github.com/khanrahan/
 Creation Date: 10.28.26
-Update Date: 11.05.26
+Update Date: 11.09.26
 
 Description:
     This module provides centralized color constants for PyFlame UI styling.
@@ -60,3 +60,9 @@ class PyFlameColors:
     # Selection colors
     SELECTION_TEXT = 'rgb(38, 38, 38)'  # Selection text
     SELECTION_BG = 'rgb(184, 177, 167)'  # Selection background
+
+    # Ribbon colors
+    RIBBON_BG_SOURCE = 'rgb(6, 56, 52)'  # Source FX ribbon unchecked
+    RIBBON_BG_SOURCE_CHECKED = 'rgb(17, 90, 82)'  # Source FX ribbon checked
+    RIBBON_BG_DISABLED = 'rgb(50, 50, 50)'  # Ribbon disabled gradient stop
+    RIBBON_TEXT_DISABLED = 'rgb(109, 109, 109)'  # Ribbon disabled text

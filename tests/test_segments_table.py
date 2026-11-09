@@ -200,7 +200,7 @@ def rig(
     monkeypatch.setattr(module, 'CONFIG_FOLDER', str(tmp_path / 'config'))
     errors_shown = []
     monkeypatch.setattr(
-        module.PyFlameMessageWindow,
+        module.PyFlameWindowMessage,
         'error',
         lambda *args, **_kwargs: errors_shown.append(args),
     )

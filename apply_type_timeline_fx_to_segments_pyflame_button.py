@@ -1,9 +1,9 @@
 """PyFlame Button Widget Module.
 
-Script Version: 2.0.0
+Script Version: 3.0.1
 URL: http://www.github.com/khanrahan/
 Creation Date: 10.28.26
-Update Date: 11.05.26
+Update Date: 11.09.26
 
 Description:
     This module provides the PyFlameButton widget class for creating
@@ -16,8 +16,6 @@ Credits:
     http://github.com/logik-portal/pyflame
 """
 
-from collections.abc import Callable
-
 from PySide6 import QtCore, QtWidgets
 
 from apply_type_timeline_fx_to_segments_pyflame_colors import PyFlameColors
@@ -26,29 +24,25 @@ from apply_type_timeline_fx_to_segments_pyflame_colors import PyFlameColors
 class PyFlameButton(QtWidgets.QPushButton):
     """Custom PyFlame Button Widget.
 
-    A custom push button widget with Flame-style theming that executes a
-    callback function when clicked. The widget supports two color styles:
+    A custom push button widget with Flame-style theming. Connect to its
+    standard clicked signal to react to a click. The widget supports two
+    color styles:
     normal (grey background) and blue (blue background). The widget is
     non-focusable and maintains a consistent height across all instances.
 
     Examples:
         Basic usage:
-            >>> def do_something():
+            >>> def on_ok():
             ...     print('Button clicked')
-            >>> button = PyFlameButton('Click Me', do_something)
-
-        With blue color:
-            >>> button = PyFlameButton(
-            ...     'Click Me', do_something, button_color='blue')
+            >>> button = PyFlameButton('Ok', button_color='blue')
+            >>> button.clicked.connect(on_ok)
 
         With custom width:
-            >>> button = PyFlameButton(
-            ...     'Click Me', do_something, button_width=200)
+            >>> button = PyFlameButton('Ok', button_width=200)
 
         With custom width and max width:
             >>> button = PyFlameButton(
-            ...     'Click Me', do_something,
-            ...     button_width=200, button_max_width=400)
+            ...     'Ok', button_width=200, button_max_width=400)
     """
 
     _BUTTON_COLORS = ('normal', 'blue')
@@ -101,7 +95,6 @@ class PyFlameButton(QtWidgets.QPushButton):
     def __init__(
             self,
             button_name: str,
-            connect: Callable[[], None],
             button_color: str = 'normal',
             button_width: int | None = None,
             button_max_width: int | None = None
@@ -110,15 +103,11 @@ class PyFlameButton(QtWidgets.QPushButton):
 
         Validates all parameters, applies default values if not provided, and
         initializes the widget properties with Flame-themed styling. The widget
-        is configured as a non-focusable push button that executes a callback
-        function when clicked.
+        is configured as a non-focusable push button.
 
         Args:
             button_name: Text to display on the button. Must be a non-empty
                 string.
-            connect: Callback function to execute when the button is clicked.
-                Must be callable and cannot be None. The function should take
-                no arguments.
             button_color: Style color for the button. Must be one of: 'normal'
                 or 'blue'. Defaults to 'normal'. The 'normal' style uses a grey
                 background, while 'blue' uses a blue background with slightly
@@ -130,8 +119,7 @@ class PyFlameButton(QtWidgets.QPushButton):
                 button_width.
 
         Raises:
-            TypeError: If button_name is not a string, if connect is None or
-                not callable, if button_color is not a string, or if
+            TypeError: If button_name or button_color is not a string, or if
                 button_width or button_max_width are not integers (when
                 provided).
             ValueError: If button_name is empty, if button_color is not one of
@@ -153,7 +141,6 @@ class PyFlameButton(QtWidgets.QPushButton):
         self._check_button_width(button_width)
         self._check_button_max_width(button_max_width)
         self._check_button_width_constraints(button_width, button_max_width)
-        self._check_connect(connect)
 
         # Stylesheet mapping for button colors
         self._stylesheets = {
@@ -170,9 +157,6 @@ class PyFlameButton(QtWidgets.QPushButton):
 
         # Text
         self.setText(button_name)
-
-        # Signal connection
-        self.clicked.connect(connect)
 
         # Stylesheet
         self.setStyleSheet(
@@ -193,21 +177,6 @@ class PyFlameButton(QtWidgets.QPushButton):
                 f'button_name must be a string, got {type(button_name).__name__}')
         if not button_name:
             raise ValueError('button_name cannot be empty')
-
-    def _check_connect(self, connect: Callable[[], None]) -> None:
-        """Validate connect parameter.
-
-        Args:
-            connect: Callback function to validate.
-
-        Raises:
-            TypeError: If connect is None or not callable.
-        """
-        if connect is None:
-            raise TypeError('connect cannot be None')
-        if not callable(connect):
-            raise TypeError(
-                f'connect must be callable, got {type(connect).__name__}')
 
     def _check_button_color(self, button_color: str) -> None:
         """Validate button_color parameter.

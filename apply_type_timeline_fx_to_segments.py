@@ -48,11 +48,11 @@ from PySide6 import QtCore, QtGui, QtWidgets  # pylint: disable=import-error
 from apply_type_timeline_fx_to_segments_preset import (
     PresetApplyTypeTimelineFxToSegments,
 )
-from apply_type_timeline_fx_to_segments_pyflame_message_window import (
-    PyFlameMessageWindow,
+from apply_type_timeline_fx_to_segments_pyflame_window_message import (
+    PyFlameWindowMessage,
 )
-from apply_type_timeline_fx_to_segments_pyflame_progress_window import (
-    PyFlameProgressWindow,
+from apply_type_timeline_fx_to_segments_pyflame_window_progress import (
+    PyFlameWindowProgress,
 )
 from apply_type_timeline_fx_to_segments_segment_row import SegmentRow
 from apply_type_timeline_fx_to_segments_settings_store import SettingsStore
@@ -575,7 +575,7 @@ class ApplyTypeTimelineFxToSegments:
         shows an error window if any segments were skipped.
         """
         indices = self._selected_indices()
-        self._windows['progress'] = PyFlameProgressWindow(
+        self._windows['progress'] = PyFlameWindowProgress(
             'Progress', len(indices)
         )
         processed = 0
@@ -605,7 +605,7 @@ class ApplyTypeTimelineFxToSegments:
 
         if skipped:
             self._message(f'{skipped} of {processed} segments skipped')
-            PyFlameMessageWindow.error(
+            PyFlameWindowMessage.error(
                 f'{skipped} of {processed} segments skipped.<br/>'
                 'See the shell for details.',
                 title='Segments Skipped',
@@ -641,7 +641,7 @@ class ApplyTypeTimelineFxToSegments:
                 find=self._windows['main'].find,
             )
 
-            if duplicate and PyFlameMessageWindow.confirm(
+            if duplicate and PyFlameWindowMessage.confirm(
                     'Overwrite Existing Preset', 'Are you '
                     + 'sure want to permanently overwrite this preset?' + '<br/>'
                     + 'This operation cannot be undone.'):
@@ -656,7 +656,7 @@ class ApplyTypeTimelineFxToSegments:
                 self._message(f'{self._windows["save"].name} preset saved '
                               f'to {self._settings_file}')
             except OSError:  # removed IOError based on linter rule UP024
-                PyFlameMessageWindow.error(
+                PyFlameWindowMessage.error(
                     f'Check permissions on {self._settings_file}')
 
             self._windows['main'].presets = self._store.preset_names
@@ -670,7 +670,7 @@ class ApplyTypeTimelineFxToSegments:
         preset list, and selects the first available preset (or clears if
         none).  Updates the UI to reflect the deletion.
         """
-        if PyFlameMessageWindow.confirm(
+        if PyFlameWindowMessage.confirm(
                 'Confirm Operation',
                 'Are you sure you want to permanently delete this preset?<br/>'
                 'This operation cannot be undone.'
@@ -693,7 +693,7 @@ class ApplyTypeTimelineFxToSegments:
     def _on_ok_clicked(self) -> None:
         """OK button press."""
         if not self._selected_indices():
-            PyFlameMessageWindow.error(
+            PyFlameWindowMessage.error(
                 'Please select at least one row/segment to proceed.',
                 title='No Segments Selected',
             )

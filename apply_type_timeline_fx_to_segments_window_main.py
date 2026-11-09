@@ -17,11 +17,11 @@ from apply_type_timeline_fx_to_segments_pyflame_push_button import PyFlamePushBu
 from apply_type_timeline_fx_to_segments_pyflame_push_button_menu import (
     PyFlamePushButtonMenu,
 )
-from apply_type_timeline_fx_to_segments_pyflame_table_widget import PyFlameTableWidget
-from apply_type_timeline_fx_to_segments_pyflame_token_push_button import (
-    PyFlameTokenPushButton,
+from apply_type_timeline_fx_to_segments_pyflame_push_button_token import (
+    PyFlamePushButtonToken,
 )
-from apply_type_timeline_fx_to_segments_window_mixin import WindowMixin
+from apply_type_timeline_fx_to_segments_pyflame_table_widget import PyFlameTableWidget
+from apply_type_timeline_fx_to_segments_pyflame_window_mixin import WindowMixin
 
 
 class WindowMain(WindowMixin, QtWidgets.QWidget):
@@ -108,32 +108,58 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     def _init_buttons(self) -> None:
         """Initialize all button widgets used in the window."""
-        self._buttons['preset'] = PyFlamePushButtonMenu(
-            '',
-            [],
-            menu_action=self.signal_preset.emit,
-        )
+        self._buttons['preset'] = PyFlamePushButtonMenu()
+        self._buttons['preset'].selected_option.connect(
+            self._on_preset_selected)
         # over to Save btn
         self._buttons['preset'].setMaximumSize(QtCore.QSize(4000, 28))
 
-        self._buttons['preset_save'] = PyFlameButton(
-            'Save', self.signal_save.emit, button_width=110)
+        self._buttons['preset_save'] = PyFlameButton('Save', button_width=110)
+        self._buttons['preset_save'].clicked.connect(self._on_save_clicked)
         self._buttons['preset_delete'] = PyFlameButton(
-            'Delete', self.signal_delete.emit, button_width=110)
+            'Delete', button_width=110)
+        self._buttons['preset_delete'].clicked.connect(
+            self._on_delete_clicked)
 
-        self._buttons['tokens'] = PyFlameTokenPushButton(
-            'Add Token', {}, self._line_edits['pattern'], sort=True)
+        self._buttons['tokens'] = PyFlamePushButtonToken(
+            self._line_edits['pattern'], sort=True)
 
         self._buttons['find_segment'] = PyFlamePushButton(
             'Find Segment',
             bool(self._line_edits['find'].text()),
         )
-        self._buttons['find_segment'].clicked.connect(self.signal_find_btn.emit)
+        self._buttons['find_segment'].clicked.connect(
+            self._on_find_segment_clicked)
 
-        self._buttons['ok'] = PyFlameButton(
-             'Ok', self.signal_ok.emit, button_color='blue')
+        self._buttons['ok'] = PyFlameButton('Ok', button_color='blue')
+        self._buttons['ok'].clicked.connect(self._on_ok_clicked)
         self._buttons['ok'].setAutoDefault(True)  # doesnt make Enter key work
-        self._buttons['cancel'] = PyFlameButton('Cancel', self.signal_cancel.emit)
+        self._buttons['cancel'] = PyFlameButton('Cancel')
+        self._buttons['cancel'].clicked.connect(self._on_cancel_clicked)
+
+    def _on_preset_selected(self, _option: str) -> None:
+        """Emit signal_preset; ignore the option the menu button emits."""
+        self.signal_preset.emit()
+
+    def _on_save_clicked(self) -> None:
+        """Emit signal_save; ignore the checked state clicked emits."""
+        self.signal_save.emit()
+
+    def _on_delete_clicked(self) -> None:
+        """Emit signal_delete; ignore the checked state clicked emits."""
+        self.signal_delete.emit()
+
+    def _on_find_segment_clicked(self) -> None:
+        """Emit signal_find_btn; ignore the checked state clicked emits."""
+        self.signal_find_btn.emit()
+
+    def _on_ok_clicked(self) -> None:
+        """Emit signal_ok; ignore the checked state clicked emits."""
+        self.signal_ok.emit()
+
+    def _on_cancel_clicked(self) -> None:
+        """Emit signal_cancel; ignore the checked state clicked emits."""
+        self.signal_cancel.emit()
 
     def _init_tables(self) -> None:
         """Initialize the segments table widget.

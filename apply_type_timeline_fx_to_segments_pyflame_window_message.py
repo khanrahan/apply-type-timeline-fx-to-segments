@@ -1,12 +1,12 @@
-"""PyFlame Message Window Widget Module.
+"""PyFlame Window Message Widget Module.
 
-Script Version: 2.0.0
+Script Version: 3.0.1
 URL: http://www.github.com/khanrahan/
 Creation Date: 10.28.26
-Update Date: 11.05.26
+Update Date: 11.09.26
 
 Description:
-    This module provides the PyFlameMessageWindow widget class for creating
+    This module provides the PyFlameWindowMessage widget class for creating
     Flame-themed message dialog windows.
 
 Credits:
@@ -21,11 +21,14 @@ from PySide6 import QtCore, QtGui, QtWidgets
 from apply_type_timeline_fx_to_segments_pyflame_button import PyFlameButton
 from apply_type_timeline_fx_to_segments_pyflame_colors import PyFlameColors
 from apply_type_timeline_fx_to_segments_pyflame_label import PyFlameLabel
-from apply_type_timeline_fx_to_segments_window_mixin import WindowDragMixin, WindowMixin
+from apply_type_timeline_fx_to_segments_pyflame_window_mixin import (
+    WindowDragMixin,
+    WindowMixin,
+)
 
 
-class PyFlameMessageWindow(WindowDragMixin, WindowMixin, QtWidgets.QDialog):
-    """Custom PyFlame Message Window Widget.
+class PyFlameWindowMessage(WindowDragMixin, WindowMixin, QtWidgets.QDialog):
+    """Custom PyFlame Window Message Widget.
 
     A custom dialog window with Flame-style theming that displays a message
     to the user. The window can be used to show informational messages, errors,
@@ -36,21 +39,21 @@ class PyFlameMessageWindow(WindowDragMixin, WindowMixin, QtWidgets.QDialog):
 
     Examples:
         Error message:
-            >>> PyFlameMessageWindow.error('An error occurred', parent)
+            >>> PyFlameWindowMessage.error('An error occurred', parent)
 
         Confirmation dialog:
-            >>> if PyFlameMessageWindow.confirm(
+            >>> if PyFlameWindowMessage.confirm(
             ...     'Confirm Operation',
             ...     'Are you sure you want to proceed?', parent):
             ...     print('User confirmed')
 
         Warning dialog:
-            >>> if PyFlameMessageWindow.warning(
+            >>> if PyFlameWindowMessage.warning(
             ...     'Warning', 'This operation cannot be undone', parent):
             ...     proceed_with_operation()
 
         Informational message:
-            >>> PyFlameMessageWindow(
+            >>> PyFlameWindowMessage(
             ...     'Information', 'message',
             ...     'Operation completed successfully', parent).exec()
 
@@ -83,7 +86,7 @@ class PyFlameMessageWindow(WindowDragMixin, WindowMixin, QtWidgets.QDialog):
             message: str,
             parent: QtWidgets.QWidget | None = None
     ) -> None:
-        """Initialize the PyFlameMessageWindow instance.
+        """Initialize the PyFlameWindowMessage instance.
 
         Validates all parameters, stores instance variables, and initializes
         the window properties, UI widgets, and layout. The window is centered
@@ -123,10 +126,10 @@ class PyFlameMessageWindow(WindowDragMixin, WindowMixin, QtWidgets.QDialog):
 
         # Side bar color mapping for message types
         self._side_bar_colors = {
-            'confirm': PyFlameMessageWindow._GREY,
-            'error': PyFlameMessageWindow._YELLOW_GOLD,
-            'message': PyFlameMessageWindow._BLUE,
-            'warning': PyFlameMessageWindow._RED,
+            'confirm': PyFlameWindowMessage._GREY,
+            'error': PyFlameWindowMessage._YELLOW_GOLD,
+            'message': PyFlameWindowMessage._BLUE,
+            'warning': PyFlameWindowMessage._RED,
         }
 
         # Store instance variables
@@ -207,12 +210,15 @@ class PyFlameMessageWindow(WindowDragMixin, WindowMixin, QtWidgets.QDialog):
         # Create buttons based on message type
         if message_type in ('confirm', 'warning'):
             self.confirm_button = PyFlameButton(
-                'Confirm', self.accept, button_color='blue', button_width=110)
-            self.cancel_button = PyFlameButton('Cancel', self.reject, button_width=110)
+                'Confirm', button_color='blue', button_width=110)
+            self.confirm_button.clicked.connect(self.accept)
+            self.cancel_button = PyFlameButton('Cancel', button_width=110)
+            self.cancel_button.clicked.connect(self.reject)
             self.ok_button = None
         else:
             self.ok_button = PyFlameButton(
-                'Ok', self.accept, button_color='blue', button_width=110)
+                'Ok', button_color='blue', button_width=110)
+            self.ok_button.clicked.connect(self.accept)
             self.confirm_button = None
             self.cancel_button = None
 

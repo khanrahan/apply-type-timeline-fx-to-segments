@@ -1,12 +1,12 @@
-"""PyFlame Token Push Button Widget Module.
+"""PyFlame Push Button Token Widget Module.
 
-Script Version: 2.0.0
+Script Version: 3.0.1
 URL: http://www.github.com/khanrahan/
 Creation Date: 10.28.26
-Update Date: 11.05.26
+Update Date: 11.09.26
 
 Description:
-    This module provides the PyFlameTokenPushButton widget class for creating
+    This module provides the PyFlamePushButtonToken widget class for creating
     Flame-themed push buttons with token dropdown menus.
 
 Credits:
@@ -19,12 +19,12 @@ from functools import partial
 
 from PySide6 import QtCore, QtWidgets
 
-from apply_type_timeline_fx_to_segments_button_mixin import ButtonMixin
+from apply_type_timeline_fx_to_segments_pyflame_button_mixin import ButtonMixin
 from apply_type_timeline_fx_to_segments_pyflame_colors import PyFlameColors
 
 
-class PyFlameTokenPushButton(ButtonMixin, QtWidgets.QPushButton):
-    """Custom PyFlame Token Push Button Widget.
+class PyFlamePushButtonToken(ButtonMixin, QtWidgets.QPushButton):
+    """Custom PyFlame Push Button Token Widget.
 
     A custom push button widget with Flame-style theming that displays a
     dropdown menu of tokens. When a token is selected from the menu, it is
@@ -39,16 +39,20 @@ class PyFlameTokenPushButton(ButtonMixin, QtWidgets.QPushButton):
             ...     'User Name': '<user>'
             ... }
             >>> line_edit = QtWidgets.QLineEdit()
-            >>> button = PyFlameTokenPushButton(
-            ...     'Add Token', token_dict, line_edit)
+            >>> button = PyFlamePushButtonToken(
+            ...     line_edit, token_dict=token_dict)
+
+        Filling the menu later:
+            >>> button = PyFlamePushButtonToken(line_edit)
+            >>> button.populate_menu(token_dict)
 
         With sorting enabled:
-            >>> button = PyFlameTokenPushButton(
-            ...     'Add Token', token_dict, line_edit, sort=True)
+            >>> button = PyFlamePushButtonToken(
+            ...     line_edit, token_dict=token_dict, sort=True)
 
-        Custom button dimensions:
-            >>> button = PyFlameTokenPushButton(
-            ...     'Add Token', token_dict, line_edit,
+        Custom button name and dimensions:
+            >>> button = PyFlamePushButtonToken(
+            ...     line_edit, 'Insert', token_dict,
             ...     button_width=150, button_max_width=400)
     """
 
@@ -63,25 +67,27 @@ class PyFlameTokenPushButton(ButtonMixin, QtWidgets.QPushButton):
 
     def __init__(
             self,
-            button_name: str,
-            token_dict: dict[str, str],
             token_dest: QtWidgets.QLineEdit,
+            button_name: str = 'Add Token',
+            token_dict: dict[str, str] | None = None,
             button_width: int = 110,
             button_max_width: int = 300,
-            sort: bool = False
+            sort: bool = False,
     ) -> None:
-        """Initialize the PyFlameTokenPushButton instance.
+        """Initialize the PyFlamePushButtonToken instance.
 
         Validates all parameters, stores instance variables, and initializes
         the button UI components.
 
         Args:
-            button_name: Text displayed on the button.
+            token_dest: LineEdit widget where selected tokens will be inserted.
+            button_name: Text displayed on the button. Defaults to
+                'Add Token'.
             token_dict: Dictionary mapping token display names to token values.
                 Keys are the names shown in the menu, values are the tokens
                 inserted into the LineEdit. Format: {'Display Name':
-                '<Token>'}.
-            token_dest: LineEdit widget where selected tokens will be inserted.
+                '<Token>'}. Defaults to None, which gives an empty menu until
+                populate_menu is called.
             button_width: Minimum width of the button in pixels. Defaults to
                 110.
             button_max_width: Maximum width of the button in pixels. Defaults
@@ -93,13 +99,17 @@ class PyFlameTokenPushButton(ButtonMixin, QtWidgets.QPushButton):
             ValueError: If token_dest is None, button_width or
                 button_max_width are non-positive, or button_max_width <
                 button_width.
-            TypeError: If token_dict keys or values are not strings.
+            TypeError: If token_dest is not a QLineEdit, or token_dict keys
+                or values are not strings.
         """
         super().__init__()
 
+        if token_dict is None:
+            token_dict = {}
+
         # Validate parameters
-        self._check_token_dict(token_dict)
         self._check_token_dest(token_dest)
+        self._check_token_dict(token_dict)
         self._check_button_dimensions(button_width, button_max_width)
 
         # Store instance variables
@@ -140,9 +150,14 @@ class PyFlameTokenPushButton(ButtonMixin, QtWidgets.QPushButton):
 
         Raises:
             ValueError: If token_dest is None.
+            TypeError: If token_dest is not a QLineEdit.
         """
         if token_dest is None:
             raise ValueError('token_dest cannot be None')
+        if not isinstance(token_dest, QtWidgets.QLineEdit):
+            raise TypeError(
+                'token_dest must be a QLineEdit, got '
+                f'{type(token_dest).__name__}')
 
     def _get_token_names_sorted(self, item: tuple[str, str]) -> tuple[str, bool]:
         """Get sorted keys for token items.
