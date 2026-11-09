@@ -47,3 +47,27 @@ def test_to_element_from_element_roundtrip() -> None:
     restored = PresetApplyTypeTimelineFxToSegments.from_element(
         original.to_element())
     assert restored == original
+
+
+def test_migrate_reads_v1_attributes() -> None:
+    preset = PresetApplyTypeTimelineFxToSegments._migrate(
+        Element('preset', attrib={
+            'name': 'TEST',
+            'path': '/some/setups',
+            'pattern': '<name>_v<version##>.type_node',
+            'find': 'TITLE',
+        }), '1.1.0')
+    assert preset == PresetApplyTypeTimelineFxToSegments(
+        name='TEST',
+        path='/some/setups',
+        pattern='<name>_v<version##>.type_node',
+        find='TITLE',
+    )
+
+
+def test_migrate_missing_attributes_use_defaults() -> None:
+    preset = PresetApplyTypeTimelineFxToSegments._migrate(
+        Element('preset', attrib={'name': 'Bare'}), '1.1.0')
+    assert preset.path == ''
+    assert preset.pattern == DEFAULT_PATTERN
+    assert preset.find == ''

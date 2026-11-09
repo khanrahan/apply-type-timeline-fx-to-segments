@@ -83,14 +83,33 @@ def test_existing_1_1_0_file_loads(tmp_path: Path) -> None:
     assert preset.find == 'TEST'
 
 
-def test_1_x_file_loads_no_presets_for_2_0_0(tmp_path: Path) -> None:
+def test_1_x_presets_migrate_for_2_0_0(tmp_path: Path) -> None:
     path = tmp_path / 'settings.xml'
     path.write_text(LEGACY_XML)
     store = _store(path, '2.0.0')
-    assert store.preset_names == []
 
-    store.add_preset(_test_preset())
+    assert store.migrated_from == '1.1.0'
+    assert store.preset_names == ['TEST']
+    assert store.presets['TEST'] == _test_preset()
+
+
+def test_1_x_migration_saves_alongside_the_v1_block(tmp_path: Path) -> None:
+    path = tmp_path / 'settings.xml'
+    path.write_text(LEGACY_XML)
+    store = _store(path, '2.0.0')
     store.save()
+
     script = Etree.parse(path).find('script_name')
-    versions = [element.text for element in script.findall('version')]
-    assert versions == ['1.1.0', '2.0.0']
+    versions = script.findall('version')
+    assert [element.text.strip() for element in versions] == ['1.1.0', '2.0.0']
+    old = versions[0].find('presets/preset')
+    assert old.attrib == {
+        'name': 'TEST',
+        'path': '/some/setups',
+        'pattern': 'type/flame/<name>.type_node',
+        'find': 'TEST',
+    }
+
+    reloaded = _store(path, '2.0.0')
+    assert reloaded.migrated_from is None
+    assert reloaded.presets['TEST'] == _test_preset()

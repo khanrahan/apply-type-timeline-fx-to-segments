@@ -6,7 +6,8 @@ Type TimelineFX to Segments preset stored by SettingsStore.
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Self
+from xml.etree.ElementTree import Element
 
 from apply_type_timeline_fx_to_segments_settings_store_preset import Preset
 
@@ -49,3 +50,20 @@ class PresetApplyTypeTimelineFxToSegments(Preset):
             'pattern': self.pattern,
             'find': self.find,
         }
+
+    @classmethod
+    def _migrate(cls, element: Element, version: str) -> Self | None:
+        """Convert a preset saved by v1.
+
+        v1 stored the same name, path, pattern and find attributes as this
+        version, and its pattern already used angle-bracket tokens, so the
+        attributes are read as they are.
+
+        Args:
+            element: The v1 preset element.
+            version: The v1 version text, e.g. '1.1.0'.
+
+        Returns:
+            The converted preset.
+        """
+        return cls(name=element.get('name', ''), **cls._decode(element.attrib))
