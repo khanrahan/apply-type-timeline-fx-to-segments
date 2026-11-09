@@ -1,9 +1,9 @@
 """Token types for token store patterns.
 
-Script Version: 1.1.0
+Script Version: 1.2.0
 URL: http://www.github.com/khanrahan/token-store
 Creation Date: 10.27.26
-Update Date: 11.01.26
+Update Date: 11.07.26
 
 Description:
     Various token types used in the token store to represent input and output

@@ -1,9 +1,9 @@
 """Input token store.
 
-Script Version: 1.1.0
+Script Version: 1.2.0
 URL: http://www.github.com/khanrahan/token-store
 Creation Date: 10.27.26
-Update Date: 11.01.26
+Update Date: 11.07.26
 
 Description:
     This token store is used to extract values from input using the curly brace
@@ -18,9 +18,16 @@ from apply_type_timeline_fx_to_segments_token import InputToken, InputTokenMax
 
 TOKEN_REGEX = re.compile(r'\{(?P<pattern>\w+)\}')
 
+# Tokens that are enabled only when named in include.
+PATTERNS_OPT_IN = frozenset({'path', 'root'})
+
 
 class TokenStoreInput:
-    """Store tokens that interpret destination folder names."""
+    """Store tokens that interpret destination folder names or a path.
+
+    Call apply to scan the folders inside path, or apply_path to match the
+    pattern against the start of path itself.
+    """
 
     def __init__(
             self,
@@ -31,9 +38,12 @@ class TokenStoreInput:
         """Initialize input tokens for destination path.
 
         Args:
-            path: Destination folder to scan.
+            path: Either the destination folder to scan (apply) or the path
+                to match (apply_path).
             include: Optional token patterns to enable (e.g. ['YYYY', 'MM']).
-                All tokens are enabled when omitted.
+                All tokens except the path tokens (PATTERNS_OPT_IN: path and
+                root) are enabled when omitted. The path tokens must be named
+                here to be enabled.
             exclude: Optional token patterns to disable (e.g. ['version']),
                 applied after include.
 
@@ -67,6 +77,8 @@ class TokenStoreInput:
             InputToken('Hour (24hr)', 'HH', '[0-9]{2}'),
             InputToken('Minute', 'mm', '[0-9]{2}'),
             InputToken('Month', 'MM', '[0-9]{2}'),
+            InputToken('Path', 'path', '.+'),
+            InputToken('Root', 'root', r'[A-Z]:\\'),
             InputTokenMax('Version', 'version', '[0-9]+'),
             InputToken('Year (YY)', 'YY', '[0-9]{2}'),
             InputToken('Year (YYYY)', 'YYYY', '[0-9]{4}'),
@@ -74,7 +86,8 @@ class TokenStoreInput:
         self._validate_filters(tokens)
         tokens = [
             token for token in tokens
-            if self.include is None or token.pattern in self.include
+            if (token.pattern not in PATTERNS_OPT_IN if self.include is None
+                else token.pattern in self.include)
         ]
         tokens = [
             token for token in tokens
@@ -141,6 +154,17 @@ class TokenStoreInput:
         """Scan destination with pattern and derive input token values."""
         self.pattern_regex = self.build_pattern_regex(pattern)
         self.folders = self.find_folders(self.pattern_regex)
+        self.fill_values()
+
+    def apply_path(self, pattern: str) -> None:
+        r"""Match pattern against the start of path and derive token values.
+
+        Text in path after the match is ignored, so J:\{path}\shot finds
+        job in J:\job\shot\plates.
+        """
+        self.pattern_regex = self.build_pattern_regex(pattern)
+        match = self.pattern_regex.match(self.path)
+        self.folders = [(match.group(0), match.groupdict())] if match else []
         self.fill_values()
 
     @property

@@ -1,9 +1,9 @@
 """Output token store.
 
-Script Version: 1.1.0
+Script Version: 1.2.0
 URL: http://www.github.com/khanrahan/token-store
 Creation Date: 10.27.26
-Update Date: 11.01.26
+Update Date: 11.07.26
 
 Description:
     This token store is used to replace tokens for values.  The tokens are
@@ -33,6 +33,10 @@ class TokenStoreOutput:
     Values the library cannot look up itself, such as the project or shot
     name, are passed in through values. Those tokens are only offered when
     their value is given.
+
+    The Path and Root tokens come from the input store instead. They are only
+    offered when the TokenStoreInput has them enabled, which it does only when
+    they are named in its include.
     """
 
     VALUE_PATTERNS = frozenset({
@@ -43,6 +47,8 @@ class TokenStoreOutput:
         'shot name',
         'user',
     })
+
+    INPUT_PATTERNS = frozenset({'path', 'root'})
 
     def __init__(
             self,
@@ -112,7 +118,9 @@ class TokenStoreOutput:
             Token('Hour (24hr)', 'HH', now.strftime('%H')),
             Token('Minute', 'mm', now.strftime('%M')),
             Token('Month', 'MM', now.strftime('%m')),
+            Token('Path', 'path', self._get_input_token_value('path')),
             Token('Project', 'project', self.values.get('project')),
+            Token('Root', 'root', self._get_input_token_value('root')),
             Token('Segment Name', 'segment name', self.values.get('segment name')),
             Token('Sequence Name', 'name', self.values.get('name')),
             Token('Shot Name', 'shot name', self.values.get('shot name')),
@@ -129,6 +137,12 @@ class TokenStoreOutput:
         tokens = [
             token for token in tokens
             if token.pattern not in self.VALUE_PATTERNS or token.pattern in self.values
+        ]
+        tokens = [
+            token for token in tokens
+            if token.pattern not in self.INPUT_PATTERNS
+            or (self.token_store_input is not None
+                and token.pattern in self.token_store_input.tokens)
         ]
         tokens = [
             token for token in tokens

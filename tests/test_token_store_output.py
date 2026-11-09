@@ -187,3 +187,57 @@ def test_fixed_now() -> None:
     outputs = TokenStoreOutput(now=now)
     assert outputs.resolve('<YYYY>-<MM>-<DD> <HH>:<mm>') == '2026-01-02 03:04'
     assert outputs.resolve('<YYYY>-<MM>-<DD> <HH>:<mm>') == '2026-01-02 03:04'
+
+
+def _path_input(path: str = 'x') -> TokenStoreInput:
+    return TokenStoreInput(path, include=['root', 'path'])
+
+
+def test_no_path_tokens_without_input_store() -> None:
+    outputs = TokenStoreOutput()
+    assert 'path' not in outputs.tokens
+    assert 'root' not in outputs.tokens
+
+
+def test_no_path_tokens_with_default_input_store() -> None:
+    outputs = TokenStoreOutput(TokenStoreInput('x'))
+    assert 'path' not in outputs.tokens
+    assert 'root' not in outputs.tokens
+
+
+def test_path_tokens_offered_when_input_has_them() -> None:
+    outputs = TokenStoreOutput(_path_input())
+    assert outputs.name_token_pairs['Path'] == '<path>'
+    assert outputs.name_token_pairs['Root'] == '<root>'
+
+
+def test_path_tokens_include_and_exclude_do_not_raise() -> None:
+    assert TokenStoreOutput(include=['path']).tokens == {}
+    assert TokenStoreOutput(exclude=['root']).tokens
+    outputs = TokenStoreOutput(_path_input(), exclude=['root'])
+    assert 'path' in outputs.tokens
+    assert 'root' not in outputs.tokens
+
+
+def test_resolve_path_token() -> None:
+    inputs = _path_input('J:\\dir\\file')
+    inputs.apply_path('J:\\{path}')
+    outputs = TokenStoreOutput(inputs)
+    assert outputs.resolve('/mnt/<path>') == '/mnt/dir\\file'
+
+
+def test_resolve_path_without_match_is_empty() -> None:
+    inputs = _path_input('/other/file')
+    inputs.apply_path('J:\\{path}')
+    outputs = TokenStoreOutput(inputs)
+    assert outputs.resolve('/mnt/<path>') == '/mnt/'
+
+
+def test_resolve_reads_path_live() -> None:
+    inputs = _path_input('J:\\one')
+    inputs.apply_path('J:\\{path}')
+    outputs = TokenStoreOutput(inputs)
+    assert outputs.resolve('<path>') == 'one'
+    inputs.path = 'J:\\two'
+    inputs.apply_path('J:\\{path}')
+    assert outputs.resolve('<path>') == 'two'
