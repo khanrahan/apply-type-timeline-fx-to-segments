@@ -55,6 +55,13 @@ extend-ignore-names = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["D"]
+# Library copies stay identical to their libraries, whose own ruff checks
+# them. The longer script prefix can push a renamed import past 88
+# characters, which would otherwise mean wrapping it.
+"*_pyflame_*.py" = ["E501", "I001"]
+"*_token.py" = ["E501", "I001"]
+"*_token_store_*.py" = ["E501", "I001"]
+"*_settings_store*.py" = ["E501", "I001"]
 
 [tool.ruff.lint.pycodestyle]
 max-doc-length = 79

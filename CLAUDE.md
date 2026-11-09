@@ -51,8 +51,9 @@ from one folder.
   pyflame-lib-knhn library (`../pyflame-lib-knhn/`), with only their imports
   renamed (`pyflame_button_mixin` → `_pyflame_button_mixin`,
   `pyflame_window_mixin` → `_pyflame_window_mixin`). Fix them there first,
-  then copy across. Imports the longer names push past 88 characters are
-  wrapped.
+  then copy across. ruff skips line length and import sorting in the
+  copies (`pyproject.toml`), so they stay identical to the libraries even
+  where a renamed import runs past 88 characters.
 - Library copies come from each library's `master` branch. To check one,
   apply the same import renames to the library file and `diff` it against
   the copy; only an empty diff means it is current.

@@ -20,10 +20,7 @@ from PySide6 import QtCore, QtGui, QtWidgets
 from apply_type_timeline_fx_to_segments_pyflame_button import PyFlameButton
 from apply_type_timeline_fx_to_segments_pyflame_colors import PyFlameColors
 from apply_type_timeline_fx_to_segments_pyflame_label import PyFlameLabel
-from apply_type_timeline_fx_to_segments_pyflame_window_mixin import (
-    WindowDragMixin,
-    WindowMixin,
-)
+from apply_type_timeline_fx_to_segments_pyflame_window_mixin import WindowDragMixin, WindowMixin
 
 
 class PyFlameWindowProgress(WindowDragMixin, WindowMixin, QtWidgets.QDialog):
