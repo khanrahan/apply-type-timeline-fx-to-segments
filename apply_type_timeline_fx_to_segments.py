@@ -129,11 +129,13 @@ class ApplyTypeTimelineFxToSegments:
 
         # Windows
         self._windows = {
-            'parent': self._get_flame_parent(),
+            'parent': WindowMain.get_flame_parent(),
             'main': None,
             'save': None,
             'progress': None,
         }
+        if self._windows['parent'] is None:
+            self._message('Could not find Flame main window!')
         self._windows['main'] = WindowMain(TITLE_VERSION, self._windows['parent'])
         self._windows['save'] = WindowSavePreset(self._windows['main'])
 
@@ -212,25 +214,6 @@ class ApplyTypeTimelineFxToSegments:
                 path=flame.projects.current_project.setups_folder,
             )
         return preset
-
-    def _get_flame_parent(self) -> QtWidgets.QWidget | None:
-        """Get the Flame main window QtWidget for use as parent window.
-
-        Searches through all top-level Qt widgets to find the Flame main window
-        by its object name 'CF Main Window'.
-
-        Returns:
-            The Flame main window QtWidget if found, otherwise None and prints
-            a warning.
-
-        Note:
-            QtWidgets can accept None as a parent, so returning None is safe.
-        """
-        for widget in QtWidgets.QApplication.topLevelWidgets():
-            if widget.objectName() == 'CF Main Window':
-                return widget
-        self._message('Could not find Flame main window!')
-        return None
 
     def _find_segments(self) -> None:
         """Find and collect all valid segments from selected sequences.
