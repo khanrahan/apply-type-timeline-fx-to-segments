@@ -1,9 +1,9 @@
 """Input token store.
 
-Script Version: 1.2.0
+Script Version: 1.3.1
 URL: http://www.github.com/khanrahan/token-store
 Creation Date: 10.27.26
-Update Date: 11.07.26
+Update Date: 12.16.26
 
 Description:
     This token store is used to extract values from input using the curly brace

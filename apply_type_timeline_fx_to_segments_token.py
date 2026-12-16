@@ -1,9 +1,9 @@
 """Token types for token store patterns.
 
-Script Version: 1.2.0
+Script Version: 1.3.1
 URL: http://www.github.com/khanrahan/token-store
 Creation Date: 10.27.26
-Update Date: 11.07.26
+Update Date: 12.16.26
 
 Description:
     Various token types used in the token store to represent input and output
@@ -33,7 +33,7 @@ class Token:
 
     @property
     def token(self) -> str:
-        """Get token string."""
+        """The token string."""
         return f'<{self.pattern}>'
 
     @property
@@ -70,6 +70,38 @@ class TokenIncrement(TokenPadded):
 
 
 @dataclass
+class TokenIndex(Token):
+    """Output token numbering items by position, e.g. <index####@10+10>.
+
+    Its input value is the item's position, counting from 0. Optional
+    modifiers follow the pattern with no spaces, in this order: hashes for
+    zero-padding, @ and the number of the first item, and + and the amount
+    added for each item after it. Without them the first item is 1, the next
+    2, and so on, unpadded.
+    """
+
+    def number(self, start: int = 1, step: int = 1) -> int:
+        """Return this item's number for a start and step."""
+        return start + int(self.input_value or 0) * step
+
+    @property
+    def value(self) -> str:
+        """This item's number with the default start and step."""
+        return str(self.number())
+
+    def resolve(self, text: str) -> str:
+        """Return text with this token replaced per its modifiers."""
+        return re.sub(
+            rf'<{re.escape(self.pattern)}(?P<padding>#*)'
+            r'(?:@(?P<start>\d+))?(?:\+(?P<step>\d+))?>',
+            lambda match: str(self.number(
+                int(match['start'] or 1), int(match['step'] or 1),
+            )).zfill(len(match['padding'])),
+            text,
+        )
+
+
+@dataclass
 class InputToken:
     """Input token delimited with curly braces.
 
@@ -93,12 +125,12 @@ class InputToken:
 
     @property
     def token(self) -> str:
-        """Get token string."""
+        """The token string."""
         return rf'{{{self.pattern}}}'
 
     @property
     def named_regex(self) -> str:
-        """Get pattern named group regex."""
+        """The pattern as a named group regex."""
         return rf'(?P<{self.pattern}>{self.regex})'
 
 

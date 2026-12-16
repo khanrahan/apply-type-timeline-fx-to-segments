@@ -103,14 +103,10 @@ def test_include_survives_repeated_resolves() -> None:
 
 def test_works_without_input_module(tmp_path: Path) -> None:
     root = Path(__file__).parent.parent
-    for name in [
-        'apply_type_timeline_fx_to_segments_token_store_output.py',
-        'apply_type_timeline_fx_to_segments_token.py',
-    ]:
+    for name in ['apply_type_timeline_fx_to_segments_token_store_output.py', 'apply_type_timeline_fx_to_segments_token.py']:
         shutil.copy(root / name, tmp_path)
     code = (
-        'from apply_type_timeline_fx_to_segments_token_store_output '
-        'import TokenStoreOutput; '
+        'from apply_type_timeline_fx_to_segments_token_store_output import TokenStoreOutput; '
         "print(TokenStoreOutput().resolve('<version##>'))"
     )
     result = subprocess.run(
@@ -241,3 +237,39 @@ def test_resolve_reads_path_live() -> None:
     inputs.path = 'J:\\two'
     inputs.apply_path('J:\\{path}')
     assert outputs.resolve('<path>') == 'two'
+
+
+def test_index_resolves_by_position() -> None:
+    names = [
+        TokenStoreOutput(index=index).resolve('shot_<index###@10+10>')
+        for index in range(3)]
+    assert names == ['shot_010', 'shot_020', 'shot_030']
+
+
+def test_index_same_on_every_resolve() -> None:
+    outputs = TokenStoreOutput(index=1)
+    assert outputs.resolve('<index>') == '2'
+    assert outputs.resolve('<index>') == '2'
+
+
+def test_index_offered_as_custom_index() -> None:
+    outputs = TokenStoreOutput(index=0)
+    assert outputs.name_token_pairs['Custom Index'] == '<index>'
+
+
+def test_index_hidden_without_index() -> None:
+    outputs = TokenStoreOutput()
+    assert 'Custom Index' not in outputs.name_token_pairs
+    assert outputs.resolve('<index>') == '<index>'
+
+
+def test_index_include_and_exclude() -> None:
+    assert list(TokenStoreOutput(index=0, include=['index']).tokens) == [
+        'index']
+    assert 'index' not in TokenStoreOutput(index=0, exclude=['index']).tokens
+    assert TokenStoreOutput(include=['index']).tokens == {}
+
+
+def test_negative_index_raises() -> None:
+    with pytest.raises(ValueError, match='Index'):
+        TokenStoreOutput(index=-1)

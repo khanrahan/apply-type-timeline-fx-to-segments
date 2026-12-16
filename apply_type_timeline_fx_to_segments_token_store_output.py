@@ -1,9 +1,9 @@
 """Output token store.
 
-Script Version: 1.2.0
+Script Version: 1.3.1
 URL: http://www.github.com/khanrahan/token-store
 Creation Date: 10.27.26
-Update Date: 11.07.26
+Update Date: 12.16.26
 
 Description:
     This token store is used to replace tokens for values.  The tokens are
@@ -16,7 +16,7 @@ import datetime as dt
 from collections.abc import Iterable, Mapping
 from typing import TYPE_CHECKING
 
-from apply_type_timeline_fx_to_segments_token import Token, TokenIncrement
+from apply_type_timeline_fx_to_segments_token import Token, TokenIncrement, TokenIndex
 
 if TYPE_CHECKING:
     from apply_type_timeline_fx_to_segments_token_store_input import TokenStoreInput
@@ -37,6 +37,9 @@ class TokenStoreOutput:
     The Path and Root tokens come from the input store instead. They are only
     offered when the TokenStoreInput has them enabled, which it does only when
     they are named in its include.
+
+    The Custom Index token, <index>, numbers each item by its position. It is
+    only offered when index is given.
     """
 
     VALUE_PATTERNS = frozenset({
@@ -57,6 +60,7 @@ class TokenStoreOutput:
             exclude: Iterable[str] | None = None,
             values: Mapping[str, str] | None = None,
             now: dt.datetime | None = None,
+            index: int | None = None,
     ) -> None:
         """Initialize output tokens.
 
@@ -72,9 +76,13 @@ class TokenStoreOutput:
                 in VALUE_PATTERNS.
             now: Optional moment for the date and time tokens, so several
                 stores can share one. The current time is used when omitted.
+            index: Optional position of the item being named, counting from
+                0, for the Custom Index token. Pass each item's own position
+                to its store, e.g. from enumerate().
 
         Raises:
-            ValueError: A pattern does not name a known token.
+            ValueError: A pattern does not name a known token, or index is
+                negative.
         """
         self.token_store_input = token_store_input
         # Copy into sets: resolve() rebuilds the tokens every call, and a
@@ -83,8 +91,10 @@ class TokenStoreOutput:
         self.exclude = None if exclude is None else set(exclude)
         self.values = dict(values or {})
         self.now = now
+        self.index = index
         self.tokens: dict[str, Token] = {}
         self._validate_values()
+        self._validate_index()
         self._build_tokens()
 
     def _get_input_token_value(self, token_pattern: str) -> str | None:
@@ -98,6 +108,11 @@ class TokenStoreOutput:
         unknown = set(self.values) - self.VALUE_PATTERNS
         if unknown:
             raise ValueError(f'Unknown value patterns: {sorted(unknown)}')
+
+    def _validate_index(self) -> None:
+        """Raise ValueError if index is negative."""
+        if self.index is not None and self.index < 0:
+            raise ValueError(f'Index must be 0 or more, not {self.index}')
 
     def _validate_filters(self, tokens: list[Token]) -> None:
         """Raise ValueError if include or exclude names an unknown token."""
@@ -113,6 +128,11 @@ class TokenStoreOutput:
             Token('am/pm', 'pp', now.strftime('%p').lower()),
             Token('AM/PM', 'PP', now.strftime('%p').upper()),
             Token('Colour Space', 'colour space', self.values.get('colour space')),
+            TokenIndex(
+                'Custom Index',
+                'index',
+                None if self.index is None else str(self.index),
+            ),
             Token('Day', 'DD', now.strftime('%d')),
             Token('Hour (12hr)', 'hh', now.strftime('%I')),
             Token('Hour (24hr)', 'HH', now.strftime('%H')),
@@ -137,6 +157,10 @@ class TokenStoreOutput:
         tokens = [
             token for token in tokens
             if token.pattern not in self.VALUE_PATTERNS or token.pattern in self.values
+        ]
+        tokens = [
+            token for token in tokens
+            if token.pattern != 'index' or self.index is not None
         ]
         tokens = [
             token for token in tokens
