@@ -1,6 +1,6 @@
 """
 Script Name: Apply Type TimelineFX to Segments
-Written By: Kieran Hanrahan
+Written by: Kieran Hanrahan
 
 Script Version: 1.1.0
 Flame Version: 2026
