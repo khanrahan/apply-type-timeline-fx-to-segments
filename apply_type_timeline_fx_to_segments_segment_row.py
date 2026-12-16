@@ -31,7 +31,7 @@ class SegmentRow:
 
     @property
     def index(self) -> int:
-        """Return the 0-based index into the list of found segments."""
+        """The 0-based index into the list of found segments."""
         return self.number - 1
 
     def cells(self) -> dict[str, str]:

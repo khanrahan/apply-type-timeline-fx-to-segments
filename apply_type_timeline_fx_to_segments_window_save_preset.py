@@ -107,7 +107,7 @@ class WindowSavePreset(WindowMixin, QtWidgets.QDialog):
 
     @property
     def name(self) -> str:
-        """Get the preset name."""
+        """The preset name."""
         return self._line_edits['preset_name'].text()
 
     @name.setter

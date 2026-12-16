@@ -37,7 +37,7 @@ select = [
     "W",    # pycodestyle warnings
 ]
 ignore = [
-    "ANN401",  # **kwargs: Any is required here
+    "any-type",  # **kwargs: Any is required here
 ]
 
 [tool.ruff.lint.flake8-quotes]
@@ -58,10 +58,10 @@ extend-ignore-names = [
 # Library copies stay identical to their libraries, whose own ruff checks
 # them. The longer script prefix can push a renamed import past 88
 # characters, which would otherwise mean wrapping it.
-"*_pyflame_*.py" = ["E501", "I001"]
-"*_token.py" = ["E501", "I001"]
-"*_token_store_*.py" = ["E501", "I001"]
-"*_settings_store*.py" = ["E501", "I001"]
+"*_pyflame_*.py" = ["line-too-long", "unsorted-imports"]
+"*_token.py" = ["line-too-long", "unsorted-imports"]
+"*_token_store_*.py" = ["line-too-long", "unsorted-imports"]
+"*_settings_store*.py" = ["line-too-long", "unsorted-imports"]
 
 [tool.ruff.lint.pycodestyle]
 max-doc-length = 79

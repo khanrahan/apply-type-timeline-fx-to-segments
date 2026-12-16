@@ -252,7 +252,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def preset(self) -> str:
-        """Get or set the currently selected preset name.
+        """The currently selected preset name. Can be set.
 
         Returns:
             String of the currently selected preset name.  Returns empty string
@@ -266,7 +266,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def presets(self) -> list[str]:
-        """Get or set a list of available preset names.
+        """The available preset names. Can be set.
 
         Returns:
             List of preset name strings currently available in the preset
@@ -280,7 +280,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def path(self) -> str:
-        """Get or set the current path value.
+        """The current path value. Can be set.
 
         Returns:
             The directory path string entered in the path line edit field.
@@ -293,7 +293,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def pattern(self) -> str:
-        """Get or set the current pattern value.
+        """The current pattern value. Can be set.
 
         Returns:
             The filename pattern template string entered in the pattern line
@@ -307,7 +307,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def find(self) -> str:
-        """Get or set the current find filter text.
+        """The current find filter text. Can be set.
 
         Returns:
             The search string entered in the find line edit field, used to
@@ -321,7 +321,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def find_btn_enabled(self) -> bool:
-        """Get or set the enabled/checked state of the Find Segment button.
+        """The enabled/checked state of the Find Segment button. Can be set.
 
         Returns:
             True if the Find Segment button is checked (filtering enabled),
@@ -335,7 +335,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def find_enabled(self) -> bool:
-        """Get or set the enabled state of the Find line edit widget.
+        """The enabled state of the Find line edit widget. Can be set.
 
         Returns:
             True if the find line edit is enabled (user can type), False if
@@ -349,7 +349,7 @@ class WindowMain(WindowMixin, QtWidgets.QWidget):
 
     @property
     def tokens(self) -> dict[str, str]:
-        """Get or set the dictionary of available tokens.
+        """The dictionary of available tokens. Can be set.
 
         Returns:
             Dictionary mapping token display names to token pattern strings
