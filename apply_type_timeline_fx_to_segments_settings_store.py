@@ -1,9 +1,9 @@
 """Settings Store Module.
 
-Script Version: 1.1.0
+Script Version: 1.1.1
 URL: http://www.github.com/khanrahan/settings-store
 Creation Date: 10.27.26
-Update Date: 11.09.26
+Update Date: 12.16.26
 
 Description:
     This module provides the SettingsStore class for managing application
@@ -359,7 +359,7 @@ class SettingsStore(Generic[P]):
 
     @property
     def preset_names(self) -> list[str]:
-        """Return a list of all preset names.
+        """The names of all saved presets.
 
         Returns:
             List of preset name strings.  Returns empty list if no valid
@@ -373,7 +373,7 @@ class SettingsStore(Generic[P]):
 
     @property
     def presets(self) -> dict[str, P]:
-        """Return a dictionary of presets keyed by preset name.
+        """The saved presets, keyed by preset name.
 
         Returns:
             Dictionary mapping preset names to preset_class objects.

@@ -1,9 +1,9 @@
 """Preset Module.
 
-Script Version: 1.1.0
+Script Version: 1.1.1
 URL: http://www.github.com/khanrahan/settings-store
 Creation Date: 10.27.26
-Update Date: 11.09.26
+Update Date: 12.16.26
 
 Description:
     This module provides the Preset base class for representing preset
