@@ -1,9 +1,9 @@
 """PyFlame Window Message Widget Module.
 
-Script Version: 3.0.1
+Script Version: 3.1.0
 URL: http://www.github.com/khanrahan/
 Creation Date: 10.28.26
-Update Date: 11.09.26
+Update Date: 12.14.26
 
 Description:
     This module provides the PyFlameWindowMessage widget class for creating
@@ -61,12 +61,6 @@ class PyFlameWindowMessage(WindowDragMixin, WindowMixin, QtWidgets.QDialog):
         Escape.
     """
 
-    # Side bar color constants
-    _BLUE = QtGui.QColor(0, 110, 176)
-    _GREY = QtGui.QColor(71, 71, 71)
-    _RED = QtGui.QColor(200, 29, 29)
-    _YELLOW_GOLD = QtGui.QColor(200, 172, 30)
-
     # Type hints for instance attributes
     cancel_button: PyFlameButton | None
     confirm_button: PyFlameButton | None
@@ -123,10 +117,10 @@ class PyFlameWindowMessage(WindowDragMixin, WindowMixin, QtWidgets.QDialog):
 
         # Side bar color mapping for message types
         self._side_bar_colors = {
-            'confirm': PyFlameWindowMessage._GREY,
-            'error': PyFlameWindowMessage._YELLOW_GOLD,
-            'message': PyFlameWindowMessage._BLUE,
-            'warning': PyFlameWindowMessage._RED,
+            'confirm': PyFlameColors.BG_MEDIUM.qcolor,
+            'error': PyFlameColors.WINDOW_BAR_GOLD.qcolor,
+            'message': PyFlameColors.BG_BLUE.qcolor,
+            'warning': PyFlameColors.WINDOW_BAR_RED.qcolor,
         }
 
         # Store instance variables
@@ -324,5 +318,6 @@ class PyFlameWindowMessage(WindowDragMixin, WindowMixin, QtWidgets.QDialog):
         painter.setPen(QtGui.QPen(line_color, 6, QtCore.Qt.SolidLine))
         painter.drawLine(0, 0, 0, 330)
 
-        painter.setPen(QtGui.QPen(QtGui.QColor(71, 71, 71), .5, QtCore.Qt.SolidLine))
+        painter.setPen(QtGui.QPen(
+            PyFlameColors.BG_MEDIUM.qcolor, .5, QtCore.Qt.SolidLine))
         painter.drawLine(0, 40, 500, 40)

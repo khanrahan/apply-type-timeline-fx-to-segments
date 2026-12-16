@@ -1,9 +1,9 @@
 """PyFlame Push Button Menu Widget Module.
 
-Script Version: 3.0.1
+Script Version: 3.1.0
 URL: http://www.github.com/khanrahan/
 Creation Date: 10.28.26
-Update Date: 11.09.26
+Update Date: 12.14.26
 
 Description:
     This module provides the PyFlamePushButtonMenu widget class for creating
@@ -244,7 +244,7 @@ class PyFlamePushButtonMenu(QtWidgets.QPushButton):
 
     @property
     def selected_index(self) -> int | None:
-        """Get or set the index of the currently selected menu option.
+        """Index of the currently selected menu option. Can be set.
 
         Menu options can share the same text, for example two clips with the
         same name, so the text alone cannot tell which one was chosen. Use the

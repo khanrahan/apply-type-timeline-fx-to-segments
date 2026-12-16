@@ -1,9 +1,9 @@
 """PyFlame Window Progress Widget Module.
 
-Script Version: 3.0.1
+Script Version: 3.1.0
 URL: http://www.github.com/khanrahan/
 Creation Date: 11.02.26
-Update Date: 11.09.26
+Update Date: 12.14.26
 
 Description:
     This module provides the PyFlameWindowProgress widget class for creating
@@ -59,14 +59,6 @@ class PyFlameWindowProgress(WindowDragMixin, WindowMixin, QtWidgets.QDialog):
         The window is frameless and can be dragged by clicking and dragging
         anywhere on the window.
     """
-
-    # Window bar color constants
-    _BLUE = QtGui.QColor(0, 110, 176)
-    _GRAY = QtGui.QColor(71, 71, 71)
-    _GREEN = QtGui.QColor(0, 180, 13)
-    _RED = QtGui.QColor(200, 29, 29)
-    _TEAL = QtGui.QColor(14, 110, 106)
-    _YELLOW = QtGui.QColor(251, 181, 73)
 
     # Type hints for instance attributes
     cancel_button: PyFlameButton
@@ -126,12 +118,12 @@ class PyFlameWindowProgress(WindowDragMixin, WindowMixin, QtWidgets.QDialog):
 
         # Window bar color mapping for window bar colors
         self._bar_colors = {
-            'blue': PyFlameWindowProgress._BLUE,
-            'gray': PyFlameWindowProgress._GRAY,
-            'green': PyFlameWindowProgress._GREEN,
-            'red': PyFlameWindowProgress._RED,
-            'teal': PyFlameWindowProgress._TEAL,
-            'yellow': PyFlameWindowProgress._YELLOW,
+            'blue': PyFlameColors.BG_BLUE.qcolor,
+            'gray': PyFlameColors.BG_MEDIUM.qcolor,
+            'green': PyFlameColors.WINDOW_BAR_GREEN.qcolor,
+            'red': PyFlameColors.WINDOW_BAR_RED.qcolor,
+            'teal': PyFlameColors.WINDOW_BAR_TEAL.qcolor,
+            'yellow': PyFlameColors.WINDOW_BAR_YELLOW.qcolor,
         }
 
         # Store instance variables
@@ -405,7 +397,7 @@ class PyFlameWindowProgress(WindowDragMixin, WindowMixin, QtWidgets.QDialog):
 
         # Draw line below title that goes from side bar color to grey
         gradient = QtGui.QLinearGradient(0, 0, 500, 40)
-        gradient.setColorAt(1, QtGui.QColor(71, 71, 71))
+        gradient.setColorAt(1, PyFlameColors.BG_MEDIUM.qcolor)
         gradient.setColorAt(0, bar_color)
         painter.setPen(QtGui.QPen(gradient, .5, QtCore.Qt.SolidLine))
         painter.drawLine(0, 40, 500, 40)

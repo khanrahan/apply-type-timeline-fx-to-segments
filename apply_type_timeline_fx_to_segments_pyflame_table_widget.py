@@ -1,9 +1,9 @@
 """PyFlame Table Widget Module.
 
-Script Version: 3.0.1
+Script Version: 3.1.0
 URL: http://www.github.com/khanrahan/
 Creation Date: 11.02.26
-Update Date: 11.09.26
+Update Date: 12.14.26
 
 Description:
     This module provides the PyFlameTableWidget widget class for creating
@@ -16,7 +16,7 @@ Credits:
 """
 
 import contextlib
-from collections.abc import Iterator
+from collections.abc import Generator
 
 from PySide6 import QtCore, QtWidgets
 
@@ -159,7 +159,6 @@ class PyFlameTableWidget(QtWidgets.QTableWidget):
                 color: {PyFlameColors.TEXT_SELECTED};
                 background-color: {PyFlameColors.BG_MEDIUM}}}
             QHeaderView::section {{
-                color: black;
                 font: 14px 'Discreet'}}""")
 
     def _init_headers(self) -> None:
@@ -223,7 +222,7 @@ class PyFlameTableWidget(QtWidgets.QTableWidget):
         )
 
     @contextlib.contextmanager
-    def sorting_paused(self) -> Iterator[None]:
+    def sorting_paused(self) -> Generator[None, None, None]:
         """Pause sorting while the table is being filled or updated.
 
         Sorting is restored to what it was before, even if an exception is
