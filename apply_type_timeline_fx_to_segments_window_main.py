@@ -1,32 +1,31 @@
 """Main Window Module.
 
-This module provides the MainWindow widget class for the main application
+This module provides the WindowMain widget class for the main application
 interface.
 """
+from __future__ import annotations
 
-from typing import Optional
+from PySide6 import QtCore, QtWidgets
 
-from PySide6 import QtCore, QtWidgets  # pylint: disable=import-error
-
-from apply_type_timeline_fx_to_segments_flame_button import FlameButton
-from apply_type_timeline_fx_to_segments_flame_label import FlameLabel
-from apply_type_timeline_fx_to_segments_flame_line_edit import FlameLineEdit
-from apply_type_timeline_fx_to_segments_flame_line_edit_file_browse import (
-    FlameLineEditFileBrowse,
+from apply_type_timeline_fx_to_segments_pyflame_button import PyFlameButton
+from apply_type_timeline_fx_to_segments_pyflame_label import PyFlameLabel
+from apply_type_timeline_fx_to_segments_pyflame_line_edit import PyFlameLineEdit
+from apply_type_timeline_fx_to_segments_pyflame_line_edit_file_browse import (
+    PyFlameLineEditFileBrowse,
 )
-from apply_type_timeline_fx_to_segments_flame_push_button import FlamePushButton
-from apply_type_timeline_fx_to_segments_flame_push_button_menu import (
-    FlamePushButtonMenu,
+from apply_type_timeline_fx_to_segments_pyflame_push_button import PyFlamePushButton
+from apply_type_timeline_fx_to_segments_pyflame_push_button_menu import (
+    PyFlamePushButtonMenu,
 )
-from apply_type_timeline_fx_to_segments_flame_table_widget import FlameTableWidget
-from apply_type_timeline_fx_to_segments_flame_token_push_button import (
-    FlameTokenPushButton,
+from apply_type_timeline_fx_to_segments_pyflame_push_button_token import (
+    PyFlamePushButtonToken,
 )
-from apply_type_timeline_fx_to_segments_window_mixin import WindowMixin
+from apply_type_timeline_fx_to_segments_pyflame_table_widget import PyFlameTableWidget
+from apply_type_timeline_fx_to_segments_pyflame_window_mixin import WindowMixin
 
 
-class MainWindow(WindowMixin, QtWidgets.QWidget):
-    """Main application window for FindSegmentApplyType.
+class WindowMain(WindowMixin, QtWidgets.QWidget):
+    """Main application window for ApplyTypeTimelineFxToSegments.
 
     This class provides the primary interface for the application, including:
     - Preset selection and management (save/delete)
@@ -37,11 +36,11 @@ class MainWindow(WindowMixin, QtWidgets.QWidget):
     - OK/Cancel action buttons
 
     The window uses Qt signals to communicate user interactions to the
-    controller class (FindSegmentApplyType), following a view-controller
-    pattern.
+    controller class (ApplyTypeTimelineFxToSegments), following a
+    view-controller pattern.
 
     Attributes:
-        segments_table: FlameTableWidget instance with segment information.
+        segments_table: PyFlameTableWidget instance with segment information.
         signal_preset: Emitted when preset selection changes.
         signal_save: Emitted when Save preset button is clicked.
         signal_delete: Emitted when Delete preset button is clicked.
@@ -62,10 +61,13 @@ class MainWindow(WindowMixin, QtWidgets.QWidget):
     signal_ok = QtCore.Signal()
     signal_cancel = QtCore.Signal()
 
+    _WINDOW_X = 1400
+    _WINDOW_Y = 740
+
     def __init__(
             self,
             title_version: str,
-            parent_widget: Optional[QtWidgets.QWidget] = None
+            parent_widget: QtWidgets.QWidget | None = None
     ) -> None:
         """Initialize the main window instance.
 
@@ -75,7 +77,7 @@ class MainWindow(WindowMixin, QtWidgets.QWidget):
 
         Note:
             PySide can behave unexpectedly when a parent widget is not
-            provided. For example, the MainWindow could get lost behind the
+            provided. For example, the WindowMain could get lost behind the
             Flame app window.
         """
         super().__init__(parent=parent_widget)
@@ -83,60 +85,86 @@ class MainWindow(WindowMixin, QtWidgets.QWidget):
         self._labels = {}
         self._line_edits = {}
         self._buttons = {}
-        self.segments_table: FlameTableWidget
+        self.segments_table: PyFlameTableWidget
         self._layouts = {}
         self._init_window()
 
     def _init_labels(self) -> None:
         """Initialize all label widgets used in the window."""
-        self._labels['preset'] = FlameLabel('Preset')
-        self._labels['path'] = FlameLabel('Path')
-        self._labels['pattern'] = FlameLabel('Pattern')
+        self._labels['preset'] = PyFlameLabel('Preset')
+        self._labels['path'] = PyFlameLabel('Path')
+        self._labels['pattern'] = PyFlameLabel('Pattern')
 
     def _init_line_edits(self) -> None:
         """Initialize all line edit widgets used in the window."""
-        self._line_edits['path'] = FlameLineEditFileBrowse('dir')
+        self._line_edits['path'] = PyFlameLineEditFileBrowse('dir')
         self._line_edits['path'].textChanged.connect(self.signal_path.emit)
 
-        self._line_edits['pattern'] = FlameLineEdit('')
+        self._line_edits['pattern'] = PyFlameLineEdit('')
         self._line_edits['pattern'].textChanged.connect(self.signal_pattern.emit)
 
-        self._line_edits['find'] = FlameLineEdit('')
+        self._line_edits['find'] = PyFlameLineEdit('')
         self._line_edits['find'].textChanged.connect(self.signal_find.emit)
 
     def _init_buttons(self) -> None:
         """Initialize all button widgets used in the window."""
-        self._buttons['preset'] = FlamePushButtonMenu(
-            '',
-            [],
-            menu_action=self.signal_preset.emit,
-        )
+        self._buttons['preset'] = PyFlamePushButtonMenu()
+        self._buttons['preset'].selected_option.connect(
+            self._on_preset_selected)
         # over to Save btn
         self._buttons['preset'].setMaximumSize(QtCore.QSize(4000, 28))
 
-        self._buttons['preset_save'] = FlameButton(
-            'Save', self.signal_save.emit, button_width=110)
-        self._buttons['preset_delete'] = FlameButton(
-            'Delete', self.signal_delete.emit, button_width=110)
+        self._buttons['preset_save'] = PyFlameButton('Save', button_width=110)
+        self._buttons['preset_save'].clicked.connect(self._on_save_clicked)
+        self._buttons['preset_delete'] = PyFlameButton(
+            'Delete', button_width=110)
+        self._buttons['preset_delete'].clicked.connect(
+            self._on_delete_clicked)
 
-        self._buttons['tokens'] = FlameTokenPushButton(
-            'Add Token', {}, self._line_edits['pattern'], sort=True)
+        self._buttons['tokens'] = PyFlamePushButtonToken(
+            self._line_edits['pattern'], sort=True)
 
-        self._buttons['find_segment'] = FlamePushButton(
+        self._buttons['find_segment'] = PyFlamePushButton(
             'Find Segment',
             bool(self._line_edits['find'].text()),
-            self.signal_find_btn.emit
         )
+        self._buttons['find_segment'].clicked.connect(
+            self._on_find_segment_clicked)
 
-        self._buttons['ok'] = FlameButton(
-             'Ok', self.signal_ok.emit, button_color='blue')
+        self._buttons['ok'] = PyFlameButton('Ok', button_color='blue')
+        self._buttons['ok'].clicked.connect(self._on_ok_clicked)
         self._buttons['ok'].setAutoDefault(True)  # doesnt make Enter key work
-        self._buttons['cancel'] = FlameButton('Cancel', self.signal_cancel.emit)
+        self._buttons['cancel'] = PyFlameButton('Cancel')
+        self._buttons['cancel'].clicked.connect(self._on_cancel_clicked)
+
+    def _on_preset_selected(self, _option: str) -> None:
+        """Emit signal_preset; ignore the option the menu button emits."""
+        self.signal_preset.emit()
+
+    def _on_save_clicked(self) -> None:
+        """Emit signal_save; ignore the checked state clicked emits."""
+        self.signal_save.emit()
+
+    def _on_delete_clicked(self) -> None:
+        """Emit signal_delete; ignore the checked state clicked emits."""
+        self.signal_delete.emit()
+
+    def _on_find_segment_clicked(self) -> None:
+        """Emit signal_find_btn; ignore the checked state clicked emits."""
+        self.signal_find_btn.emit()
+
+    def _on_ok_clicked(self) -> None:
+        """Emit signal_ok; ignore the checked state clicked emits."""
+        self.signal_ok.emit()
+
+    def _on_cancel_clicked(self) -> None:
+        """Emit signal_cancel; ignore the checked state clicked emits."""
+        self.signal_cancel.emit()
 
     def _init_tables(self) -> None:
         """Initialize the segments table widget.
 
-        Creates a FlameTableWidget with columns for displaying segment
+        Creates a PyFlameTableWidget with columns for displaying segment
         information:
         - Segment #: Sequential number for each segment
         - Sequence: Name of the parent sequence
@@ -155,7 +183,7 @@ class MainWindow(WindowMixin, QtWidgets.QWidget):
             'Record Out',
             'Filename',
         ]
-        self.segments_table = FlameTableWidget(table_columns)
+        self.segments_table = PyFlameTableWidget(table_columns)
         self.segments_table.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
 
     def _init_layouts(self) -> None:
@@ -201,7 +229,7 @@ class MainWindow(WindowMixin, QtWidgets.QWidget):
 
         This method is called during initialization to set up the entire GUI.
         """
-        self.setMinimumSize(1400, 740)
+        self.setMinimumSize(self._WINDOW_X, self._WINDOW_Y)
         self.setStyleSheet('background-color: #272727')
         self.setWindowTitle(self.title_version)
 
@@ -224,7 +252,7 @@ class MainWindow(WindowMixin, QtWidgets.QWidget):
 
     @property
     def preset(self) -> str:
-        """Get or set the currently selected preset name.
+        """The currently selected preset name. Can be set.
 
         Returns:
             String of the currently selected preset name.  Returns empty string
@@ -238,16 +266,13 @@ class MainWindow(WindowMixin, QtWidgets.QWidget):
 
     @property
     def presets(self) -> list[str]:
-        """Get or set a list of available preset names.
+        """The available preset names. Can be set.
 
         Returns:
             List of preset name strings currently available in the preset
             dropdown menu. Returns empty list if no presets are available.
         """
-        return [
-            action.text() for action in
-            self._buttons['preset'].menu.actions()
-        ]
+        return self._buttons['preset'].menu_options
 
     @presets.setter
     def presets(self, presets: list[str]) -> None:
@@ -255,7 +280,7 @@ class MainWindow(WindowMixin, QtWidgets.QWidget):
 
     @property
     def path(self) -> str:
-        """Get or set the current path value.
+        """The current path value. Can be set.
 
         Returns:
             The directory path string entered in the path line edit field.
@@ -268,7 +293,7 @@ class MainWindow(WindowMixin, QtWidgets.QWidget):
 
     @property
     def pattern(self) -> str:
-        """Get or set the current pattern value.
+        """The current pattern value. Can be set.
 
         Returns:
             The filename pattern template string entered in the pattern line
@@ -282,7 +307,7 @@ class MainWindow(WindowMixin, QtWidgets.QWidget):
 
     @property
     def find(self) -> str:
-        """Get or set the current find filter text.
+        """The current find filter text. Can be set.
 
         Returns:
             The search string entered in the find line edit field, used to
@@ -296,7 +321,7 @@ class MainWindow(WindowMixin, QtWidgets.QWidget):
 
     @property
     def find_btn_enabled(self) -> bool:
-        """Get or set the enabled/checked state of the Find Segment button.
+        """The enabled/checked state of the Find Segment button. Can be set.
 
         Returns:
             True if the Find Segment button is checked (filtering enabled),
@@ -310,7 +335,7 @@ class MainWindow(WindowMixin, QtWidgets.QWidget):
 
     @property
     def find_enabled(self) -> bool:
-        """Get or set the enabled state of the Find line edit widget.
+        """The enabled state of the Find line edit widget. Can be set.
 
         Returns:
             True if the find line edit is enabled (user can type), False if
@@ -324,7 +349,7 @@ class MainWindow(WindowMixin, QtWidgets.QWidget):
 
     @property
     def tokens(self) -> dict[str, str]:
-        """Get or set the dictionary of available tokens.
+        """The dictionary of available tokens. Can be set.
 
         Returns:
             Dictionary mapping token display names to token pattern strings

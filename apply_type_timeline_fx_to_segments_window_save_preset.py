@@ -1,19 +1,19 @@
 """Save Preset Window Module.
 
-This module provides the SavePresetWindow dialog class for saving preset
+This module provides the WindowSavePreset dialog class for saving preset
 configurations with a name.
 """
+from __future__ import annotations
 
-from typing import Optional
+from PySide6 import QtWidgets
 
-from PySide6 import QtGui, QtWidgets  # pylint: disable=import-error
+from apply_type_timeline_fx_to_segments_pyflame_button import PyFlameButton
+from apply_type_timeline_fx_to_segments_pyflame_label import PyFlameLabel
+from apply_type_timeline_fx_to_segments_pyflame_line_edit import PyFlameLineEdit
+from apply_type_timeline_fx_to_segments_pyflame_window_mixin import WindowMixin
 
-from apply_type_timeline_fx_to_segments_flame_button import FlameButton
-from apply_type_timeline_fx_to_segments_flame_label import FlameLabel
-from apply_type_timeline_fx_to_segments_flame_line_edit import FlameLineEdit
 
-
-class SavePresetWindow(QtWidgets.QDialog):
+class WindowSavePreset(WindowMixin, QtWidgets.QDialog):
     """Dialog window for saving presets with a name.
 
     This dialog provides a simple interface for users to enter a name when
@@ -24,7 +24,7 @@ class SavePresetWindow(QtWidgets.QDialog):
     until the user either accepts (Save) or rejects (Cancel) the dialog.
 
     Usage:
-        The dialog should be shown using exec() or exec_(). After the dialog
+        The dialog should be shown using exec(). After the dialog
         closes, check the return value:
         - QDialog.Accepted: User clicked Save
         - QDialog.Rejected: User clicked Cancel
@@ -32,14 +32,17 @@ class SavePresetWindow(QtWidgets.QDialog):
         Access the entered name via the `name` property.
 
     Example:
-        >>> window = SavePresetWindow(parent_widget)
+        >>> window = WindowSavePreset(parent_widget)
         >>> window.name = 'Default Preset'  # Pre-fill the name
         >>> if window.exec() == QtWidgets.QDialog.Accepted:
         ...     preset_name = window.name
         ...     # Save the preset with this name
     """
 
-    def __init__(self, parent: Optional[QtWidgets.QWidget]) -> None:
+    _WINDOW_X = 500
+    _WINDOW_Y = 100
+
+    def __init__(self, parent: QtWidgets.QWidget | None) -> None:
         """Initialize the save preset dialog window.
 
         Args:
@@ -47,11 +50,10 @@ class SavePresetWindow(QtWidgets.QDialog):
 
         Note:
             PySide can behave unexpectedly when a parent widget is not
-            provided. For example, the MainWindow could get lost behind the
+            provided. For example, the WindowMain could get lost behind the
             Flame app window.
         """
         super().__init__(parent)
-        self.dimensions = {'x': 500, 'y': 100}
         self._labels = {}
         self._line_edits = {}
         self._buttons = {}
@@ -61,18 +63,19 @@ class SavePresetWindow(QtWidgets.QDialog):
     def _init_widgets(self) -> None:
         """Initialize all widgets used in the window."""
         # Labels
-        self._labels['preset_name'] = FlameLabel('Preset Name', 'normal')
+        self._labels['preset_name'] = PyFlameLabel('Preset Name', 'normal')
 
         # Line Edits
-        self._line_edits['preset_name'] = FlameLineEdit('')
+        self._line_edits['preset_name'] = PyFlameLineEdit('')
 
         # Buttons
-        self._buttons['save'] = FlameButton(
-            'Save', self.accept, button_color='blue', button_width=110)
-        self._buttons['cancel'] = FlameButton(
-            'Cancel', self.reject, button_width=110)
+        self._buttons['save'] = PyFlameButton(
+            'Save', button_color='blue', button_width=110)
+        self._buttons['save'].clicked.connect(self.accept)
+        self._buttons['cancel'] = PyFlameButton('Cancel', button_width=110)
+        self._buttons['cancel'].clicked.connect(self.reject)
 
-    def _init_layouts(self):
+    def _init_layouts(self) -> None:
         """Initialize all layouts used in the window."""
         self._layouts['grid'] = QtWidgets.QGridLayout()
         self._layouts['grid'].setVerticalSpacing(10)
@@ -93,25 +96,18 @@ class SavePresetWindow(QtWidgets.QDialog):
 
     def _init_window(self) -> None:
         """Initialize the window."""
-        self.setMinimumSize(
-                self.dimensions['x'], self.dimensions['y'])
-
+        self.setMinimumSize(self._WINDOW_X, self._WINDOW_Y)
         self.setStyleSheet('background-color: #272727')
         self.setWindowTitle('Save Preset As...')
-
-        # Center Window
-        resolution = QtGui.QGuiApplication.primaryScreen().screenGeometry()
-        self.move(
-            (resolution.width() / 2) - (self.dimensions['x'] / 2),
-            (resolution.height() / 2) - (self.dimensions['y'] / 2 + 44))
 
         self._init_widgets()
         self._init_layouts()
         self.setLayout(self._layouts['vbox'])
+        self._center_window()
 
     @property
     def name(self) -> str:
-        """Get the preset name."""
+        """The preset name."""
         return self._line_edits['preset_name'].text()
 
     @name.setter

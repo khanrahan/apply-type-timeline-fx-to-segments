@@ -1,6 +1,17 @@
 """Button Mixin Module.
 
-This module provides the ButtonMixin class for button dimension validation.
+Script Version: 3.1.0
+URL: http://www.github.com/khanrahan/
+Creation Date: 10.28.26
+Update Date: 12.14.26
+
+Description:
+    This module provides the ButtonMixin class for button dimension validation.
+
+Credits:
+    All the credit goes to Mike Vaglienty and his incredible PyFlame Library
+    that he has very generously shared with us. You can find more information
+    about the library and its usage at http://logik-portal.com/#pyflame/
 """
 
 

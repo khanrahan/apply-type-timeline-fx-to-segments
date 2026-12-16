@@ -1,76 +1,98 @@
-"""Flame Push Button Menu Widget Module.
+"""PyFlame Push Button Menu Widget Module.
 
-This module provides the FlamePushButtonMenu widget class for creating
-Flame-themed push buttons with dropdown menus.
+Script Version: 3.1.0
+URL: http://www.github.com/khanrahan/
+Creation Date: 10.28.26
+Update Date: 12.14.26
+
+Description:
+    This module provides the PyFlamePushButtonMenu widget class for creating
+    Flame-themed push buttons with dropdown menus.
+
+Credits:
+    All the credit goes to Mike Vaglienty and his incredible PyFlame Library
+    that he has very generously shared with us. You can find more information
+    about the library and its usage at http://logik-portal.com/#pyflame/
 """
 
 from functools import partial
-from typing import Callable, Optional
 
-from PySide6 import QtCore, QtWidgets  # pylint: disable=import-error
+from PySide6 import QtCore, QtWidgets
 
-from apply_type_timeline_fx_to_segments_flame_colors import FlameColors
+from apply_type_timeline_fx_to_segments_pyflame_colors import PyFlameColors
 
 
-class FlamePushButtonMenu(QtWidgets.QPushButton):
-    """Custom Flame Menu Push Button Widget.
+class PyFlamePushButtonMenu(QtWidgets.QPushButton):
+    """Custom PyFlame Menu Push Button Widget.
 
     A custom push button widget with Flame-style theming that displays a
     dropdown menu of options. When a menu item is selected, the button text
-    updates to show the selected option, and an optional callback function
-    can be executed.
+    updates to show the selected option and the selected_option signal is
+    emitted.
 
     Examples:
         Basic usage:
             >>> options = ['Option 1', 'Option 2', 'Option 3']
-            >>> button = FlamePushButtonMenu('Select', options)
+            >>> button = PyFlamePushButtonMenu('Select', options)
 
-        With callback function:
-            >>> def on_selection():
-            ...     print('Option selected')
-            >>> button = FlamePushButtonMenu(
-            ...     'Select', options, menu_action=on_selection)
+        With no arguments, to set the text and options later:
+            >>> button = PyFlamePushButtonMenu()
+
+        Reacting to the user picking an option:
+            >>> def on_selection(option):
+            ...     print('Selected', option, button.selected_index)
+            >>> button = PyFlamePushButtonMenu('Select', options)
+            >>> button.selected_option.connect(on_selection)
 
         Using first option as button name:
             >>> options = ['First', 'Second', 'Third']
-            >>> button = FlamePushButtonMenu(options[0], options)
+            >>> button = PyFlamePushButtonMenu(options[0], options)
 
         Custom button dimensions:
-            >>> button = FlamePushButtonMenu(
+            >>> button = PyFlamePushButtonMenu(
             ...     'Select', options, menu_width=300, menu_max_width=500)
+
+        Finding the chosen position, even when options share the same text:
+            >>> button = PyFlamePushButtonMenu('Clip', ['Clip', 'Clip'])
+            >>> button.selected_index = 1
+            >>> button.selected_index
+            1
+
+    Attributes:
+        selected_option: Signal emitted with the text of the option the user
+            picked, after the button text and selected_index are updated.
+            It is not emitted by populate_menu, setText or setting
+            selected_index.
+        menu_options: The list of menu option strings.
 
     Note:
         The menu width automatically matches the button width when shown.
     """
 
-    # Type hints for instance attributes
-    menu: QtWidgets.QMenu
+    selected_option = QtCore.Signal(str)
 
     def __init__(
             self,
-            button_name: str,
-            menu_options: list[str],
+            button_name: str = '',
+            menu_options: list[str] | None = None,
             menu_width: int = 240,
-            menu_max_width: int = 2000,
-            menu_action: Optional[Callable[[], None]] = None
+            menu_max_width: int = 2000
     ) -> None:
-        """Initialize the FlamePushButtonMenu instance.
+        """Initialize the PyFlamePushButtonMenu instance.
 
         Validates all parameters, stores instance variables, and initializes
         the button and menu widgets.
 
         Args:
-            button_name: Text displayed on the button.
+            button_name: Text displayed on the button. Defaults to an empty
+                string.
             menu_options: List of menu option strings. Each string will
-                appear as a menu item. Can be empty (menu will have no
-                items).
+                appear as a menu item. Defaults to None, which gives an
+                empty list (menu will have no items).
             menu_width: Minimum width of the button in pixels. Defaults to
                 240.
             menu_max_width: Maximum width of the button in pixels. Defaults
                 to 2000. Must be >= menu_width.
-            menu_action: Optional callback function to execute when a menu
-                item is selected. If provided, will be called after updating
-                the button text to the selected option.
 
         Raises:
             TypeError: If menu_options is not a list or contains
@@ -80,13 +102,16 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
         """
         super().__init__()
 
+        if menu_options is None:
+            menu_options = []
+
         # Validate parameters
         self._check_menu_options(menu_options)
         self._check_menu_dimensions(menu_width, menu_max_width)
 
         # Store instance variables
         self.menu_options = menu_options
-        self.menu_action = menu_action
+        self._selected_index: int | None = None
 
         # Initialize widgets
         self._init_button(button_name, menu_width, menu_max_width)
@@ -111,69 +136,69 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
         self.setFocusPolicy(QtCore.Qt.NoFocus)
         self.setStyleSheet(f"""
             QPushButton {{
-                color: {FlameColors.TEXT_PRIMARY};
-                background-color: {FlameColors.BG_WIDGET};
+                color: {PyFlameColors.TEXT_PRIMARY};
+                background-color: {PyFlameColors.BG_WIDGET};
                 border: none;
                 font: 14px 'Discreet';
                 padding-left: 9px;
                 text-align: left}}
             QPushButton:disabled {{
-                color: {FlameColors.TEXT_DISABLED};
-                background-color: {FlameColors.BG_WIDGET};
+                color: {PyFlameColors.TEXT_DISABLED};
+                background-color: {PyFlameColors.BG_WIDGET};
                 border: none}}
             QPushButton:hover {{
-                border: 1px solid {FlameColors.BORDER_HOVER}}}
+                border: 1px solid {PyFlameColors.BORDER_HOVER}}}
             QPushButton::menu-indicator {{image: none}}
             QToolTip {{
-                color: {FlameColors.TEXT_TOOLTIP};
-                background-color: {FlameColors.BG_MEDIUM};
-                border: 10px solid {FlameColors.BG_MEDIUM}}}""")
+                color: {PyFlameColors.TEXT_TOOLTIP};
+                background-color: {PyFlameColors.BG_MEDIUM};
+                border: 10px solid {PyFlameColors.BG_MEDIUM}}}""")
 
     def _init_menu(self, menu_options: list[str]) -> None:
         """Initialize the menu widget.
 
         Creates the menu widget, applies Flame-themed styling, connects
-        the width matching signal, populates menu items, and attaches the
-        menu to the button.
+        the width matching signal, attaches the menu to the button, and
+        populates menu items. The button keeps the menu, available through
+        QPushButton.menu().
 
         Args:
             menu_options: List of menu option strings to populate the
                 menu with.
         """
-        self.menu = QtWidgets.QMenu(self)
-        self.menu.setFocusPolicy(QtCore.Qt.NoFocus)
-        self.menu.aboutToShow.connect(self._menu_match_width)
-        self.menu.setStyleSheet(f"""
+        menu = QtWidgets.QMenu(self)
+        menu.setFocusPolicy(QtCore.Qt.NoFocus)
+        menu.aboutToShow.connect(self._menu_match_width)
+        menu.setStyleSheet(f"""
             QMenu {{
-                color: {FlameColors.TEXT_PRIMARY};
-                background-color: {FlameColors.BG_WIDGET};
+                color: {PyFlameColors.TEXT_PRIMARY};
+                background-color: {PyFlameColors.BG_WIDGET};
                 border: none;
                 font: 14px 'Discreet'}}
             QMenu::item:selected {{
-                color: {FlameColors.TEXT_SELECTED};
-                background-color: {FlameColors.BG_SELECTED}}}""")
+                color: {PyFlameColors.TEXT_SELECTED};
+                background-color: {PyFlameColors.BG_SELECTED}}}""")
+        self.setMenu(menu)
         self.populate_menu(menu_options)
-        self.setMenu(self.menu)
 
     def _menu_change(
             self,
             option: str,
-            menu_action: Optional[Callable[[], None]]
+            index: int
     ) -> None:
         """Handle menu item selection.
 
-        Updates the button text to the selected option and calls the
-        optional menu_action callback if provided.
+        Updates the selected index and button text to the selected option,
+        then emits selected_option with the option text.
 
         Args:
             option: The selected menu option text.
-            menu_action: Optional callback function to execute when
-                option is selected.
+            index: Index of the selected option in menu_options.
         """
+        self._selected_index = index
         self.setText(option)
 
-        if menu_action:
-            menu_action()
+        self.selected_option.emit(option)
 
     def _menu_match_width(self) -> None:
         """Match menu width to the parent push button width.
@@ -186,7 +211,7 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
             This method is connected to the menu's aboutToShow signal
             during initialization.
         """
-        self.menu.setMinimumWidth(self.size().width())
+        self.menu().setMinimumWidth(self.size().width())
 
     def populate_menu(self, menu_options: list[str]) -> None:
         """Empty the menu then reassemble the options.
@@ -198,26 +223,57 @@ class FlamePushButtonMenu(QtWidgets.QPushButton):
         Raises:
             TypeError: If menu_options is not a list or contains
                 non-string elements.
-            RuntimeError: If menu operations fail (e.g., menu widget is
-                invalid or deleted).
         """
         self._check_menu_options(menu_options)
         self.menu_options = menu_options
 
-        try:
-            self.menu.clear()
-        except (AttributeError, RuntimeError) as error:
-            raise RuntimeError(
-                'Cannot clear menu: menu widget is invalid or deleted') from error
+        self.menu().clear()
 
-        for option in menu_options:
+        for index, option in enumerate(menu_options):
+            self.menu().addAction(
+                option,
+                partial(self._menu_change, option, index))
+
+        if menu_options:
             try:
-                self.menu.addAction(
-                    option, partial(self._menu_change, option, self.menu_action))
-            except (AttributeError, RuntimeError) as error:
-                raise RuntimeError(
-                    f'Cannot add menu action for "{option}": menu widget is '
-                    f'invalid or deleted') from error
+                self._selected_index = menu_options.index(self.text())
+            except ValueError:
+                self._selected_index = 0
+        else:
+            self._selected_index = None
+
+    @property
+    def selected_index(self) -> int | None:
+        """Index of the currently selected menu option. Can be set.
+
+        Menu options can share the same text, for example two clips with the
+        same name, so the text alone cannot tell which one was chosen. Use the
+        index instead of looking the text up in menu_options.
+
+        Returns:
+            The position of the selected option in menu_options, or None when
+            the menu has no options.
+
+        Raises:
+            ValueError: When setting on an empty menu, or if the index is out
+                of range.
+            TypeError: When setting a value that is not an int, or a bool.
+        """
+        return self._selected_index
+
+    @selected_index.setter
+    def selected_index(self, index: int) -> None:
+        if not self.menu_options:
+            raise ValueError('Cannot set selected_index on an empty menu')
+        if not isinstance(index, int) or isinstance(index, bool):
+            raise TypeError(
+                f'selected_index must be an integer, got {type(index).__name__}')
+        if index < 0 or index >= len(self.menu_options):
+            raise ValueError(
+                f'selected_index must be between 0 and '
+                f'{len(self.menu_options) - 1}, got {index}')
+        self._selected_index = index
+        self.setText(self.menu_options[index])
 
     def _check_menu_options(self, menu_options: list[str]) -> None:
         """Validate menu_options parameter.

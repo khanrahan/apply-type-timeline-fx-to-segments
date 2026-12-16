@@ -1,14 +1,14 @@
 """
 Script Name: Apply Type TimelineFX to Segments
-Written By: Kieran Hanrahan
+Written by: Kieran Hanrahan
 
-Script Version: 1.1.0
+Script Version: 2.0.0
 Flame Version: 2026
 
 URL: http://github.com/khanrahan/apply-type-timelinefx-to-segments
 
-Creation Date: 01.15.2026
-Update Date: 01.15.2026
+Creation Date: 01.15.26
+Update Date: 12.16.26
 
 Description:
 
@@ -26,43 +26,54 @@ Menus:
 
 To Install:
 
-    For all users, copy this file to:
+    Copy all of the apply_type_timeline_fx_to_segments*.py files together
+    into the same folder.
+
+    For all users, copy the files to:
     /opt/Autodesk/shared/python/
 
-    For a specific user on Linux, copy this file to:
+    For a specific user on Linux, copy the files to:
     /home/<user_name>/flame/python/
 
-    For a specific user on Mac, copy this file to:
+    For a specific user on Mac, copy the files to:
     /Users/<user_name>/Library/Preferences/Autodesk/flame/python/
-"""
+"""  # noqa: D205, D212, D415
+from __future__ import annotations
 
 import datetime as dt
 import os
-import re
-from typing import Any, Optional
+from pathlib import Path
+from typing import Any
 
 import flame  # pylint: disable=import-error
 from PySide6 import QtCore, QtGui, QtWidgets  # pylint: disable=import-error
 
-from apply_type_timeline_fx_to_segments_flame_message_window import FlameMessageWindow
-from apply_type_timeline_fx_to_segments_flame_progress_window import FlameProgressWindow
-from apply_type_timeline_fx_to_segments_main_window import MainWindow
-from apply_type_timeline_fx_to_segments_save_preset_window import SavePresetWindow
+from apply_type_timeline_fx_to_segments_preset import (
+    PresetApplyTypeTimelineFxToSegments,
+)
+from apply_type_timeline_fx_to_segments_pyflame_window_message import (
+    PyFlameWindowMessage,
+)
+from apply_type_timeline_fx_to_segments_pyflame_window_progress import (
+    PyFlameWindowProgress,
+)
+from apply_type_timeline_fx_to_segments_segment_row import SegmentRow
 from apply_type_timeline_fx_to_segments_settings_store import SettingsStore
-from apply_type_timeline_fx_to_segments_token_store import TokenStore
+from apply_type_timeline_fx_to_segments_token_store_output import TokenStoreOutput
+from apply_type_timeline_fx_to_segments_window_main import WindowMain
+from apply_type_timeline_fx_to_segments_window_save_preset import WindowSavePreset
 
 TITLE = 'Apply Type TimelineFX to Segments'
-VERSION_INFO = (1, 1, 0)
+VERSION_INFO = (2, 0, 0)
 VERSION = '.'.join([str(num) for num in VERSION_INFO])
 TITLE_VERSION = f'{TITLE} v{VERSION}'
 MESSAGE_PREFIX = '[PYTHON]'
 
-DEFAULT_PATTERN = 'type/flame/<name>.type_node'
-PRESET_FOLDER = '~/.config/apply-type-timelinefx-to-segments'
+CONFIG_FOLDER = '~/.config/apply-type-timelinefx-to-segments'
 XML = 'apply_type_timeline_fx_to_segments.xml'
 
 
-class FindSegmentApplyType:
+class ApplyTypeTimelineFxToSegments:
     """Find segments and load Type TimelineFX setups.
 
     This class provides a GUI interface for finding segments in Flame
@@ -73,17 +84,21 @@ class FindSegmentApplyType:
     Attributes:
         selection: Tuple of selected Flame objects (sequences/clips) from the
             API.
-        _settings: Dictionary containing settings file path and SettingsStore
-            instance.
-        _data: Dictionary containing segments list, timestamp, token cache, and
-            filepaths.
+        _settings_file: Path to the presets XML file.
+        _store: SettingsStore holding the presets.
+        _segments: Segments found in the selection.
+        _rows: SegmentRow per segment, same index as _segments.
+        _now: Timestamp shared by all token stores.
+        _token_store_outputs: Lazy cache of TokenStoreOutput by segment index.
+        _filepaths: Lazy cache of generated filepaths by segment index.
+        _indices_filled: Segment indices whose Filename cell is current.
         _windows: Dictionary containing references to all GUI windows.
     """
 
     def __init__(self, selection: tuple[object, ...]) -> None:
-        """Initialize FindSegmentApplyType and set up the GUI.
+        """Initialize ApplyTypeTimelineFxToSegments and set up the GUI.
 
-        Load settings, find segments in the selection, creates GUI windows,
+        Load settings, find segments in the selection, create GUI windows,
         connect signals, populate the table, and display the main window.
 
         Args:
@@ -96,54 +111,60 @@ class FindSegmentApplyType:
         self._message(f'Script called from {__file__}')
 
         # Settings
-        self._settings = {
-            'file': None,
-            'store': None,
-        }
-        self._get_settings_file()
-        self._load_settings()
+        self._settings_file = Path(CONFIG_FOLDER).expanduser() / XML
+        self._store = SettingsStore(
+            self._settings_file, TITLE, VERSION,
+            PresetApplyTypeTimelineFxToSegments)
+        self._message(f'Settings loaded from {self._settings_file}')
+
+        # Project and user are the same for every segment
+        self._project_name = str(flame.project.current_project.name)
+        self._user_name = str(flame.users.current_user.name)
 
         # Data
-        self._data = {
-            'segments': [],
-            'now': dt.datetime.now(),
-            'segment_tokens': {},  # dict mapping index for lazy loading and caching
-            'filepaths': {},  # dict mapping index
-        }
+        self._segments: list = []
+        self._rows: list[SegmentRow] = []  # same index as _segments
+        self._now: dt.datetime = dt.datetime.now()
+        self._token_store_outputs: dict[int, TokenStoreOutput] = {}  # lazy
+        self._filepaths: dict[int, str] = {}  # lazy
+        self._indices_filled: set[int] = set()  # Filename cell is current
         self._find_segments()
 
         # Windows
         self._windows = {
-            'parent': self._get_flame_main_window(),
+            'parent': WindowMain.get_flame_parent(),
             'main': None,
             'save': None,
             'progress': None,
         }
-        self._windows['main'] = MainWindow(TITLE_VERSION, self._windows['parent'])
-        self._windows['save'] = SavePresetWindow(self._windows['main'])
+        if self._windows['parent'] is None:
+            self._message('Could not find Flame main window!')
+        self._windows['main'] = WindowMain(TITLE_VERSION, self._windows['parent'])
+        self._windows['save'] = WindowSavePreset(self._windows['main'])
 
         # Window Starting Values
         self._windows['main'].preset = (
-            self._settings['store'].preset_names[0] if
-            self._settings['store'].preset_names else None
+            self._store.preset_names[0] if
+            self._store.preset_names else None
         )
-        self._windows['main'].presets = self._settings['store'].preset_names
-        self._windows['main'].path = self._get_path()
-        self._windows['main'].pattern = self._get_pattern()
-        self._windows['main'].find = self._get_find()
+        self._windows['main'].presets = self._store.preset_names
+        preset = self._selected_preset()
+        self._windows['main'].path = preset.path
+        self._windows['main'].pattern = preset.pattern
+        self._windows['main'].find = preset.find
         self._find_toggle()
         self._windows['main'].tokens = self._populate_token_button()
 
         # Window Signals
-        self._windows['main'].signal_preset.connect(self._preset_update)
-        self._windows['main'].signal_save.connect(self._preset_save_button)
-        self._windows['main'].signal_delete.connect(self._preset_delete_button)
+        self._windows['main'].signal_preset.connect(self._on_preset_change)
+        self._windows['main'].signal_save.connect(self._on_preset_save)
+        self._windows['main'].signal_delete.connect(self._on_preset_delete)
         self._windows['main'].signal_path.connect(self._refresh_filenames)
         self._windows['main'].signal_pattern.connect(self._refresh_filenames)
-        self._windows['main'].signal_find_btn.connect(self._find_button)
-        self._windows['main'].signal_find.connect(self._find_update)
-        self._windows['main'].signal_ok.connect(self.ok_button)
-        self._windows['main'].signal_cancel.connect(self.cancel_button)
+        self._windows['main'].signal_find_btn.connect(self._on_find_clicked)
+        self._windows['main'].signal_find.connect(self._on_find_change)
+        self._windows['main'].signal_ok.connect(self._on_ok_clicked)
+        self._windows['main'].signal_cancel.connect(self._on_cancel_clicked)
 
         # Table
         self._populate_table()
@@ -161,118 +182,41 @@ class FindSegmentApplyType:
         print(' '.join([MESSAGE_PREFIX, string]))
 
     @staticmethod
-    def get_parent_sequence(child: object) -> object:
-        """Get the parent sequence or clip containing the Flame object.
+    def get_parent_sequence(child: object) -> object | None:
+        """Get the sequence or clip that contains the Flame object.
 
-        Traverses up the parent hierarchy until finding a PySequence or PyClip.
-        Stops at PyClip as well, because clips can contain segments.
+        Traverses up the parent hierarchy and returns the first PySequence or
+        PyClip, which may be the object itself. Stops at PyClip as well,
+        because clips can contain segments.
 
         Args:
             child: Flame object to find the parent sequence/clip for.
 
         Returns:
-            The parent PySequence or PyClip object.
+            The containing PySequence or PyClip object, or None if there is
+            none.
         """
-        parents = []
-
-        while child:
-            # a PyClip can contain segments but not be a PySequence
-            if isinstance(child, flame.PyClip):
-                break
-            if isinstance(child, flame.PySequence):
-                break
+        while child is not None and not isinstance(
+                child, (flame.PyClip, flame.PySequence)):
             child = child.parent
-            parents.append(child)
+        return child
 
-        parent_sequence = parents[-1]
-        return parent_sequence
-
-    def _get_preset_value(self, attribute: str, default: str) -> str:
-        """Get a preset attribute value or return default.
-
-        Args:
-            attribute: Name of the preset attribute ('path', 'pattern', etc).
-            default: Default value if preset not found.
+    def _selected_preset(self) -> PresetApplyTypeTimelineFxToSegments:
+        """Return the preset selected in the main window.
 
         Returns:
-            The preset attribute value or default.
+            The selected preset, or a default preset with the project setups
+            folder as its path if none is selected or the name is not in the
+            store.
         """
-        preset_name = self._windows['main'].preset
-        if not preset_name:
-            return default
-
-        preset = self._settings['store'].presets.get(preset_name)
-        if preset:
-            return getattr(preset, attribute, default)
-        return default
-
-    def _get_find(self) -> str:
-        """Get the find string from settings or default to empty string.
-
-        Returns:
-            The find string from the selected preset in settings, or an empty
-            string if no preset is selected or found.
-        """
-        return self._get_preset_value('find', '')
-
-    def _get_flame_main_window(self) -> Optional[QtWidgets.QWidget]:
-        """Get the Flame main window QtWidget for use as parent window.
-
-        Searches through all top-level Qt widgets to find the Flame main window
-        by its object name 'CF Main Window'.
-
-        Returns:
-            The Flame main window QtWidget if found, otherwise None and prints
-            a warning.
-
-        Note:
-            QtWidgets can accept None as a parent, so returning None is safe.
-        """
-        for widget in QtWidgets.QApplication.topLevelWidgets():
-            if widget.objectName() == 'CF Main Window':
-                return widget
-        self._message('Could not find Flame main window!')
-        return None
-
-    def _get_path(self) -> str:
-        """Get the path from settings or project setups folder.
-
-        Returns:
-            The path string from the selected preset in settings, or the
-            current project's setups folder if no preset is selected or found.
-        """
-        return self._get_preset_value(
-            'path', flame.projects.current_project.setups_folder
-        )
-
-    def _get_pattern(self) -> str:
-        """Get the pattern from settings or global DEFAULT_PATTERN.
-
-        Returns:
-            The pattern string from the selected preset in settings, or the
-            default pattern if no preset is selected or found.
-        """
-        return self._get_preset_value('pattern', DEFAULT_PATTERN)
-
-    def _get_settings_file(self) -> None:
-        """Generate and store the filepath for the settings XML file.
-
-        Expands the user's home directory path and constructs the full path to
-        the settings XML file.
-        """
-        user_folder = os.path.expanduser(PRESET_FOLDER)
-        self._settings['file'] = os.path.join(user_folder, XML)
-
-    def _load_settings(self) -> None:
-        """Load settings from XML file & create SettingsStore instance.
-
-        Creates a SettingsStore object using the settings file path. The
-        SettingsStore will create the file if it doesn't exist. Prints a
-        message indicating where settings were loaded from.
-        """
-        self._settings['store'] = SettingsStore(
-            self._settings['file'], TITLE, VERSION)
-        self._message(f'Settings loaded from {self._settings["file"]}')
+        name = self._windows['main'].preset
+        preset = self._store.presets.get(name) if name else None
+        if preset is None:
+            preset = PresetApplyTypeTimelineFxToSegments(
+                name=name or '',
+                path=flame.projects.current_project.setups_folder,
+            )
+        return preset
 
     def _find_segments(self) -> None:
         """Find and collect all valid segments from selected sequences.
@@ -280,8 +224,8 @@ class FindSegmentApplyType:
         Iterates through all sequences, versions, tracks, and segments in the
         selection.  Filters out hidden segments (which can cause crashes) and
         gap segments (which clutter the table). Stores valid segments in
-        self._data['segments'] and prints the count found.
-        vely
+        self._segments, their SegmentRow in self._rows, and
+        prints the count found.
         """
         self._message('Scanning for segments...')
 
@@ -297,31 +241,65 @@ class FindSegmentApplyType:
                         # Clutters the segments listed in the table.
                         if segment.type == 'Gap':
                             continue
-                        self._data['segments'].append(segment)
+                        self._segments.append(segment)
+                        self._rows.append(self._build_row(
+                            len(self._segments), segment))
 
-        self._message(f'Found {len(self._data["segments"])} segments')
+        self._message(f'Found {len(self._segments)} segments')
 
-    def _get_token_store(self, index: int) -> TokenStore:
-        """Get TokenStore for segment at index, creating if needed.
+    def _build_row(self, number: int, segment: object) -> SegmentRow:
+        """Read a segment's display values from Flame.
 
         Args:
-            index: Index of the segment in self._data['segments']
+            number: 1-based position of the segment in self._segments.
+            segment: Flame PySegment object.
 
         Returns:
-            TokenStore object for the segment at the given index
+            SegmentRow holding the segment's table values.
+        """
+        sequence = self.get_parent_sequence(segment)
+        try:
+            shot_name = str(segment.shot_name.get_value() or '')
+        except TypeError:
+            shot_name = ''
+        return SegmentRow(
+            number=number,
+            sequence=sequence.name.get_value() if sequence else '',
+            segment=segment.name.get_value(),
+            shot_name=shot_name,
+            record_in=segment.record_in.timecode,
+            record_out=segment.record_out.timecode,
+        )
+
+    def _get_token_store_output(self, index: int) -> TokenStoreOutput:
+        """Get TokenStoreOutput for segment at index, creating if needed.
+
+        Args:
+            index: Index of the segment in self._segments
+
+        Returns:
+            TokenStoreOutput for the segment at the given index
 
         Raises:
             IndexError: If index is out of range
         """
-        if index < 0 or index >= len(self._data['segments']):
+        if index < 0 or index >= len(self._segments):
             raise IndexError(f'Segment index {index} out of range')
 
-        if index not in self._data['segment_tokens']:
-            self._data['segment_tokens'][index] = TokenStore(
-                self._data['segments'][index],
-                epoch=self._data['now']
+        if index not in self._token_store_outputs:
+            row = self._rows[index]
+            self._token_store_outputs[index] = TokenStoreOutput(
+                values={
+                    'project': self._project_name,
+                    'user': self._user_name,
+                    'segment name': row.segment,
+                    'shot name': row.shot_name,
+                    'name': row.sequence,
+                },
+                now=self._now,
+                exclude=['version'],
             )
-        return self._data['segment_tokens'][index]
+        return self._token_store_outputs[index]
 
     def _populate_token_button(self) -> dict[str, str]:
         """Get token name-value pairs for the UI token button menu.
@@ -334,9 +312,9 @@ class FindSegmentApplyType:
             Dictionary mapping token names to token values (e.g., patterns).
             Returns empty dict if no segments are available.
         """
-        if not self._data['segments']:
+        if not self._segments:
             return {}
-        return self._get_token_store(0).name_token_pairs
+        return self._get_token_store_output(0).name_token_pairs
 
     def _generate_filepath(self, index: int) -> str:
         """Generate a filepath by replacing tokens in pattern string.
@@ -346,7 +324,7 @@ class FindSegmentApplyType:
         relative and absolute paths correctly.
 
         Args:
-            index: Segment index (0-based) in self._data['segments'].
+            index: Segment index (0-based) in self._segments.
 
         Returns:
             Complete filepath string combining the base path with the
@@ -358,10 +336,8 @@ class FindSegmentApplyType:
             will not work correctly with two absolute paths, so splitting and
             unpacking is necessary.
         """
-        result = self._windows['main'].pattern
-
-        for _name, token in self._get_token_store(index).tokens.items():
-            result = re.sub(token.pattern, token.value, result)
+        result = self._get_token_store_output(index).resolve(
+            self._windows['main'].pattern)
 
         return os.path.join(self._windows['main'].path, *result.split(os.sep))
 
@@ -369,75 +345,62 @@ class FindSegmentApplyType:
         """Get or generate filepath for segment at index.
 
         Args:
-            index: Segment index (0-based) in self._data['segments'].
+            index: Segment index (0-based) in self._segments.
 
         Returns:
             Generated filepath string for the segment at the given index.
         """
-        if index not in self._data['filepaths']:
-            self._data['filepaths'][index] = self._generate_filepath(index)
-        return self._data['filepaths'][index]
+        if index not in self._filepaths:
+            self._filepaths[index] = self._generate_filepath(index)
+        return self._filepaths[index]
 
     def _populate_table(self) -> None:
         """Populate the segments table with data and generated filepaths.
 
         Adds rows to the table with segment number, sequence name, segment
-        name, record in/out timecodes, and lazy load of filepath. Verifies
-        filepaths exist and resizes columns to fit content.
+        name and record in/out timecodes, then applies the find filter and
+        lazy loads the filepaths of visible rows.
+
+        Each row keeps its segment index on its Segment # item, because sorting
+        moves rows. See _segment_index.
         """
-        for index, segment in enumerate(self._data['segments']):
-            # Segment #
-            self._windows['main'].segments_table.add_item(
-                    index, 'Segment #', str(index + 1).zfill(4))
-            # Sequence Name
-            self._windows['main'].segments_table.add_item(
-                    index,
-                    'Sequence',
-                    self.get_parent_sequence(segment).name.get_value()
-            )
-            # Segment Name
-            self._windows['main'].segments_table.add_item(
-                    index, 'Segment', segment.name.get_value())
-            # Record In/Out
-            self._windows['main'].segments_table.add_item(
-                    index, 'Record In', segment.record_in.timecode)
-            self._windows['main'].segments_table.add_item(
-                    index, 'Record Out', segment.record_out.timecode)
-            # Filepath (Lazy Load)
-            condition_one = not self._windows['main'].find
-            condition_two = (
-                self._windows['main'].find_btn_enabled and
-                self._windows['main'].find in
-                self._windows['main'].segments_table.get_item(index, 'Segment').text()
-            )
-            if condition_one or condition_two:
-                # Generate filepath on demand if not already generated
-                self._windows['main'].segments_table.add_item(
-                    index, 'Filename', self._get_filepath(index)
-                )
-                self._verify_filename_column(index)
-            # Visibility
-            if condition_one or condition_two:
-                self._windows['main'].segments_table.showRow(index)
-            else:
-                self._windows['main'].segments_table.hideRow(index)
+        table = self._windows['main'].segments_table
+        with table.sorting_paused():
+            for row in self._rows:
+                for column, text in row.cells().items():
+                    table.add_item(row.index, column, text)
+                table.get_item(row.index, 'Segment #').setData(
+                    QtCore.Qt.UserRole, row.index)
 
-        self._windows['main'].segments_table.resizeColumnsToContents()
+        self._update_rows()
 
-    def _verify_filename_column(self, row: int) -> None:
-        """Verify filename for a row exists, coloring missing files red.
+    def _segment_index(self, row: int) -> int:
+        """Return the segment index of the segment shown in a table row.
+
+        A row number only says where a segment is displayed right now, so never
+        use one as an index into self._segments or self._rows.
 
         Args:
-            row: Row index (0-based) to check in the segments table.
+            row: Row index (0-based) in the table, in its current sort.
 
-        Checks if the filepath in column 5 (Filename column) for the specified
-        row exists. If the file doesn't exist, sets the cell text color to red
-        (RGB 190, 34, 34) to indicate an error.
+        Returns:
+            Index of the row's segment in self._segments.
         """
-        if not os.path.isfile(
-                self._windows['main'].segments_table.get_item(row, 'Filename').text()
-        ):
-            self._windows['main'].segments_table.get_item(row, 'Filename').setData(
+        table = self._windows['main'].segments_table
+        return table.get_item(row, 'Segment #').data(QtCore.Qt.UserRole)
+
+    def _set_filename(self, row: int, index: int) -> None:
+        """Fill the row's Filename cell, coloring missing files red.
+
+        Args:
+            row: Row index (0-based) in the segments table.
+            index: Index of the row's segment in self._segments.
+        """
+        table = self._windows['main'].segments_table
+        filepath = self._get_filepath(index)
+        table.add_item(row, 'Filename', filepath)
+        if not os.path.isfile(filepath):
+            table.get_item(row, 'Filename').setData(
                     QtCore.Qt.ForegroundRole, QtGui.QColor(190, 34, 34))
 
     def _find_toggle(self) -> None:
@@ -451,105 +414,142 @@ class FindSegmentApplyType:
         self._windows['main'].find_btn_enabled = find_available
         self._windows['main'].find_enabled = find_available
 
-    def _preset_update(self) -> None:
+    def _on_preset_change(self) -> None:
         """Handle preset selection changes.
 
         Searches for the selected preset in the settings store and updates the
         path, pattern, and find fields in the main window to match the preset
-        values.  Toggle the find UI state, filter segments if necessary, and
-        finally refresh the filenames.
-        """
-        if self._windows['main'].preset:  # empty str if all presets were deleted
-            preset = self._settings['store'].presets.get(self._windows['main'].preset)
-            if preset:
-                self._windows['main'].path = preset.path
-                self._windows['main'].pattern = preset.pattern
-                self._windows['main'].find = preset.find
-            self._find_toggle()
-            self._find_update()
-            self._refresh_filenames()
+        values.  Toggle the find UI state, then refresh the filenames once.
 
-    def _find_update(self) -> None:
+        The window's signals are blocked while the fields are set, so the
+        table is not rebuilt for each field that changes.
+        """
+        main = self._windows['main']
+        if not main.preset:  # empty str if all presets were deleted
+            return
+        preset = self._store.presets.get(main.preset)
+        if preset:
+            main.blockSignals(True)
+            try:
+                main.path = preset.path
+                main.pattern = preset.pattern
+                main.find = preset.find
+            finally:
+                main.blockSignals(False)
+        self._find_toggle()
+        self._refresh_filenames()
+
+    def _segment_visible(self, index: int) -> bool:
+        """Return True if the segment passes the find filter.
+
+        All segments pass while the find button is disabled. Otherwise a
+        segment passes if the find text appears in its name.
+
+        Args:
+            index: Index of the segment in self._segments.
+        """
+        main = self._windows['main']
+        return (
+            not main.find_btn_enabled
+            or self._rows[index].matches(main.find)
+        )
+
+    def _update_rows(self) -> None:
+        """Show or hide each row by the find filter and fill in its filename.
+
+        Only visible rows whose Filename cell is out of date since the last
+        path or pattern change are filled and verified, so typing in the find
+        field does not rebuild cells or recheck files. Sorting is paused so a
+        filled cell cannot move its row out from under the loop. Resizes
+        columns to fit content.
+        """
+        table = self._windows['main'].segments_table
+        with table.sorting_paused():
+            for row in range(table.rowCount()):
+                index = self._segment_index(row)
+                if not self._segment_visible(index):
+                    table.hideRow(row)
+                    continue
+                table.showRow(row)
+                if index not in self._indices_filled:
+                    self._set_filename(row, index)
+                    self._indices_filled.add(index)
+        table.resizeColumnsToContents()
+
+    def _on_find_change(self) -> None:
         """Handle find text changes and update table filtering.
 
-        If find filtering is disabled, shows all rows and regenerates
-        filepaths.  If enabled, shows only rows where the find text appears in
-        the segment name (column 2), hiding all others. Regenerates filepaths
-        for visible rows and verifies they exist. This provides real-time
-        filtering as the user types in the find field.
+        Provides real-time filtering as the user types in the find field.
         """
-        for row in range(self._windows['main'].segments_table.rowCount()):
-            if not self._windows['main'].find_btn_enabled:
-                self._windows['main'].segments_table.showRow(row)
-                self._windows['main'].segments_table.add_item(
-                    row, 'Filename', self._get_filepath(row)
-                )
-                self._verify_filename_column(row)
-                continue
-            if (
-                self._windows['main'].find_btn_enabled and
-                self._windows['main'].find in
-                self._windows['main'].segments_table.get_item(row, 'Segment').text()
-            ):
-                self._windows['main'].segments_table.showRow(row)
-                self._windows['main'].segments_table.add_item(
-                    row, 'Filename', self._get_filepath(row)
-                )
-                self._verify_filename_column(row)
-            else:
-                self._windows['main'].segments_table.hideRow(row)
+        self._update_rows()
 
     def _refresh_filenames(self) -> None:
-        """Refresh filenames for all visible rows.
+        """Refresh filenames after the path or pattern changes.
 
-        Called when the path or pattern line edit changes. Clears cached
-        filepaths for visible rows, regenerates them, updates the table cells,
-        verifies files exist, and resizes columns to fit the new content.
+        Clears all cached filepaths and filled cells, since each depends on
+        path and pattern, then updates the rows. Hidden rows regenerate when
+        the find filter shows them.
         """
-        for row in range(self._windows['main'].segments_table.rowCount()):
-            if not self._windows['main'].segments_table.isRowHidden(row):
-                # Clear cache for this row since path/pattern changed
-                if row in self._data['filepaths']:
-                    del self._data['filepaths'][row]
-                self._windows['main'].segments_table.add_item(
-                    row, 'Filename', self._get_filepath(row)
-                )
-                self._verify_filename_column(row)
-        self._windows['main'].segments_table.resizeColumnsToContents()
+        self._filepaths.clear()
+        self._indices_filled.clear()
+        self._update_rows()
 
-    def apply_type_fx_to_segment(self, segment: object, type_setup: str) -> None:
+    def apply_type_fx_to_segment(self, segment: object, type_setup: str) -> bool:
         """Apply Type TimelineFX effect to segment and load setup file.
 
         Removes any existing Type effects from the segment, creates a new Type
         effect, and loads the setup file. Handles encoding requirements and
         error cases. Prints success/error messages to the console.
 
+        The segment is left untouched if the setup file does not exist or its
+        path contains non-ASCII characters. If the setup fails to load, the new
+        empty Type effect is removed again.
+
         Args:
             segment: Flame PySegment object to apply the effect to.
             type_setup: Filepath string to the Type TimelineFX setup file.
 
+        Returns:
+            True if the setup loaded, otherwise False.
+
         Note:
-            The setup file must be encoded as ASCII (not UTF-8) for the
+            The setup filepath must be encoded as ASCII (not UTF-8) for the
             load_setup method.
         """
+        self._message(f'Loading {type_setup}')
+
+        if not os.path.isfile(type_setup):
+            self._message('File does not exist! Segment left unchanged.')
+            return False
+        if not type_setup.isascii():
+            self._message(
+                'Path contains non-ASCII characters! Segment left unchanged.'
+            )
+            return False
+
         for effect in segment.effects:
             if effect.type == 'Type':
                 flame.delete(effect)
 
         segment_type_fx = segment.create_effect('Type')
 
-        self._message(f'Loading {type_setup}')
+        try:
+            # load_setup will not take utf-8, only ascii
+            segment_type_fx.load_setup(type_setup.encode('ascii'))
+        except RuntimeError:
+            flame.delete(segment_type_fx)
+            self._message('Error loading setup! Empty Type effect removed.')
+            return False
+        self._message('Successfully loaded!')
+        return True
 
-        if os.path.isfile(type_setup):
-            try:
-                # load_setup will not take utf-8, only ascii
-                segment_type_fx.load_setup(type_setup.encode('ascii', 'ignore'))
-            except RuntimeError:
-                self._message('Error loading setup!')
-            else:
-                self._message('Successfully loaded!')
-        else:
-            self._message('File does not exist!')
+    def _selected_indices(self) -> list[int]:
+        """Return segment indices of the selected rows that are not hidden."""
+        table = self._windows['main'].segments_table
+        return [
+            self._segment_index(row) for row in table.selected_row_indices()
+            if not table.isRowHidden(row)
+        ]
 
     def _process_segments(self) -> None:
         """Process all selected segments.
@@ -557,26 +557,30 @@ class FindSegmentApplyType:
         Gets the selected rows from the table, creates a progress window, and
         iterates through each selected segment. For each segment, applies the
         Type TimelineFX setup from the generated filepath. Updates progress and
-        handles cancellation.  Prints completion or cancellation message.
+        handles cancellation.  Prints completion or cancellation message, and
+        shows an error window if any segments were skipped.
         """
-        row_data = self._windows['main'].segments_table.get_selected_rows()
-        self._windows['progress'] = FlameProgressWindow('Progress', len(row_data))
+        indices = self._selected_indices()
+        self._windows['progress'] = PyFlameWindowProgress(
+            'Progress', len(indices)
+        )
+        processed = 0
+        skipped = 0
 
-        for index, row in enumerate(row_data):
+        for count, index in enumerate(indices):
             if self._windows['progress'].cancelled:
                 break
-            self._message(
-                f'Proceeding with {row["Segment"]} in {row["Sequence"]} ' +
-                f'at {row["Record In"]}'
-            )
+            row = self._rows[index]
+            self._message(f'Proceeding with {row.describe()}')
             self._windows['progress'].set_text(
-                f'Apply Type TimelineFX to {row["Segment"]} in {row["Sequence"]} ' +
-                f'at {row["Record In"]}'
+                f'Apply Type TimelineFX to {row.describe()}')
+            loaded = self.apply_type_fx_to_segment(
+                self._segments[index], self._get_filepath(index)
             )
-            self.apply_type_fx_to_segment(
-                self._data['segments'][int(row['Segment #']) - 1], row['Filename']
-            )
-            self._windows['progress'].set_progress_value(index + 1)
+            processed += 1
+            if not loaded:
+                skipped += 1
+            self._windows['progress'].set_progress_value(count + 1)
 
         self._windows['progress'].close()
 
@@ -585,21 +589,25 @@ class FindSegmentApplyType:
         else:
             self._message('Done!')
 
-    def _find_button(self) -> None:
+        if skipped:
+            self._message(f'{skipped} of {processed} segments skipped')
+            PyFlameWindowMessage.error(
+                f'{skipped} of {processed} segments skipped.<br/>'
+                'See the shell for details.',
+                title='Segments Skipped',
+            )
+
+    def _on_find_clicked(self) -> None:
         """Find button press.
 
         Enables or disables the find line edit based on the button's enabled
-        state, then triggers a find update to refresh the table display with
-        the current filter state, then refreshes filenames.
+        state, then updates the rows for the current filter state. Path and
+        pattern are unchanged, so cached filepaths are reused.
         """
-        if self._windows['main'].find_btn_enabled:
-            self._windows['main'].find_enabled = True
-        else:
-            self._windows['main'].find_enabled = False
-        self._find_update()
-        self._refresh_filenames()
+        self._windows['main'].find_enabled = self._windows['main'].find_btn_enabled
+        self._update_rows()
 
-    def _preset_save_button(self) -> None:
+    def _on_preset_save(self) -> None:
         """Preset Save button press.
 
         Opens the save preset dialog. If accepted, checks for duplicates and
@@ -610,43 +618,37 @@ class FindSegmentApplyType:
         self._windows['save'].name = self._windows['main'].preset
 
         if self._windows['save'].exec() == QtWidgets.QDialog.Accepted:
-            duplicate = self._settings['store'].find_preset(
-                self._windows['save'].name
-            ) is not None
+            name = self._windows['save'].name
+            duplicate = name in self._store.preset_names
+            preset = PresetApplyTypeTimelineFxToSegments(
+                name=name,
+                path=self._windows['main'].path,
+                pattern=self._windows['main'].pattern,
+                find=self._windows['main'].find,
+            )
 
-            if duplicate and FlameMessageWindow(
-                    'Overwrite Existing Preset', 'confirm', 'Are you '
+            if duplicate and PyFlameWindowMessage.confirm(
+                    'Overwrite Existing Preset', 'Are you '
                     + 'sure want to permanently overwrite this preset?' + '<br/>'
                     + 'This operation cannot be undone.'):
-                self._settings['store'].overwrite_preset(
-                        name=self._windows['save'].name,
-                        path=self._windows['main'].path,
-                        pattern=self._windows['main'].pattern,
-                        find=self._windows['main'].find,
-                )
+                self._store.overwrite_preset(preset)
 
             if not duplicate:
-                self._settings['store'].add_preset(
-                        name=self._windows['save'].name,
-                        path=self._windows['main'].path,
-                        pattern=self._windows['main'].pattern,
-                        find=self._windows['main'].find,
-                )
-                self._settings['store'].sort()
+                self._store.add_preset(preset)
+                self._store.sort_presets()
 
             try:
-                self._settings['store'].save()
+                self._store.save()
                 self._message(f'{self._windows["save"].name} preset saved '
-                              f'to {self._settings["file"]}')
+                              f'to {self._settings_file}')
             except OSError:  # removed IOError based on linter rule UP024
-                FlameMessageWindow(
-                    'Error', 'error',
-                    f'Check permissions on {self._settings["file"]}')
+                PyFlameWindowMessage.error(
+                    f'Check permissions on {self._settings_file}')
 
-            self._windows['main'].presets = self._settings['store'].preset_names
+            self._windows['main'].presets = self._store.preset_names
             self._windows['main'].preset = self._windows['save'].name
 
-    def _preset_delete_button(self) -> None:
+    def _on_preset_delete(self) -> None:
         """Preset Delete button press.
 
         Prompts for confirmation before deleting. If confirmed, deletes the
@@ -654,37 +656,38 @@ class FindSegmentApplyType:
         preset list, and selects the first available preset (or clears if
         none).  Updates the UI to reflect the deletion.
         """
-        if FlameMessageWindow(
-                'Confirm Operation', 'confirm',
+        if PyFlameWindowMessage.confirm(
+                'Confirm Operation',
                 'Are you sure you want to permanently delete this preset?<br/>'
                 'This operation cannot be undone.'
         ):
-            self._settings['store'].delete(name=self._windows['main'].preset)
+            self._store.delete_preset(name=self._windows['main'].preset)
             self._message(
                 f'{self._windows["main"].preset} preset deleted from '
-                f'{self._settings["file"]}'
+                f'{self._settings_file}'
             )
-            self._settings['store'].save()
+            self._store.save()
 
         # Reload presets button
-        self._settings['store'].load()
-        self._windows['main'].presets = self._settings['store'].preset_names
+        self._store.load()
+        self._windows['main'].presets = self._store.preset_names
         if self._windows['main'].presets:
             self._windows['main'].preset = self._windows['main'].presets[0]
         else:
             self._windows['main'].preset = ''
 
-    def ok_button(self) -> None:
+    def _on_ok_clicked(self) -> None:
         """OK button press."""
-        if not self._windows['main'].segments_table.get_selected_rows():
-            FlameMessageWindow(
-                'No Segments Selected', 'error',
-                'Please select at least one row/segment to proceed.')
+        if not self._selected_indices():
+            PyFlameWindowMessage.error(
+                'Please select at least one row/segment to proceed.',
+                title='No Segments Selected',
+            )
             return
         self._windows['main'].close()
         self._process_segments()
 
-    def cancel_button(self) -> None:
+    def _on_cancel_clicked(self) -> None:
         """Cancel button press."""
         self._windows['main'].close()
         self._message('Cancelled!')
@@ -706,7 +709,7 @@ def get_media_panel_custom_ui_actions() -> list[dict[str, Any]]:
     action = {
         'name': 'Type TimelineFX to Segments',
         'isVisible': scope_selection_media_panel,
-        'execute': FindSegmentApplyType,
+        'execute': ApplyTypeTimelineFxToSegments,
         'minimumVersion': '2026.0.0.0'
     }
     menu = {'name': menu_name, 'actions': [action]}

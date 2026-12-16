@@ -1,19 +1,30 @@
-"""Flame Token Push Button Widget Module.
+"""PyFlame Push Button Token Widget Module.
 
-This module provides the FlameTokenPushButton widget class for creating
-Flame-themed push buttons with token dropdown menus.
+Script Version: 3.1.0
+URL: http://www.github.com/khanrahan/
+Creation Date: 10.28.26
+Update Date: 12.14.26
+
+Description:
+    This module provides the PyFlamePushButtonToken widget class for creating
+    Flame-themed push buttons with token dropdown menus.
+
+Credits:
+    All the credit goes to Mike Vaglienty and his incredible PyFlame Library
+    that he has very generously shared with us. You can find more information
+    about the library and its usage at http://logik-portal.com/#pyflame/
 """
 
 from functools import partial
 
-from PySide6 import QtCore, QtWidgets  # pylint: disable=import-error
+from PySide6 import QtCore, QtWidgets
 
-from apply_type_timeline_fx_to_segments_button_mixin import ButtonMixin
-from apply_type_timeline_fx_to_segments_flame_colors import FlameColors
+from apply_type_timeline_fx_to_segments_pyflame_button_mixin import ButtonMixin
+from apply_type_timeline_fx_to_segments_pyflame_colors import PyFlameColors
 
 
-class FlameTokenPushButton(ButtonMixin, QtWidgets.QPushButton):
-    """Custom Flame Token Push Button Widget.
+class PyFlamePushButtonToken(ButtonMixin, QtWidgets.QPushButton):
+    """Custom PyFlame Push Button Token Widget.
 
     A custom push button widget with Flame-style theming that displays a
     dropdown menu of tokens. When a token is selected from the menu, it is
@@ -28,16 +39,20 @@ class FlameTokenPushButton(ButtonMixin, QtWidgets.QPushButton):
             ...     'User Name': '<user>'
             ... }
             >>> line_edit = QtWidgets.QLineEdit()
-            >>> button = FlameTokenPushButton(
-            ...     'Add Token', token_dict, line_edit)
+            >>> button = PyFlamePushButtonToken(
+            ...     line_edit, token_dict=token_dict)
+
+        Filling the menu later:
+            >>> button = PyFlamePushButtonToken(line_edit)
+            >>> button.populate_menu(token_dict)
 
         With sorting enabled:
-            >>> button = FlameTokenPushButton(
-            ...     'Add Token', token_dict, line_edit, sort=True)
+            >>> button = PyFlamePushButtonToken(
+            ...     line_edit, token_dict=token_dict, sort=True)
 
-        Custom button dimensions:
-            >>> button = FlameTokenPushButton(
-            ...     'Add Token', token_dict, line_edit,
+        Custom button name and dimensions:
+            >>> button = PyFlamePushButtonToken(
+            ...     line_edit, 'Insert', token_dict,
             ...     button_width=150, button_max_width=400)
     """
 
@@ -52,25 +67,27 @@ class FlameTokenPushButton(ButtonMixin, QtWidgets.QPushButton):
 
     def __init__(
             self,
-            button_name,
-            token_dict,
-            token_dest,
-            button_width=110,
-            button_max_width=300,
-            sort=False
+            token_dest: QtWidgets.QLineEdit,
+            button_name: str = 'Add Token',
+            token_dict: dict[str, str] | None = None,
+            button_width: int = 110,
+            button_max_width: int = 300,
+            sort: bool = False,
     ) -> None:
-        """Initialize the FlameTokenPushButton instance.
+        """Initialize the PyFlamePushButtonToken instance.
 
         Validates all parameters, stores instance variables, and initializes
         the button UI components.
 
         Args:
-            button_name: Text displayed on the button.
+            token_dest: LineEdit widget where selected tokens will be inserted.
+            button_name: Text displayed on the button. Defaults to
+                'Add Token'.
             token_dict: Dictionary mapping token display names to token values.
                 Keys are the names shown in the menu, values are the tokens
                 inserted into the LineEdit. Format: {'Display Name':
-                '<Token>'}.
-            token_dest: LineEdit widget where selected tokens will be inserted.
+                '<Token>'}. Defaults to None, which gives an empty menu until
+                populate_menu is called.
             button_width: Minimum width of the button in pixels. Defaults to
                 110.
             button_max_width: Maximum width of the button in pixels. Defaults
@@ -82,13 +99,17 @@ class FlameTokenPushButton(ButtonMixin, QtWidgets.QPushButton):
             ValueError: If token_dest is None, button_width or
                 button_max_width are non-positive, or button_max_width <
                 button_width.
-            TypeError: If token_dict keys or values are not strings.
+            TypeError: If token_dest is not a QLineEdit, or token_dict keys
+                or values are not strings.
         """
         super().__init__()
 
+        if token_dict is None:
+            token_dict = {}
+
         # Validate parameters
-        self._check_token_dict(token_dict)
         self._check_token_dest(token_dest)
+        self._check_token_dict(token_dict)
         self._check_button_dimensions(button_width, button_max_width)
 
         # Store instance variables
@@ -129,9 +150,14 @@ class FlameTokenPushButton(ButtonMixin, QtWidgets.QPushButton):
 
         Raises:
             ValueError: If token_dest is None.
+            TypeError: If token_dest is not a QLineEdit.
         """
         if token_dest is None:
             raise ValueError('token_dest cannot be None')
+        if not isinstance(token_dest, QtWidgets.QLineEdit):
+            raise TypeError(
+                'token_dest must be a QLineEdit, got '
+                f'{type(token_dest).__name__}')
 
     def _get_token_names_sorted(self, item: tuple[str, str]) -> tuple[str, bool]:
         """Get sorted keys for token items.
@@ -149,7 +175,10 @@ class FlameTokenPushButton(ButtonMixin, QtWidgets.QPushButton):
         return (name.upper(), name.isupper())
 
     def _init_button(self) -> None:
-        """Initialize the button."""
+        """Initialize the button and its token menu.
+
+        The menu is created once here. populate_menu() refills it.
+        """
         self.setText(self.button_name)
         self.setMinimumHeight(28)
         self.setMinimumWidth(self.button_width)
@@ -157,22 +186,35 @@ class FlameTokenPushButton(ButtonMixin, QtWidgets.QPushButton):
         self.setFocusPolicy(QtCore.Qt.NoFocus)
         self.setStyleSheet(f"""
             QPushButton {{
-                color: {FlameColors.TEXT_PRIMARY};
-                background-color: {FlameColors.BG_WIDGET};
+                color: {PyFlameColors.TEXT_PRIMARY};
+                background-color: {PyFlameColors.BG_WIDGET};
                 border: none;
                 font: 14px "Discreet";
                 padding-left: 6px;
                 text-align: left}}
             QPushButton:hover {{
-                border: 1px solid {FlameColors.BORDER_HOVER}}}
+                border: 1px solid {PyFlameColors.BORDER_HOVER}}}
             QPushButton:disabled {{
-                color: {FlameColors.TEXT_SECONDARY};
-                background-color: {FlameColors.BG_WIDGET};
+                color: {PyFlameColors.TEXT_SECONDARY};
+                background-color: {PyFlameColors.BG_WIDGET};
                 border: none}}
             QToolTip {{
-                color: {FlameColors.TEXT_TOOLTIP};
-                background-color: {FlameColors.BG_MEDIUM};
-                border: 10px solid {FlameColors.BG_MEDIUM}}}""")
+                color: {PyFlameColors.TEXT_TOOLTIP};
+                background-color: {PyFlameColors.BG_MEDIUM};
+                border: 10px solid {PyFlameColors.BG_MEDIUM}}}""")
+
+        self.token_menu = QtWidgets.QMenu(self)
+        self.token_menu.setFocusPolicy(QtCore.Qt.NoFocus)
+        self.token_menu.setStyleSheet(f"""
+            QMenu {{
+                color: {PyFlameColors.TEXT_PRIMARY};
+                background-color: {PyFlameColors.BG_WIDGET};
+                border: none;
+                font: 14px "Discreet"}}
+            QMenu::item:selected {{
+                color: {PyFlameColors.TEXT_SELECTED};
+                background-color: {PyFlameColors.BG_SELECTED}}}""")
+        self.setMenu(self.token_menu)
 
     def _insert_token(self, token: str) -> None:
         """Insert token value into token_dest LineEdit.
@@ -182,29 +224,17 @@ class FlameTokenPushButton(ButtonMixin, QtWidgets.QPushButton):
 
         Args:
             token: Token name (key) to look up in self.token_dict.
-
-        Raises:
-            AttributeError: If token_dest has been deleted or is invalid.
-            RuntimeError: If token_dest.insert() fails due to runtime error.
         """
         if token in self.token_dict:
-            try:
-                self.token_dest.insert(self.token_dict[token])
-            except AttributeError as error:
-                raise AttributeError(
-                    f'Cannot insert token "{token}": token_dest LineEdit widget '
-                    'has been deleted or is invalid') from error
-            except RuntimeError as error:
-                raise RuntimeError(
-                    f'Cannot insert token "{token}": token_dest.insert() '
-                    'failed due to runtime error') from error
+            self.token_dest.insert(self.token_dict[token])
 
     def populate_menu(self, token_dict: dict[str, str]) -> None:
         """Populate the dropdown menu with tokens from token_dict.
 
-        Creates a new menu widget and adds menu actions for each token in
-        token_dict. Each action, when triggered, inserts the corresponding
-        token_value into token_dest at the current cursor position.
+        Clears the existing menu, which is created once and reused, then adds
+        menu actions for each token in token_dict. Each action, when
+        triggered, inserts the corresponding token_value into token_dest at
+        the current cursor position.
 
         If self.sort is True, tokens are sorted case-insensitively first,
         then by case (lowercase precedes uppercase). If False, tokens
@@ -221,30 +251,19 @@ class FlameTokenPushButton(ButtonMixin, QtWidgets.QPushButton):
             TypeError: If token_dict keys or values are not strings.
 
         Note:
-            This method replaces any existing menu. The token_dict is
-            stored in self.token_dict and used for future token lookups.
-            A parameter is used instead of self.token_dict to allow
-            updating the menu with a new dictionary (e.g., from a setter).
+            This method replaces the items of the existing menu. The
+            token_dict is stored in self.token_dict and used for future
+            token lookups. A parameter is used instead of self.token_dict to
+            allow updating the menu with a new dictionary (e.g., from a
+            setter).
         """
         self._check_token_dict(token_dict)
         self.token_dict = token_dict
-        self.token_menu = QtWidgets.QMenu(self)
-        self.token_menu.setFocusPolicy(QtCore.Qt.NoFocus)
-        self.token_menu.setStyleSheet(f"""
-            QMenu {{
-                color: {FlameColors.TEXT_PRIMARY};
-                background-color: {FlameColors.BG_WIDGET};
-                border: none;
-                font: 14px "Discreet"}}
-            QMenu::item:selected {{
-                color: {FlameColors.TEXT_SELECTED};
-                background-color: {FlameColors.BG_SELECTED}}}""")
-        self.setMenu(self.token_menu)
+        self.token_menu.clear()
 
+        items = self.token_dict.items()
         if self.sort:
-            tokens = sorted(self.token_dict.items(), key=self._get_token_names_sorted)
-            for name, _token in tokens:
-                self.token_menu.addAction(name, partial(self._insert_token, name))
-        else:
-            for name, _token in self.token_dict.items():
-                self.token_menu.addAction(name, partial(self._insert_token, name))
+            items = sorted(items, key=self._get_token_names_sorted)
+
+        for name, _token in items:
+            self.token_menu.addAction(name, partial(self._insert_token, name))

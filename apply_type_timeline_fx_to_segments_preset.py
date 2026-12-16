@@ -1,50 +1,69 @@
 """Preset Module.
 
-This module provides the Preset class for representing preset configuration
-objects with XML serialization support.
+This module provides the PresetApplyTypeTimelineFxToSegments class, the Apply
+Type TimelineFX to Segments preset stored by SettingsStore.
 """
 
-import xml.etree.ElementTree as Etree
-from typing import Any
+from collections.abc import Mapping
+from dataclasses import dataclass
+from typing import Any, Self
+from xml.etree.ElementTree import Element
+
+from apply_type_timeline_fx_to_segments_settings_store_preset import Preset
+
+DEFAULT_PATTERN = 'type/flame/<name>.type_node'
 
 
-class Preset:
-    """An single Preset object.
+@dataclass(kw_only=True)
+class PresetApplyTypeTimelineFxToSegments(Preset):
+    """A named setups path, filename pattern and find string.
 
-    The Element Tree element would appear as below:
-    <preset name="preset name"></preset>
+    Attributes:
+        name: Unique preset identifier.
+        path: Folder holding the Type setups. Empty means the controller
+            substitutes the current project's setups folder.
+        pattern: Angle-bracket pattern used to form each setup filepath.
+        find: Text used to filter segments.
     """
 
-    def __init__(self, *, name: str, **kwargs: Any) -> None:
-        """Initialize the object.
+    path: str = ''
+    pattern: str = DEFAULT_PATTERN
+    find: str = ''
+
+    @classmethod
+    def _decode(cls, attrib: Mapping[str, str]) -> dict[str, Any]:
+        """Parse path, pattern and find attributes.
+
+        Missing attributes fall back to the same defaults as a newly
+        constructed PresetApplyTypeTimelineFxToSegments.
+        """
+        return {
+            'path': attrib.get('path', ''),
+            'pattern': attrib.get('pattern', DEFAULT_PATTERN),
+            'find': attrib.get('find', ''),
+        }
+
+    def _encode(self) -> dict[str, str]:
+        """Return path, pattern and find attributes as text."""
+        return {
+            'path': self.path,
+            'pattern': self.pattern,
+            'find': self.find,
+        }
+
+    @classmethod
+    def _migrate(cls, element: Element, version: str) -> Self | None:
+        """Convert a preset saved by v1.
+
+        v1 stored the same name, path, pattern and find attributes as this
+        version, and its pattern already used angle-bracket tokens, so the
+        attributes are read as they are.
 
         Args:
-            name: Name of the preset. Must be a non-empty string.
-            **kwargs: Additional preset attributes to store.
+            element: The v1 preset element.
+            version: The v1 version text, e.g. '1.1.0'.
 
-        Raises:
-            TypeError: If name is not a string.
-            ValueError: If name is empty.
+        Returns:
+            The converted preset.
         """
-        if not isinstance(name, str):
-            raise TypeError(
-                f'name must be a string, got {type(name).__name__}')
-        if not name:
-            raise ValueError('name cannot be empty')
-        self.name = name
-        for key, value in kwargs.items():
-            setattr(self, key, value)
-
-    @property
-    def element(self) -> Etree.Element:
-        """Add preset Element object to the presets Element Tree."""
-        preset = Etree.Element(
-            'preset',
-            attrib=self.__dict__,
-        )
-        return preset
-
-    @element.setter
-    def element(self, element: Etree.Element) -> None:
-        for attribute, value in element.attrib.items():
-            setattr(self, attribute, value)
+        return cls(name=element.get('name', ''), **cls._decode(element.attrib))

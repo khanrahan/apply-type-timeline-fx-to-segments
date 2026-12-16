@@ -1,17 +1,29 @@
-"""Flame Table Widget Module.
+"""PyFlame Table Widget Module.
 
-This module provides the FlameTableWidget class for creating Flame-themed
-table widgets with enhanced functionality.
+Script Version: 3.1.0
+URL: http://www.github.com/khanrahan/
+Creation Date: 11.02.26
+Update Date: 12.14.26
+
+Description:
+    This module provides the PyFlameTableWidget widget class for creating
+    Flame-themed table widgets with enhanced functionality.
+
+Credits:
+    All the credit goes to Mike Vaglienty and his incredible PyFlame Library
+    that he has very generously shared with us. You can find more information
+    about the library and its usage at http://logik-portal.com/#pyflame/
 """
 
-from typing import Optional, Union
+import contextlib
+from collections.abc import Generator
 
-from PySide6 import QtCore, QtWidgets  # pylint: disable=import-error
+from PySide6 import QtCore, QtWidgets
 
-from apply_type_timeline_fx_to_segments_flame_colors import FlameColors
+from apply_type_timeline_fx_to_segments_pyflame_colors import PyFlameColors
 
 
-class FlameTableWidget(QtWidgets.QTableWidget):
+class PyFlameTableWidget(QtWidgets.QTableWidget):
     """Custom Qt Widget Flame Table Widget.
 
     A custom table widget with Flame-style theming and enhanced functionality
@@ -30,7 +42,7 @@ class FlameTableWidget(QtWidgets.QTableWidget):
 
     Usage:
         Basic initialization:
-            >>> table = FlameTableWidget(['Name', 'Age', 'City'])
+            >>> table = PyFlameTableWidget(['Name', 'Age', 'City'])
             >>> table.add_item(0, 'Name', 'John')
             >>> table.add_item(0, 'Age', '30')
             >>> table.add_item(0, 'City', 'New York')
@@ -52,10 +64,13 @@ class FlameTableWidget(QtWidgets.QTableWidget):
         - Row and column indices are 0-based
         - All cell values are stored as strings
         - Vertical header is hidden by default
+        - Writing a cell while the table is sorted by that column moves the
+          row, so later writes in a loop land on the wrong row. Run such
+          loops inside sorting_paused(); the table is re-sorted afterwards.
     """
 
     def __init__(self, column_headers: list[str]) -> None:
-        """Initialize the FlameTableWidget instance.
+        """Initialize the PyFlameTableWidget instance.
 
         Sets up the table widget with the specified column headers, validates
         the input, initializes table properties, applies Flame-themed styling,
@@ -69,7 +84,7 @@ class FlameTableWidget(QtWidgets.QTableWidget):
 
         Raises:
             ValueError: If column_headers is empty, contains duplicates, or
-                contains non-empty strings.
+                contains empty strings.
 
         Attributes:
             _column_headers (list[str]): List of column header names in order.
@@ -106,7 +121,7 @@ class FlameTableWidget(QtWidgets.QTableWidget):
 
         Raises:
             ValueError: If column_headers is empty, contains duplicates, or
-                contains non-empty strings.
+                contains empty strings.
         """
         if not column_headers:
             raise ValueError('column_headers cannot be empty')
@@ -132,19 +147,18 @@ class FlameTableWidget(QtWidgets.QTableWidget):
         """Initialize all stylesheets for the table widget."""
         self.setStyleSheet(f"""
             QTableWidget {{
-                background-color: {FlameColors.BG_DARKEST};
-                alternate-background-color: {FlameColors.BG_DARKER};
-                color: {FlameColors.TEXT_BRIGHT};
+                background-color: {PyFlameColors.BG_DARKEST};
+                alternate-background-color: {PyFlameColors.BG_DARKER};
+                color: {PyFlameColors.TEXT_BRIGHT};
                 font: 14px 'Discreet';
-                gridline-color: {FlameColors.BG_DARKEST}}}
+                gridline-color: {PyFlameColors.BG_DARKEST}}}
             QTableWidget::item {{
                 border: 0px 10px 0px 0px;
                 padding: 0px 15px 0px 5px}}
             QTableWidget::item:selected {{
-                color: {FlameColors.TEXT_SELECTED};
-                background-color: {FlameColors.BG_MEDIUM}}}
+                color: {PyFlameColors.TEXT_SELECTED};
+                background-color: {PyFlameColors.BG_MEDIUM}}}
             QHeaderView::section {{
-                color: black;
                 font: 14px 'Discreet'}}""")
 
     def _init_headers(self) -> None:
@@ -157,8 +171,8 @@ class FlameTableWidget(QtWidgets.QTableWidget):
         self._header_horiz.setStyleSheet(f"""
             ::section {{
                 border: 0px;
-                color: {FlameColors.TEXT_TABLE_HEADER};
-                background-color: {FlameColors.BG_TABLE_HEADER};
+                color: {PyFlameColors.TEXT_TABLE_HEADER};
+                background-color: {PyFlameColors.BG_TABLE_HEADER};
                 padding: 3px 3px 0px 8px}}""")
 
         self._header_vert = self.verticalHeader()
@@ -188,7 +202,7 @@ class FlameTableWidget(QtWidgets.QTableWidget):
             )
         return self._column_headers_map[column_name]
 
-    def _get_column(self, column: Union[int, str]) -> int:
+    def _get_column(self, column: int | str) -> int:
         """Resolve column identifier to column index.
 
         Converts a column name string to its index, or returns the column
@@ -207,10 +221,30 @@ class FlameTableWidget(QtWidgets.QTableWidget):
             self.get_column_index(column) if isinstance(column, str) else column
         )
 
+    @contextlib.contextmanager
+    def sorting_paused(self) -> Generator[None, None, None]:
+        """Pause sorting while the table is being filled or updated.
+
+        Sorting is restored to what it was before, even if an exception is
+        raised, so nesting is safe. Re-enabling sorting sorts the table again.
+
+        Yields:
+            None.
+        """
+        was_enabled = self.isSortingEnabled()
+        self.setSortingEnabled(False)
+        try:
+            yield
+        finally:
+            self.setSortingEnabled(was_enabled)
+
     def add_item(
-        self, row: int, column: Union[int, str], item: str
+        self, row: int, column: int | str, item: str
     ) -> None:
         """Add row if necessary, then add item to column.
+
+        Nothing is changed if the arguments are rejected. The row can be an
+        existing row or the next new one, so rows have to be added in order.
 
         Args:
             row: Row index (0-based).
@@ -218,13 +252,17 @@ class FlameTableWidget(QtWidgets.QTableWidget):
             item: Text content for the cell.
 
         Raises:
-            ValueError: If row index is negative, column name is not found when
-                using string, or if column index is out of range.
+            ValueError: If row index is negative or beyond the next new row,
+                column name is not found when using string, or if column index
+                is out of range.
         """
         if row < 0:
             raise ValueError(f'Row index must be non-negative, got {row}')
-        if row + 1 > self.rowCount():
-            self.insertRow(row)
+        if row > self.rowCount():
+            raise ValueError(
+                f'Row index {row} skips ahead of the {self.rowCount()} '
+                f'existing rows. Add rows in order.'
+            )
 
         column_index = self._get_column(column)
         if column_index < 0 or column_index >= self.columnCount():
@@ -232,11 +270,14 @@ class FlameTableWidget(QtWidgets.QTableWidget):
                 f'Column index {column_index} is out of range. '
                 f'Valid range: 0 to {self.columnCount() - 1}'
             )
+
+        if row == self.rowCount():
+            self.insertRow(row)
         self.setItem(row, column_index, QtWidgets.QTableWidgetItem(item))
 
     def get_item(
-        self, row: int, column: Union[int, str]
-    ) -> Optional[QtWidgets.QTableWidgetItem]:
+        self, row: int, column: int | str
+    ) -> QtWidgets.QTableWidgetItem | None:
         """Get item at specified row and column.
 
         Args:
@@ -270,6 +311,14 @@ class FlameTableWidget(QtWidgets.QTableWidget):
             )
             for col in range(self.columnCount())
         }
+
+    def selected_row_indices(self) -> list[int]:
+        """Get the indices of the selected rows.
+
+        Returns:
+            Sorted list of unique row indices (0-based) for the selected rows.
+        """
+        return sorted({index.row() for index in self.selectionModel().selectedRows()})
 
     def get_selected_rows(self) -> list[dict[str, str]]:
         """Get data from selected visible rows as dictionaries.
